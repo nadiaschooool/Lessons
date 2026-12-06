@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Розв'язуємо задачі: відсотки і середнє</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#253042; --sand:#DBC3A9; --sand-l:#F4EBE1; --sand-xl:#FAF5EF;
+    --terra:#AF5940; --terra-d:#93462F; --grey:#797B6E; --line:#E6D9CA;
+    --ok:#2E8B57; --ok-bg:#E3F4E8; --bad:#C8423B; --bad-bg:#FCE6E3; --sel:#FFE8A8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--sand-l);color:var(--navy);font-family:Montserrat,"Gotham Book",Arial,sans-serif;font-size:18px;line-height:1.6}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .top{background:var(--navy);color:#fff;padding:22px 24px 26px;position:relative;overflow:hidden}
+  .top::after{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:var(--terra);opacity:.9}
+  .top::before{content:"";position:absolute;right:130px;bottom:-70px;width:120px;height:120px;border-radius:50%;background:var(--sand);opacity:.85}
+  .top>*{position:relative;z-index:1;max-width:1000px;margin-left:auto;margin-right:auto}
+  .top .brand{font-size:14px;font-weight:600;letter-spacing:.06em;color:var(--sand)}
+  .top h1{margin:4px auto 0;font-size:32px;line-height:1.2;font-weight:700}
+  .top p{margin:6px auto 0;color:#E6E6E6;font-size:16px}
+  main{max-width:1000px;margin:0 auto;padding:22px 18px 60px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tab{border:2px solid var(--navy);background:#fff;border-radius:25px;padding:7px 16px;font-weight:700;font-size:15px;position:relative}
+  .tab.on{background:var(--navy);color:#fff}
+  .tab.fin::after{content:"✓";position:absolute;right:-6px;top:-8px;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;font-size:12px;line-height:20px;text-align:center}
+  .panel{background:#fff;border-radius:20px;padding:22px 24px;box-shadow:0 4px 18px rgba(37,48,66,.08)}
+  @media (max-width:560px){.panel{padding:18px 14px}}
+  .task{background:var(--sand-xl);border-left:6px solid var(--terra);border-radius:14px;padding:12px 18px;font-size:18px;font-weight:500;margin-bottom:18px}
+  .task .num{display:block;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--terra);margin-bottom:2px}
+  .steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+  .sd{flex:1 1 0;min-width:30px;height:8px;border-radius:6px;background:var(--line)}
+  .sd.cur{background:var(--sand);box-shadow:0 0 0 2px var(--terra) inset}
+  .sd.ok{background:var(--ok)}
+  .sd.retry{background:#E9A23B}
+  .stepname{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--grey);margin:0}
+  h2{margin:2px 0 4px;font-size:22px;line-height:1.3;font-weight:700}
+  .how{margin:0 0 14px;color:#4A5468;font-size:17px}
+  .hint{margin:0 0 14px}
+  .hint summary{cursor:pointer;font-weight:600;color:var(--terra);font-size:16px;list-style:none;display:inline-block;padding:4px 14px;border:2px solid var(--sand);border-radius:25px}
+  .hint summary::-webkit-details-marker{display:none}
+  .hint .box{margin-top:10px;background:var(--sand-xl);border-left:6px solid var(--terra);border-radius:12px;padding:10px 16px;font-size:17px}
+
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 16px;font-size:17px;font-weight:500;transition:border-color .15s,background .15s}
+  .opt:hover{border-color:var(--sand)}
+  .opt .mk{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid var(--sand);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff}
+  .opts.multi .opt .mk{border-radius:8px}
+  .opt.sel{border-color:var(--terra);background:var(--sand-xl)}
+  .opt.sel .mk{background:var(--terra);border-color:var(--terra)}
+  .opt.sel .mk::after{content:"✓"}
+  .opt.good{border-color:var(--ok);background:var(--ok-bg)}
+  .opt.good .mk{background:var(--ok);border-color:var(--ok)}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .opt.wrong .mk{background:var(--bad);border-color:var(--bad)}
+  .opt.wrong .mk::after{content:"✗"}
+  .opt.miss{border-color:var(--ok);border-style:dashed}
+  .opt.f{font-family:"Cambria Math","Times New Roman",serif;font-size:21px;font-weight:600}
+  .locked .opt{cursor:default}
+
+  .schemes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:640px){.schemes{grid-template-columns:1fr}}
+  .sch{background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 8px 4px;position:relative}
+  .sch svg{display:block;width:100%;height:auto}
+  .sch .lt{position:absolute;left:10px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--sand-l);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+  .sch.sel{border-color:var(--terra);background:var(--sand-xl)}
+  .sch.sel .lt{background:var(--terra);color:#fff}
+  .sch.good{border-color:var(--ok);background:var(--ok-bg)}
+  .sch.good .lt{background:var(--ok);color:#fff}
+  .sch.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .sch.wrong .lt{background:var(--bad);color:#fff}
+
+  .plan{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+  .slot{display:flex;align-items:center;gap:10px;min-height:52px;border:2px dashed var(--sand);border-radius:14px;padding:8px 12px;background:var(--sand-xl);font-size:17px;font-weight:500}
+  .slot .n{flex:0 0 30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+  .slot .t{flex:1;color:var(--grey)}
+  .slot.fill{border-style:solid;border-color:var(--terra);background:#fff;cursor:pointer}
+  .slot.fill .t{color:var(--navy)}
+  .slot.good{border-color:var(--ok);background:var(--ok-bg);cursor:default}
+  .slot.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .pool{display:flex;flex-direction:column;gap:8px}
+  .pool .lbl{font-size:14px;font-weight:600;color:var(--grey)}
+  .card{text-align:left;background:#fff;border:2px solid var(--navy);border-radius:14px;padding:9px 14px;font-size:17px;font-weight:500;box-shadow:0 3px 0 var(--navy)}
+  .card:hover{background:var(--sand-xl)}
+  .card.used{opacity:.35;pointer-events:none;box-shadow:none}
+
+  .calc{display:flex;flex-direction:column;gap:12px}
+  .cl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:20px;font-weight:600}
+  .cl .d{font-size:14px;font-weight:600;color:var(--grey);width:100%;margin-bottom:-6px}
+  .cl input{width:110px;font:inherit;font-size:20px;font-weight:700;text-align:center;border:2px solid var(--sand);border-radius:12px;padding:5px 8px;color:var(--navy);outline:none;background:#fff}
+  .cl input:focus{border-color:var(--terra)}
+  .cl input.good{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+  .cl input.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+  .cl .u{color:var(--grey);font-weight:600}
+
+  .fb{display:none;margin-top:16px;border-radius:14px;padding:12px 16px;font-size:17px}
+  .fb.show{display:block}
+  .fb.ok{background:var(--ok-bg);border-left:6px solid var(--ok)}
+  .fb.bad{background:var(--bad-bg);border-left:6px solid var(--bad)}
+  .fb b{display:block;margin-bottom:2px}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+  .btn{border:2px solid transparent;border-radius:25px;padding:11px 26px;font-size:17px;font-weight:700}
+  .btn.main{background:var(--terra);color:#fff}
+  .btn.main:hover{background:var(--terra-d)}
+  .btn.main:disabled{background:var(--sand);cursor:default}
+  .btn.sec{background:#fff;border-color:var(--navy);color:var(--navy)}
+
+  .done{display:none}
+  .score{display:inline-block;font-size:22px;font-weight:700;color:#fff;background:var(--terra);border-radius:25px;padding:3px 18px}
+  .sol{margin-top:16px;border:2px solid var(--line);border-radius:16px;padding:14px 18px}
+  .sol h3{margin:0 0 8px;font-size:19px}
+  .sol dt{font-weight:700;color:var(--terra);font-size:15px;margin-top:10px}
+  .sol dd{margin:2px 0 0}
+  .sol .ln{display:block}
+  .recap{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+  .recap div{display:flex;gap:8px;font-size:16px}
+  .recap .i{flex:0 0 22px;font-weight:700}
+  .recap .i.ok{color:var(--ok)}
+  .recap .i.r{color:#C9831F}
+  .hide{display:none!important}
+  .secs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .secs:empty{display:none}
+  .chap{border:2px solid var(--terra);background:#fff;color:var(--terra);border-radius:25px;padding:8px 18px;font-weight:700;font-size:16px}
+  .chap.on{background:var(--terra);color:#fff}
+  .schemes.one{grid-template-columns:1fr;max-width:520px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">nadia.school</div>
+  <h1>Розв'язуємо задачі: відсотки і середнє</h1>
+  <p>Крок за кроком: від умови до відповіді. Відсотки від числа, число за відсотками, середнє арифметичне</p>
+</header>
+<main>
+  <div class="secs" id="secs"></div>
+  <div class="tabs" id="tabs"></div>
+  <section class="panel">
+    <div class="task"><span class="num" id="tnum"></span><span id="ttext"></span></div>
+    <div class="steps" id="steps"></div>
+    <div id="work">
+      <p class="stepname" id="sname"></p>
+      <h2 id="sq"></h2>
+      <p class="how" id="show"></p>
+      <details class="hint" id="hint"><summary>💡 Згадай</summary><div class="box" id="hintbox"></div></details>
+      <div id="area"></div>
+      <div class="fb" id="fb"></div>
+      <div class="bar" id="bar"></div>
+    </div>
+    <div class="done" id="done">
+      <h2>Задачу розв'язано! 🎉</h2>
+      <p style="margin:6px 0 0">Кроків з першої спроби: <span class="score" id="dscore"></span></p>
+      <div class="recap" id="recap"></div>
+      <div class="sol" id="sol"></div>
+      <div class="bar">
+        <button class="btn main" id="nextTask">Наступна задача →</button>
+        <button class="btn sec" id="again">Розв'язати ще раз</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+/* ---------- Малюнки ---------- */
+const NAVY="#253042",TERRA="#AF5940";
+const CA="#3B8FE0", CB="#FF8A2B";            // кольори першого і другого учасника
+const SKIN="#FFD9B8", INK="#4A3A33", HAIR1="#6B4226", HAIR2="#F2B33D";
+function txt(x,y,t,o={}){
+  return `<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-size="${o.s||13}" font-weight="${o.w||700}" fill="${o.c||NAVY}" font-family="Montserrat,Arial,sans-serif">${t}</text>`;
+}
+function face(cx,cy,r){ // усміхнене обличчя, дивиться праворуч
+  return `<circle cx="${cx+r*.25}" cy="${cy-r*.1}" r="${r*.14}" fill="${INK}"/>
+   <circle cx="${cx+r*.62}" cy="${cy-r*.1}" r="${r*.14}" fill="${INK}"/>
+   <circle cx="${cx+r*.05}" cy="${cy+r*.32}" r="${r*.2}" fill="#FF9E9E" opacity=".7"/>
+   <path d="M${cx+r*.25} ${cy+r*.3} Q${cx+r*.48} ${cy+r*.55} ${cx+r*.7} ${cy+r*.28}" stroke="${INK}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+}
+// усі фігурки обличчям праворуч, точка (0,0) посередині на землі
+const ICON={
+  kid:(c,hair)=>`<ellipse cx="0" cy="0" rx="14" ry="3" fill="#000" opacity=".12"/>
+    <path d="M-3 -22 L-8 -4" stroke="${SKIN}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M3 -22 L9 -5" stroke="${SKIN}" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="-9" cy="-2" rx="5" ry="3" fill="#E5533D"/><ellipse cx="10" cy="-3" rx="5" ry="3" fill="#E5533D"/>
+    <rect x="-8" y="-27" width="16" height="9" rx="3" fill="#4D6FB3"/>
+    <rect x="-13" y="-42" width="7" height="14" rx="3" fill="#FFD54F" stroke="#E0A800" stroke-width="1"/>
+    <rect x="-8" y="-44" width="16" height="20" rx="7" fill="${c}"/>
+    <path d="M5 -39 L13 -31" stroke="${SKIN}" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M-5 -39 L-11 -31" stroke="${SKIN}" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="1" cy="-56" r="12" fill="${SKIN}"/>
+    <path d="M-11 -57 Q-11 -70 2 -70 Q13 -70 13 -60 Q5 -64 -3 -60 Q-6 -55 -11 -57 Z" fill="${hair}"/>
+    ${face(1,-56,12)}`,
+  bike:(c)=>`<ellipse cx="2" cy="0" rx="28" ry="3" fill="#000" opacity=".12"/>
+    <circle cx="-16" cy="-12" r="11" fill="#fff" stroke="${INK}" stroke-width="3"/>
+    <circle cx="19" cy="-12" r="11" fill="#fff" stroke="${INK}" stroke-width="3"/>
+    <circle cx="-16" cy="-12" r="2" fill="${INK}"/><circle cx="19" cy="-12" r="2" fill="${INK}"/>
+    <path d="M-16 -12 L-1 -12 L11 -28 L-6 -28 Z M11 -28 L19 -12 M11 -28 L10 -35 L16 -36" fill="none" stroke="${c}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M-10 -32 h8" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M-5 -33 L1 -14" stroke="#4D6FB3" stroke-width="5" stroke-linecap="round"/>
+    <path d="M-5 -34 L1 -50" stroke="${c}" stroke-width="10" stroke-linecap="round"/>
+    <path d="M1 -46 L13 -37" stroke="${SKIN}" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="5" cy="-60" r="11" fill="${SKIN}"/>
+    <path d="M-7 -61 Q-6 -75 6 -74 Q17 -73 17 -62 Z" fill="#FFD54F" stroke="#E0A800" stroke-width="1.2"/>
+    ${face(5,-58,10)}`,
+  moto:(c)=>`<ellipse cx="2" cy="0" rx="32" ry="3" fill="#000" opacity=".12"/>
+    <circle cx="-19" cy="-12" r="11" fill="${INK}"/><circle cx="-19" cy="-12" r="5" fill="#E8E8E8"/>
+    <circle cx="21" cy="-12" r="11" fill="${INK}"/><circle cx="21" cy="-12" r="5" fill="#E8E8E8"/>
+    <path d="M-30 -17 Q-26 -32 -6 -31 L12 -31 Q24 -31 28 -18 Q10 -14 -30 -17 Z" fill="${c}"/>
+    <circle cx="27" cy="-26" r="3.5" fill="#FFF3A0" stroke="${INK}" stroke-width="1"/>
+    <path d="M14 -31 L18 -41 L24 -42" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M-5 -33 L1 -50" stroke="#5FBF6A" stroke-width="10" stroke-linecap="round"/>
+    <path d="M1 -46 L17 -41" stroke="#5FBF6A" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M-5 -31 L7 -22" stroke="#4D6FB3" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="5" cy="-61" r="12" fill="${c}"/>
+    <path d="M3 -66 Q16 -67 17 -56 Q16 -51 3 -51 Z" fill="${SKIN}"/>
+    <circle cx="9" cy="-60" r="1.6" fill="${INK}"/><circle cx="14" cy="-60" r="1.6" fill="${INK}"/>
+    <path d="M9 -55 Q11.5 -53 14 -55.5" stroke="${INK}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`,
+  train:(c)=>`<ellipse cx="0" cy="0" rx="40" ry="3" fill="#000" opacity=".12"/>
+    <rect x="-38" y="-44" width="64" height="36" rx="10" fill="${c}"/>
+    <path d="M24 -44 Q40 -42 41 -22 L41 -8 L24 -8 Z" fill="${c}"/>
+    <rect x="-40" y="-48" width="68" height="7" rx="3.5" fill="#fff" opacity=".85"/>
+    <rect x="-32" y="-37" width="13" height="12" rx="4" fill="#E9F7FF"/><rect x="-15" y="-37" width="13" height="12" rx="4" fill="#E9F7FF"/>
+    <rect x="2" y="-37" width="13" height="12" rx="4" fill="#E9F7FF"/>
+    <circle cx="31" cy="-30" r="2.4" fill="${INK}"/><circle cx="37" cy="-30" r="2.4" fill="${INK}"/>
+    <path d="M30 -22 Q34 -18 38 -22" stroke="${INK}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <rect x="-38" y="-19" width="79" height="5" fill="#FFD54F"/>
+    <circle cx="-26" cy="-6" r="5.5" fill="${INK}"/><circle cx="-10" cy="-6" r="5.5" fill="${INK}"/>
+    <circle cx="12" cy="-6" r="5.5" fill="${INK}"/><circle cx="29" cy="-6" r="5.5" fill="${INK}"/>`,
+};
+function figure(type,x,y,faceLeft){
+  const base=type.replace(/2$/,""), two=type.endsWith("2"), c=two?CB:CA;
+  const lines=`<path d="M-46 -32 h-12 M-48 -22 h-16 M-46 -12 h-12" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".95"/>`;
+  return `<g transform="translate(${x} ${y}) scale(${faceLeft?-1:1} 1)">${lines}${ICON[base](c,two?HAIR2:HAIR1)}</g>`;
+}
+function pill(x,y,t,col){
+  const w=t.length*7.6+20;
+  return `<rect x="${x-w/2}" y="${y-15}" width="${w}" height="23" rx="11.5" fill="${col}" stroke="#fff" stroke-width="2"/>`+txt(x,y+1.5,t,{c:"#fff",s:12.5});
+}
+function distance(x1,x2,y,label){
+  const w=label.length*8.5+22;
+  return `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#fff" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>
+    <circle cx="${x1}" cy="${y}" r="5" fill="#fff" stroke="#E5533D" stroke-width="2.5"/><circle cx="${x2}" cy="${y}" r="5" fill="#fff" stroke="#E5533D" stroke-width="2.5"/>
+    <rect x="${(x1+x2)/2-w/2}" y="${y-13}" width="${w}" height="26" rx="13" fill="#fff" stroke="#E5533D" stroke-width="2.5"/>`
+    +txt((x1+x2)/2,y+5,label,{c:"#E5533D",s:14});
+}
+function clock(L){
+  const w=L.t.length*7+40;
+  return `<rect x="${352-w}" y="8" width="${w}" height="26" rx="13" fill="#fff" opacity=".95"/>
+    <circle cx="${352-w+16}" cy="21" r="8" fill="#FFF3A0" stroke="${INK}" stroke-width="1.6"/>
+    <path d="M${352-w+16} 16 V21 L${352-w+20} 23" stroke="${INK}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
+    +txt(352-w+30,26,L.t,{a:"start",s:12.5,w:600,c:INK});
+}
+function backdrop(H,grassY){
+  return `<rect width="360" height="${H}" rx="12" fill="#D8F0FF"/>
+    <g fill="#fff" opacity=".95"><ellipse cx="70" cy="34" rx="22" ry="9"/><ellipse cx="86" cy="28" rx="14" ry="10"/><ellipse cx="190" cy="44" rx="18" ry="7"/><ellipse cx="202" cy="39" rx="11" ry="8"/></g>
+    <path d="M0 ${grassY} Q90 ${grassY-10} 180 ${grassY} T360 ${grassY} V${H-12} Q360 ${H} 348 ${H} H12 Q0 ${H} 0 ${H-12} Z" fill="#A5DE89"/>`;
+}
+function tree(x,y){
+  return `<rect x="${x-3}" y="${y-18}" width="6" height="18" rx="2" fill="#A0703F"/><circle cx="${x}" cy="${y-26}" r="13" fill="#5DBB63"/><circle cx="${x-6}" cy="${y-22}" r="8" fill="#6CC870"/>`;
+}
+function ground(y,rails){
+  return rails
+    ?`<rect x="0" y="${y-1}" width="360" height="12" fill="#D9C2A0"/><g stroke="#A0703F" stroke-width="4">${[...Array(18)].map((_,k)=>`<line x1="${10+k*20}" y1="${y}" x2="${10+k*20}" y2="${y+10}"/>`).join("")}</g><rect x="0" y="${y}" width="360" height="3.5" fill="#8C96A3"/><rect x="0" y="${y+7}" width="360" height="3.5" fill="#8C96A3"/>`
+    :`<rect x="0" y="${y-2}" width="360" height="12" rx="6" fill="#F3DDB0"/>`;
+}
+function house(x,y,label,wall){
+  return `<rect x="${x-15}" y="${y-22}" width="30" height="22" rx="2" fill="${wall||"#FFE9A8"}"/>
+    <path d="M${x-19} ${y-20} L${x} ${y-38} L${x+19} ${y-20} Z" fill="#E5533D"/>
+    <rect x="${x-10}" y="${y-16}" width="8" height="8" rx="1.5" fill="#BFE6FF"/><rect x="${x+3}" y="${y-13}" width="8" height="13" rx="1.5" fill="#A0703F"/>`
+    +`<rect x="${x-17}" y="${y-56}" width="34" height="15" rx="7.5" fill="#fff" opacity=".9"/>`+txt(x,y-45,label,{s:10.5,w:700,c:INK});
+}
+function station(x,y){
+  return `<rect x="${x-26}" y="${y-30}" width="52" height="30" rx="3" fill="#FFF6E0"/>
+    <path d="M${x-32} ${y-28} L${x} ${y-46} L${x+32} ${y-28} Z" fill="#E5533D"/>
+    <circle cx="${x}" cy="${y-34}" r="5" fill="#fff" stroke="${INK}" stroke-width="1.2"/>
+    <rect x="${x-19}" y="${y-22}" width="10" height="10" rx="2" fill="#BFE6FF"/><rect x="${x+9}" y="${y-22}" width="10" height="10" rx="2" fill="#BFE6FF"/>
+    <rect x="${x-5}" y="${y-16}" width="10" height="16" rx="2" fill="#A0703F"/>`
+    +`<rect x="${x-26}" y="${y-66}" width="52" height="15" rx="7.5" fill="#fff" opacity=".9"/>`+txt(x,y-55,"станція",{s:10.5,w:700,c:INK});
+}
+function startFlag(x,y){
+  return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y-50}" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M${x} ${y-50} h22 v14 h-22 Z" fill="#fff" stroke="${INK}" stroke-width="1.2"/>
+    <path d="M${x} ${y-50} h5.5 v7 h-5.5 Z M${x+11} ${y-50} h5.5 v7 h-5.5 Z M${x+5.5} ${y-43} h5.5 v7 h-5.5 Z M${x+16.5} ${y-43} h5.5 v7 h-5.5 Z" fill="${INK}"/>`
+    +`<rect x="${x-10}" y="${y-72}" width="42" height="15" rx="7.5" fill="#fff" opacity=".9"/>`+txt(x+11,y-61,"старт",{s:10.5,w:700,c:INK});
+}
+function startMark(L,x,y){return L.start==="station"?station(x,y):startFlag(x,y)}
+function endMark(L,x,y,wall){
+  if(L.place==="village")return house(x,y,"село",wall);
+  if(L.place==="station")return station(x,y);
+  return house(x,y,"місто",wall);
+}
+function scheme(kind,L){
+  const rails=L.i1.startsWith("train");
+  let s="";
+  const G=146,P=G-74,H=214;
+  if(kind==="meet"){
+    s=backdrop(H,G-14)+ground(G,rails)+endMark(L,24,G,"#FFE9A8")+endMark(L,336,G,"#D7ECFF")
+     +figure(L.i1,104,G,false)+figure(L.i2,256,G,true)
+     +pill(104,P,L.v1,CA)+pill(256,P,L.v2,CB)
+     +distance(24,336,G+34,L.d);
+  }else if(kind==="opp"){
+    s=backdrop(H,G-14)+ground(G,rails)+startMark(L,180,G)
+     +figure(L.i1,80,G,true)+figure(L.i2,280,G,false)
+     +pill(80,P,L.v1,CA)+pill(280,P,L.v2,CB)
+     +distance(50,310,G+34,L.d);
+  }else if(kind==="sameStart"){
+    const g1=106,g2=172,dy=198;
+    s=backdrop(H,g1-12)+ground(g1,rails)+ground(g2,rails)
+     +`<line x1="34" y1="${g1-50}" x2="34" y2="${g2+10}" stroke="#fff" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>`
+     +`<rect x="14" y="${g2+15}" width="40" height="15" rx="7.5" fill="#fff" opacity=".9"/>`+txt(34,g2+26,"старт",{s:10.5,w:700,c:INK})
+     +`<line x1="280" y1="${g1+12}" x2="280" y2="${dy}" stroke="#fff" stroke-width="2" stroke-dasharray="3 4"/>`
+     +`<line x1="170" y1="${g2+12}" x2="170" y2="${dy}" stroke="#fff" stroke-width="2" stroke-dasharray="3 4"/>`
+     +figure(L.i1,280,g1,false)+figure(L.i2,170,g2,false)
+     +pill(130,g1-40,L.v1,CA)+pill(84,g2-48,L.v2,CB)
+     +distance(170,280,dy,L.d);
+  }else{ // chase
+    s=backdrop(H,G-14)+tree(336,G-4)+ground(G,rails)
+     +figure(L.i1,84,G,false)+figure(L.i2,262,G,false)
+     +pill(84,P,L.v1,CA)+pill(262,P,L.v2,CB)
+     +distance(84,262,G+34,L.d);
+  }
+  return `<svg viewBox="0 0 360 ${H}" xmlns="http://www.w3.org/2000/svg">${s}${clock(L)}</svg>`;
+}
+
+
+/* ---------- Малюнки: рух одного учасника ---------- */
+function finishFlag(x,y){
+  return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y-50}" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M${x} ${y-50} h22 v14 h-22 Z" fill="#5DBB63"/>`
+    +`<rect x="${x-14}" y="${y-72}" width="48" height="15" rx="7.5" fill="#fff" opacity=".9"/>`+txt(x+10,y-61,"фініш",{s:10.5,w:700,c:INK});
+}
+function drawOne(L){
+  const G=146,H=214,rails=L.i.startsWith("train");
+  let s=backdrop(H,G-14)+tree(250,G-6)+ground(G,rails)+startFlag(26,G)+finishFlag(318,G);
+  if(L.legs){ // два відрізки шляху
+    s+=`<line x1="172" y1="${G+2}" x2="172" y2="${G-34}" stroke="${INK}" stroke-width="2.5" stroke-dasharray="4 4"/>`;
+    s+=figure(L.i,236,G,false);
+    s+=pill(100,G-80,L.legs[0],CA)+pill(250,G-80,L.legs[1],CB);
+    s+=L.sFirst?distance(26,172,G+34,L.s):distance(26,318,G+34,L.s);
+    return `<svg viewBox="0 0 360 ${H}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  }
+  s+=figure(L.i,170,G,false)+pill(170,G-78,L.v,CA)+distance(26,318,G+34,L.s);
+  return `<svg viewBox="0 0 360 ${H}" xmlns="http://www.w3.org/2000/svg">${s}${clock({t:L.t})}</svg>`;
+}
+
+/* ---------- Малюнки: рух річкою ---------- */
+const ICON_BOAT=(c)=>`<path d="M-36 -14 L44 -14 L26 4 L-30 4 Q-35 0 -36 -14 Z" fill="${c}"/>
+  <path d="M-36 -17 h80 l-3 4 h-77 Z" fill="#fff"/>
+  <rect x="-20" y="-36" width="30" height="20" rx="5" fill="#fff"/>
+  <rect x="-15" y="-32" width="9" height="9" rx="2" fill="#BFE6FF"/><rect x="-3" y="-32" width="9" height="9" rx="2" fill="#BFE6FF"/>
+  <line x1="-24" y1="-36" x2="-24" y2="-52" stroke="${INK}" stroke-width="2"/><path d="M-24 -52 L-12 -48 L-24 -44 Z" fill="#E5533D"/>
+  <circle cx="20" cy="-6" r="2.5" fill="#fff"/>`;
+function drawRiver(L){
+  const H=214;
+  const lake=L.dir==="lake";
+  let s=`<rect width="360" height="${H}" rx="12" fill="#D8F0FF"/>
+    <g fill="#fff" opacity=".95"><ellipse cx="70" cy="30" rx="22" ry="9"/><ellipse cx="86" cy="24" rx="14" ry="10"/></g>
+    <path d="M0 58 Q90 50 180 58 T360 58 V80 H0 Z" fill="#A5DE89"/>
+    <rect x="0" y="78" width="360" height="92" fill="${lake?"#7CC7F0":"#5DB6EC"}"/>
+    <rect x="0" y="166" width="360" height="48" fill="#A5DE89"/><rect x="0" y="${H-12}" width="360" height="12" rx="6" fill="#A5DE89"/>`
+    +tree(30,74)+tree(300,72);
+  // хвилі
+  s+=`<g stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".8">`;
+  [[40,96],[120,150],[250,100],[310,152],[190,128]].forEach(([x,y])=>{s+=`<path d="M${x} ${y} q6 -5 12 0 t12 0"/>`});
+  s+=`</g>`;
+  if(lake){
+    s+=`<rect x="146" y="139" width="68" height="20" rx="10" fill="#fff" opacity=".95"/>`+txt(180,153,"озеро",{s:12,c:"#2C7FB8"});
+  }else{
+    s+=`<g transform="translate(0 0)">${arrowR(20,150,92)}</g>`
+      +`<rect x="98" y="139" width="${L.cur.length*7.4+62}" height="22" rx="11" fill="#fff"/>`
+      +txt(106,155,"течія "+L.cur,{a:"start",s:12.5,c:"#2C7FB8"});
+  }
+  const left=L.dir==="up";
+  s+=`<g transform="translate(${left?230:200} 122) scale(${left?-1:1} 1)">
+      <path d="M-50 -2 h-12 M-52 6 h-16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>${ICON_BOAT(L.col||CB)}</g>`;
+  s+=pill(left?230:200,58,L.vb,L.col||CB);
+  if(L.s) s+=distance(70,300,190,L.s);
+  return `<svg viewBox="0 0 360 ${H}" xmlns="http://www.w3.org/2000/svg">${s}${L.t?clock({t:L.t}):""}</svg>`;
+}
+function arrowR(x1,y,x2){
+  return `<line x1="${x1}" y1="${y}" x2="${x2-10}" y2="${y}" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <path d="M${x2} ${y} L${x2-14} ${y-9} L${x2-14} ${y+9} Z" fill="#fff"/>`;
+}
+
+/* ---------- Короткий запис: таблиця ---------- */
+function drawTable(L){
+  const cols=L.cols, rows=L.rows, rl=L.rl;
+  const lw=rl?62:0, cw=(340-lw)/3, rh=46, top=12, hh=40;
+  const H=top+hh+rh*rows.length+(L.note?34:0)+12;
+  const colors=["#FFE08A","#BDE3FF","#C8EDB4"];
+  let s=`<rect width="360" height="${H}" rx="12" fill="#FFFDF8"/>`;
+  cols.forEach((c,k)=>{
+    const x=10+lw+k*cw;
+    s+=`<rect x="${x+3}" y="${top}" width="${cw-6}" height="${hh-6}" rx="10" fill="${colors[k]}"/>`+txt(x+cw/2,top+22,c,{s:Math.min(13,(cw-12)/(c.length*0.62)),c:INK});
+  });
+  rows.forEach((r,i)=>{
+    const y=top+hh+i*rh;
+    if(rl) s+=txt(10+lw/2,y+rh/2+5,rl[i],{s:13,w:600,c:"#797B6E"});
+    r.forEach((v,k)=>{
+      if(L.total&&k===2) return;
+      const x=10+lw+k*cw;
+      s+=`<rect x="${x+3}" y="${y+3}" width="${cw-6}" height="${rh-6}" rx="10" fill="#fff" stroke="#E6D9CA" stroke-width="2"/>`;
+      s+=cell(x+cw/2,y+rh/2,v,cw);
+    });
+  });
+  if(L.total){
+    const x=10+lw+2*cw, y=top+hh;
+    s+=`<rect x="${x+3}" y="${y+3}" width="${cw-6}" height="${rh*rows.length-6}" rx="10" fill="#fff" stroke="#E6D9CA" stroke-width="2"/>`
+      +txt(x+cw/2,y+rh*rows.length/2-10,"разом",{s:12,w:600,c:"#797B6E"})+cell(x+cw/2,y+rh*rows.length/2+12,L.total);
+  }
+  if(L.note) s+=txt(180,top+hh+rh*rows.length+24,L.note,{s:12.5,w:600,c:"#797B6E"});
+  return `<svg viewBox="0 0 360 ${H}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+}
+function cell(x,y,v,cw){
+  if(v.includes("?")){
+    return `<circle cx="${x}" cy="${y}" r="14" fill="#E5533D"/>`+txt(x,y+6,"?",{s:18,c:"#fff"})
+      +(v.trim()!=="?"?txt(x+20,y+5,v.replace("?","").trim(),{a:"start",s:13,w:600,c:INK}):"");
+  }
+  return txt(x,y+6,v,{s:Math.min(16,((cw||110)-14)/(v.length*0.6)),c:INK});
+}
+
+/* ---------- Відсотки: смужка ---------- */
+function drawBar(L){
+  const x0=20,W=320,y=80,h=46,H=210;
+  let s=`<rect width="360" height="${H}" rx="12" fill="#FFFDF8"/>`;
+  s+=`<path d="M${x0} 64 V56 H${x0+W} V64" fill="none" stroke="${INK}" stroke-width="2"/>`;
+  const wl=L.whole;
+  s+=`<rect x="${180-wl.length*4.2-14}" y="30" width="${wl.length*8.4+28}" height="24" rx="12" fill="${wl.includes("?")?"#E5533D":INK}"/>`+txt(180,47,wl,{s:13.5,c:"#fff"});
+  let x=x0;
+  const cols=["#7EC8F2","#FFC56B","#A5DE89","#F5A3C7"];
+  const segX=[];
+  L.segs.forEach((g,k)=>{
+    const w=W*g.p/100;segX.push([x,w]);
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${g.c||cols[k%4]}" stroke="#fff" stroke-width="3"/>`;
+    s+=txt(x+w/2,y+28,g.p+"%",{s:w<40?12:14,c:INK});
+    if(g.q){
+      s+=`<rect x="${x+2}" y="${y-2}" width="${w-4}" height="${h+4}" fill="none" stroke="#E5533D" stroke-width="3.5" rx="4"/>`;
+      s+=`<circle cx="${x+w/2}" cy="${y+h+24}" r="14" fill="#E5533D"/>`+txt(x+w/2,y+h+30,"?",{s:18,c:"#fff"});
+    }
+    if(g.val) s+=`<rect x="${x+w/2-g.val.length*4.2-10}" y="${y+h+12}" width="${g.val.length*8.4+20}" height="24" rx="12" fill="#fff" stroke="${INK}" stroke-width="2"/>`+txt(x+w/2,y+h+29,g.val,{s:13,c:INK});
+    x+=w;
+  });
+  if(L.group){
+    const [a,b]=L.group, xa=segX[a][0], xb=segX[b][0]+segX[b][1];
+    s+=`<rect x="${xa+2}" y="${y-2}" width="${xb-xa-4}" height="${h+4}" fill="none" stroke="#E5533D" stroke-width="3.5" rx="4"/>`;
+    s+=`<circle cx="${(xa+xb)/2}" cy="${y+h+24}" r="14" fill="#E5533D"/>`+txt((xa+xb)/2,y+h+30,"?",{s:18,c:"#fff"})
+      +txt((xa+xb)/2+20,y+h+29,"разом",{a:"start",s:12,w:600,c:"#E5533D"});
+  }
+  // легенда
+  let lx=20;const ly=H-22;
+  L.segs.forEach((g,k)=>{
+    s+=`<rect x="${lx}" y="${ly-10}" width="12" height="12" rx="3" fill="${g.c||cols[k%4]}"/>`+txt(lx+17,ly,g.label,{a:"start",s:11.5,w:600,c:"#5A5A5A"});
+    lx+=g.label.length*6.6+34;
+  });
+  return `<svg viewBox="0 0 360 ${H}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+}
+
+/* ---------- Розділи: відсотки і середнє ---------- */
+const PA_TYPES=[
+  {id:"of", name:"Знайти відсотки від числа"},
+  {id:"num",name:"Знайти число за його відсотками"},
+  {id:"avg",name:"Знайти середнє арифметичне"},
+  {id:"cost",name:"Ціна, кількість, вартість"},
+];
+const PA_WHY={
+  of:"Відоме ціле і скільки відсотків від нього треба взяти. Шукаємо частину, тобто відсотки від числа.",
+  num:"Відомо, скільки становить частина і скільки це відсотків. Шукаємо ціле, тобто число за його відсотками.",
+  avg:"Треба знайти одне число, яке «вирівнює» всі значення. Це середнє арифметичне.",
+};
+const PA_WRONG="Подумай: що відомо, ціле чи лише його частина? Чи, може, треба «вирівняти» кілька значень?";
+const PA_HINT="Щоб знайти відсотки від числа, ділимо число на 100 і множимо на кількість відсотків.<br>Щоб знайти число за відсотками, ділимо на кількість відсотків і множимо на 100.";
+const B=(whole,segs,extra)=>Object.assign({whole,segs},extra||{});
+
+const SECTIONS=[
+ {name:"Відсотки",
+  steps:["known","find","type","scheme","formula","plan","calc","answer"],
+  types:PA_TYPES, typeWhy:PA_WHY, typeWrong:PA_WRONG, typeQ:"Який це тип задачі?", typeHint:PA_HINT,
+  schemeQ:"Яка смужка підходить до задачі?", schemeHow:"Уся смужка це 100%. Перевір, що позначено як ціле, які частини виділено і де знак питання.",
+  schemeCols:2, draw:v=>drawBar(v.L),
+  formulas:["Відсотки від числа: число : 100 · кількість відсотків","Число за відсотками: частина : кількість відсотків · 100","Відсотки від числа: число · 100 : кількість відсотків","Число за відсотками: частина · кількість відсотків"],
+  formulaHint:PA_HINT,
+  formulaWrong:"Подумай, що відомо: ціле (тоді шукаємо відсотки від числа) чи лише частина (тоді шукаємо число за відсотками).",
+  planWhy:"Дії обрано правильно і в правильному порядку.",
+  answerWhy:"Відповідь відповідає на питання задачі, а одиниці вимірювання правильні.",
+  answerWrong:"Перевір, чи відповідь відповідає саме на питання задачі і чи правильні одиниці вимірювання.",
+  problems:[
+   {no:118, text:"Полуниці у середньому містять 6% цукру. Скільки цукру у 5 кг полуниць? Відповідь запиши у грамах.",
+    known:[["полуниці містять 6% цукру",1],["маса полуниць 5 кг",1],["у полуницях 6 кг цукру",0],["полуниці містять 5% цукру",0]],
+    knownWhy:"5 кг це маса всіх полуниць, тобто 100%. Цукор становить 6% цієї маси.",
+    find:[["скільки грамів цукру в 5 кг полуниць",1],["скільки відсотків цукру в полуницях",0],["скільки кілограмів полуниць",0]],
+    findWhy:"Питання задачі: «Скільки цукру у 5 кг полуниць?» Відповідь треба записати в грамах.", type:"of",
+    schemes:[
+     {L:B("100% = 5 кг",[{p:6,label:"цукор",q:1,c:"#F5A3C7"},{p:94,label:"решта полуниць"}]),ok:1,why:"Уся смужка це 5 кг полуниць, а шукаємо 6%, тобто цукор."},
+     {L:B("100% = 6 кг",[{p:5,label:"цукор",q:1,c:"#F5A3C7"},{p:95,label:"решта полуниць"}]),why:"Переплутано: 5 кг це всі полуниці, а 6% це частка цукру."},
+     {L:B("100% = ?",[{p:6,label:"цукор",val:"5 кг",c:"#F5A3C7"},{p:94,label:"решта полуниць"}]),why:"5 кг це маса всіх полуниць, тобто 100%, а не 6%."},
+     {L:B("100% = 5 кг",[{p:6,label:"цукор",c:"#F5A3C7"},{p:94,label:"решта полуниць",q:1}]),why:"Шукаємо цукор, тобто 6%, а не решту полуниць."}],
+    formula:0, formulaWhy:"Ціле відоме (5 кг), шукаємо 6% від нього: ділимо на 100 і множимо на 6.",
+    plan:["Переведемо 5 кг у грами","Знайдемо 1%: поділимо масу в грамах на 100","Знайдемо 6%: помножимо 1% на 6"],
+    planWrong:["Помножимо 5 на 6","Поділимо масу в грамах на 6"],
+    planWhy:"Відповідь потрібна в грамах, тому спершу переводимо кілограми в грами, а потім знаходимо 1% і 6%.",
+    calc:[{d:"Маса полуниць у грамах",e:"5 кг =",a:5000,u:"г"},{d:"1% маси",e:"5000 : 100 =",a:50,u:"г"},{d:"6% маси",e:"50 · 6 =",a:300,u:"г"}],
+    answers:[["У 5 кг полуниць 300 г цукру.",1],["У 5 кг полуниць 30 г цукру.",0],["У 5 кг полуниць 300 кг цукру.",0],["У 5 кг полуниць 50 г цукру.",0]],
+    sol:{known:"маса полуниць 5 кг (100%), цукор 6%",find:"маса цукру в грамах",rel:"відсотки від числа: число : 100 · кількість відсотків",
+         steps:["1) 5 кг = 5000 г","2) 5000 : 100 = 50 (г), це 1%","3) 50 · 6 = 300 (г)"],ans:"у 5 кг полуниць 300 г цукру."}},
+   {no:123, text:"Вчителька мала перевірити 30 контрольних робіт з математики. 10% робіт вона перевірила одразу після уроків, ще 20% робіт вона взяла на перевірку додому. Скільки робіт залишилось не перевіреними?",
+    known:[["усього 30 робіт",1],["10% робіт перевірено після уроків",1],["ще 20% робіт узято додому",1],["після уроків перевірено 10 робіт",0],["не перевірено 20% робіт",0]],
+    knownWhy:"30 робіт це 100%. Перевірено 10% і ще 20% робіт. 10 і 20 тут відсотки, а не кількість робіт.",
+    find:[["скільки робіт залишилось не перевіреними",1],["скільки робіт перевірено",0],["скільки робіт узято додому",0]],
+    findWhy:"Питання задачі: «Скільки робіт залишилось не перевіреними?» Шукаємо не перевірені роботи.", type:"of",
+    schemes:[
+     {L:B("100% = 30 робіт",[{p:10,label:"після уроків"},{p:20,label:"вдома"},{p:70,label:"не перевірено",q:1,c:"#F5A3C7"}]),ok:1,why:"Уся смужка це 30 робіт. Перевірено 10% і 20%, а шукаємо решту."},
+     {L:B("100% = 30 робіт",[{p:10,label:"після уроків"},{p:20,label:"вдома",q:1},{p:70,label:"не перевірено",c:"#F5A3C7"}]),why:"Робіт, узятих додому, шукати не треба: шукаємо ті, що залишились не перевіреними."},
+     {L:B("100% = 10 робіт",[{p:10,label:"після уроків"},{p:20,label:"вдома"},{p:70,label:"не перевірено",q:1,c:"#F5A3C7"}]),why:"Усього 30 робіт, а не 10."},
+     {L:B("100% = 30 робіт",[{p:10,label:"після уроків"},{p:30,label:"вдома"},{p:60,label:"не перевірено",q:1,c:"#F5A3C7"}]),why:"Додому взяли 20% робіт, а не 30%."}],
+    formula:0, formulaWhy:"Ціле відоме (30 робіт). Знаходимо, скільки робіт становлять перевірені відсотки: ділимо на 100 і множимо на кількість відсотків.",
+    plan:["Знайдемо, скільки відсотків робіт перевірено: 10% + 20%","Знайдемо 1% від 30 робіт: 30 : 100","Помножимо 1% на кількість перевірених відсотків","Від усіх робіт віднімемо перевірені"],
+    planOrders:[["Знайдемо 1% від 30 робіт: 30 : 100","Знайдемо, скільки відсотків робіт перевірено: 10% + 20%","Помножимо 1% на кількість перевірених відсотків","Від усіх робіт віднімемо перевірені"]],
+    planWrong:["Від 30 віднімемо 10 і 20"],
+    planWhy:"Знаходимо, скільки робіт перевірено, а потім віднімаємо їх від усіх робіт.",
+    calc:[{d:"Перевірено відсотків",e:"10 + 20 =",a:30,u:"%"},{d:"1% робіт",e:"30 : 100 =",a:0.3,u:""},{d:"Перевірено робіт",e:"0,3 · 30 =",a:9,u:"роб."},{d:"Не перевірено",e:"30 − 9 =",a:21,u:"роб."}],
+    answers:[["Не перевіреними залишилась 21 робота.",1],["Не перевіреними залишилось 9 робіт.",0],["Не перевіреними залишилось 0 робіт.",0],["Не перевіреними залишилось 21%.",0]],
+    sol:{known:"усього 30 робіт (100%), перевірено 10% і 20%",find:"кількість не перевірених робіт",rel:"відсотки від числа: число : 100 · кількість відсотків",
+         steps:["1) 10% + 20% = 30%, перевірено","2) 30 : 100 = 0,3, це 1%","3) 0,3 · 30 = 9 (роб.), перевірено","4) 30 − 9 = 21 (роб.)"],ans:"не перевіреними залишилась 21 робота."}},
+   {no:124, text:"Бухгалтерка мала обробити 50 рахунків за місяць. Першого дня вона обробила 20% всіх рахунків, ще 50% від початкової кількості вона обробила в наступні два дні. Скільки рахунків всього бухгалтерка встигла обробити?",
+    known:[["усього 50 рахунків",1],["першого дня оброблено 20% рахунків",1],["у наступні два дні ще 50% рахунків",1],["першого дня оброблено 20 рахунків",0],["оброблено всі рахунки",0]],
+    knownWhy:"50 рахунків це 100%. Оброблено 20% і ще 50%. 20 і 50 тут відсотки від усіх рахунків.",
+    find:[["скільки рахунків бухгалтерка встигла обробити",1],["скільки рахунків залишилось",0],["скільки рахунків оброблено першого дня",0]],
+    findWhy:"Питання задачі: «Скільки рахунків всього бухгалтерка встигла обробити?»", type:"of",
+    schemes:[
+     {L:B("100% = 50 рахунків",[{p:20,label:"1-й день"},{p:50,label:"2 наступні дні"},{p:30,label:"залишилось",c:"#E6E6E6"}],{group:[0,1]}),ok:1,why:"Уся смужка це 50 рахунків, а шукаємо оброблені: 20% і 50% разом."},
+     {L:B("100% = 50 рахунків",[{p:20,label:"1-й день"},{p:50,label:"2 наступні дні"},{p:30,label:"залишилось",q:1,c:"#E6E6E6"}]),why:"Шукаємо оброблені рахунки, а не ті, що залишились."},
+     {L:B("100% = 20 рахунків",[{p:20,label:"1-й день"},{p:50,label:"2 наступні дні"},{p:30,label:"залишилось",c:"#E6E6E6"}],{group:[0,1]}),why:"Усього 50 рахунків, а не 20."},
+     {L:B("100% = 50 рахунків",[{p:20,label:"1-й день"},{p:25,label:"2 наступні дні"},{p:55,label:"залишилось",c:"#E6E6E6"}],{group:[0,1]}),why:"У наступні дні обробили 50% рахунків, а не 25%."}],
+    formula:0, formulaWhy:"Ціле відоме (50 рахунків). Шукаємо, скільки рахунків становлять 20% + 50%: ділимо на 100 і множимо на кількість відсотків.",
+    plan:["Знайдемо, скільки відсотків рахунків оброблено: 20% + 50%","Знайдемо 1% від 50 рахунків: 50 : 100","Помножимо 1% на кількість оброблених відсотків"],
+    planOrders:[["Знайдемо 1% від 50 рахунків: 50 : 100","Знайдемо, скільки відсотків рахунків оброблено: 20% + 50%","Помножимо 1% на кількість оброблених відсотків"]],
+    planWrong:["Додамо 20 і 50 рахунків","Від 50 віднімемо 20"],
+    planWhy:"Знаходимо, скільки відсотків оброблено, і переводимо їх у кількість рахунків.",
+    calc:[{d:"Оброблено відсотків",e:"20 + 50 =",a:70,u:"%"},{d:"1% рахунків",e:"50 : 100 =",a:0.5,u:""},{d:"Оброблено рахунків",e:"0,5 · 70 =",a:35,u:"рах."}],
+    answers:[["Бухгалтерка обробила 35 рахунків.",1],["Бухгалтерка обробила 70 рахунків.",0],["Бухгалтерка обробила 15 рахунків.",0],["Бухгалтерка обробила 35%.",0]],
+    sol:{known:"усього 50 рахунків (100%), оброблено 20% і 50%",find:"кількість оброблених рахунків",rel:"відсотки від числа: число : 100 · кількість відсотків",
+         steps:["1) 20% + 50% = 70%","2) 50 : 100 = 0,5, це 1%","3) 0,5 · 70 = 35 (рах.)"],ans:"бухгалтерка обробила 35 рахунків."}},
+   {no:120, text:"Квиток на музичний фестиваль купили зі знижкою 25% і заплатили за нього 900 гривень. Яка була початкова (повна) вартість квитка без знижки?",
+    known:[["знижка на квиток 25%",1],["за квиток зі знижкою заплатили 900 грн",1],["повна ціна квитка 900 грн",0],["знижка становила 25 грн",0]],
+    knownWhy:"900 грн це ціна вже зі знижкою, тобто не вся ціна. Знижка 25%, отже заплатили 100% − 25% = 75% ціни.",
+    find:[["повну ціну квитка без знижки",1],["скільки гривень становить знижка",0],["скільки заплатили за квиток зі знижкою",0]],
+    findWhy:"Питання задачі: «Яка була початкова (повна) вартість квитка без знижки?» Шукаємо ціле.", type:"num",
+    schemes:[
+     {L:B("100% = ?",[{p:75,label:"заплатили",val:"900 грн"},{p:25,label:"знижка",c:"#E6E6E6"}]),ok:1,why:"900 грн це 75% ціни, а вся ціна (100%) невідома, як і в задачі."},
+     {L:B("100% = ?",[{p:75,label:"заплатили"},{p:25,label:"знижка",val:"900 грн",c:"#E6E6E6"}]),why:"900 грн заплатили за квиток, тобто за 75% ціни, а не за знижку."},
+     {L:B("100% = 900 грн",[{p:75,label:"заплатили",q:1},{p:25,label:"знижка",c:"#E6E6E6"}]),why:"900 грн це не повна ціна, а ціна зі знижкою."},
+     {L:B("100% = ?",[{p:50,label:"заплатили",val:"900 грн"},{p:50,label:"знижка",c:"#E6E6E6"}]),why:"Знижка 25%, отже заплатили 75% ціни, а не половину."}],
+    formula:1, formulaWhy:"Відома лише частина (900 грн, це 75%), а шукаємо ціле: ділимо на кількість відсотків і множимо на 100.",
+    plan:["Знайдемо, скільки відсотків ціни заплатили: 100% − 25%","Знайдемо 1%: поділимо 900 на кількість відсотків","Знайдемо 100%: помножимо 1% на 100"],
+    planWrong:["Знайдемо 25% від 900 грн","Додамо до 900 число 25"],
+    planWhy:"Спершу з'ясовуємо, скільки відсотків становлять 900 грн, потім знаходимо 1% і всю ціну.",
+    calc:[{d:"Заплатили відсотків",e:"100 − 25 =",a:75,u:"%"},{d:"1% ціни",e:"900 : 75 =",a:12,u:"грн"},{d:"Повна ціна",e:"12 · 100 =",a:1200,u:"грн"}],
+    answers:[["Повна ціна квитка 1200 грн.",1],["Повна ціна квитка 1125 грн.",0],["Повна ціна квитка 925 грн.",0],["Повна ціна квитка 675 грн.",0]],
+    sol:{known:"знижка 25%, заплатили 900 грн",find:"повна ціна квитка (100%)",rel:"число за відсотками: частина : кількість відсотків · 100",
+         steps:["1) 100% − 25% = 75%, стільки заплатили","2) 900 : 75 = 12 (грн), це 1%","3) 12 · 100 = 1200 (грн)"],ans:"повна ціна квитка 1200 грн."}},
+  ]},
+ {name:"Середнє арифметичне",
+  steps:["known","find","type","formula","plan","calc","answer"],
+  types:PA_TYPES, typeWhy:PA_WHY, typeWrong:PA_WRONG, typeQ:"Який це тип задачі?",
+  formulas:["Середнє = Сума чисел : Кількість чисел","Середнє = Сума чисел · Кількість чисел","Середнє = (Найбільше число + Найменше число) : 2","Середнє = Сума чисел − Кількість чисел"],
+  formulaHint:"Середнє арифметичне кількох чисел це сума цих чисел, поділена на їхню кількість.",
+  formulaWrong:"Згадай правило з підручника: середнє арифметичне це сума чисел, поділена на їхню кількість.",
+  planWhy:"Спочатку додаємо всі значення, потім ділимо суму на їхню кількість.",
+  answerWhy:"Відповідь відповідає на питання задачі, а одиниці вимірювання правильні.",
+  answerWrong:"Середнє не може бути більшим за найбільше значення чи меншим за найменше. Перевір також одиниці вимірювання.",
+  problems:[
+   {no:127, text:"Поліна щодня витрачає на дорогу до школи: у понеділок 12 хв, у вівторок 15 хв, у середу 10 хв, у четвер 18 хв, у п'ятницю 15 хв. Знайди середню тривалість дороги до школи.",
+    known:[["у понеділок дорога зайняла 12 хв",1],["у вівторок 15 хв, у середу 10 хв",1],["у четвер 18 хв, у п'ятницю 15 хв",1],["щодня дорога займає однаково",0],["Поліна ходить до школи 7 днів",0]],
+    knownWhy:"Відомо, скільки хвилин дорога зайняла в кожен з 5 днів. Щодня по-різному.",
+    find:[["середню тривалість дороги до школи",1],["скільки хвилин займала дорога за всі дні",0],["найдовшу дорогу до школи",0]],
+    findWhy:"Питання задачі: «Знайди середню тривалість дороги до школи.»", type:"avg",
+    formula:0, formulaWhy:"Додаємо всі значення і ділимо на їхню кількість, тобто на 5 днів.",
+    plan:["Знайдемо суму всіх значень","Поділимо суму на кількість днів"], planWrong:["Додамо найбільше і найменше значення","Помножимо суму на кількість днів"],
+    calc:[{d:"Сума",e:"12 + 15 + 10 + 18 + 15 =",a:70,u:"хв"},{d:"Середнє",e:"70 : 5 =",a:14,u:"хв"}],
+    answers:[["Середня тривалість дороги до школи 14 хв.",1],["Середня тривалість дороги до школи 70 хв.",0],["Середня тривалість дороги до школи 14 год.",0],["Середня тривалість дороги до школи 350 хв.",0]],
+    sol:{known:"12 хв, 15 хв, 10 хв, 18 хв, 15 хв (5 днів)",find:"середня тривалість дороги",rel:"Середнє = Сума : Кількість",
+         steps:["1) 12 + 15 + 10 + 18 + 15 = 70 (хв)","2) 70 : 5 = 14 (хв)"],ans:"середня тривалість дороги до школи 14 хв."}},
+   {no:128, text:"Олег пройшов за п'ять днів таку кількість кроків: 6 200, 8 500, 7 800, 9 100, 8 400. Знайди середню кількість кроків за день.",
+    known:[["Олег рахував кроки 5 днів",1],["кількість кроків: 6 200, 8 500, 7 800, 9 100, 8 400",1],["щодня Олег проходив 8 400 кроків",0],["Олег рахував кроки тиждень",0]],
+    knownWhy:"Відомо, скільки кроків Олег пройшов у кожен з 5 днів.",
+    find:[["середню кількість кроків за день",1],["скільки кроків Олег пройшов за 5 днів",0],["найбільшу кількість кроків за день",0]],
+    findWhy:"Питання задачі: «Знайди середню кількість кроків за день.»", type:"avg",
+    formula:0, formulaWhy:"Сума кроків за всі дні, поділена на кількість днів.",
+    plan:["Знайдемо суму всіх значень","Поділимо суму на кількість днів"], planWrong:["Додамо найбільше і найменше значення","Помножимо суму на кількість днів"],
+    calc:[{d:"Сума",e:"6 200 + 8 500 + 7 800 + 9 100 + 8 400 =",a:40000,u:"кроків"},{d:"Середнє",e:"40 000 : 5 =",a:8000,u:"кроків"}],
+    answers:[["У середньому Олег проходив 8 000 кроків за день.",1],["У середньому Олег проходив 40 000 кроків за день.",0],["У середньому Олег проходив 7 650 кроків за день.",0],["У середньому Олег проходив 800 кроків за день.",0]],
+    sol:{known:"6 200, 8 500, 7 800, 9 100, 8 400 кроків (5 днів)",find:"середня кількість кроків за день",rel:"Середнє = Сума : Кількість",
+         steps:["1) 6 200 + 8 500 + 7 800 + 9 100 + 8 400 = 40 000 (кроків)","2) 40 000 : 5 = 8 000 (кроків)"],ans:"у середньому Олег проходив 8 000 кроків за день."}},
+  ]},
+];
+
+/* ---------- Рушій тренажера ---------- */
+const STEP_DEF={
+  known:  {name:"Що відомо?",       q:"Що відомо з умови?", how:"Познач усі правильні твердження. Будь уважний(-а): деяких даних в умові немає."},
+  find:   {name:"Що треба знайти?", q:"Що треба знайти?", how:"Обери одну відповідь. Перечитай питання задачі."},
+  type:   {name:"Тип задачі",       q:"Який це тип задачі?", how:"Обери одну відповідь."},
+  scheme: {name:"Малюнок",          q:"Який малюнок підходить до задачі?", how:"Порівняй малюнки з умовою."},
+  formula:{name:"Як це пов'язано?", q:"Яка формула допоможе розв'язати задачу?", how:"Обери одну формулу."},
+  plan:   {name:"План розв'язання", q:"Склади план розв'язання", how:"Натискай на потрібні дії в тому порядку, в якому їх треба виконати. Деякі дії тут зайві. Щоб прибрати дію з плану, натисни на неї."},
+  calc:   {name:"Обчислення",       q:"Виконай обчислення", how:"Впиши результат кожної дії."},
+  answer: {name:"Відповідь",        q:"Обери правильну відповідь", how:"Відповідь має відповідати на питання задачі і мати правильні одиниці вимірювання."},
+};
+const $=id=>document.getElementById(id);
+let ci=0, pi=0, si=0, st=null, finished=new Set(), sel=null, checked=false;
+const SEC=()=>SECTIONS[ci], PRB=()=>SECTIONS[ci].problems[pi], STEPS=()=>SECTIONS[ci].steps;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function stepInfo(id){
+  const S=Object.assign({},STEP_DEF[id]),C=SEC();
+  if(id==="type"){if(C.typeQ)S.q=C.typeQ;if(C.typeHow)S.how=C.typeHow;S.hint=C.typeHint}
+  if(id==="scheme"){if(C.schemeName)S.name=C.schemeName;if(C.schemeQ)S.q=C.schemeQ;if(C.schemeHow)S.how=C.schemeHow}
+  if(id==="formula"){S.hint=C.formulaHint;if(Array.isArray(PRB().formula)){S.q="Які формули допоможуть розв'язати задачу?";S.how="Познач усі потрібні формули."}}
+  if(id==="plan"&&PRB().plan.length===1){S.q="Яку дію треба виконати?";S.how="Обери одну дію."}
+  return S;
+}
+function renderNav(){
+  $("secs").innerHTML=SECTIONS.length>1?SECTIONS.map((c,i)=>`<button class="chap${i===ci?" on":""}" data-i="${i}">${c.name}</button>`).join(""):"";
+  $("tabs").innerHTML=SEC().problems.map((p,i)=>`<button class="tab${i===pi?" on":""}${finished.has(ci+"-"+i)?" fin":""}" data-i="${i}">Задача ${i+1}</button>`).join("");
+}
+$("secs").addEventListener("click",e=>{const b=e.target.closest(".chap");if(!b)return;ci=+b.dataset.i;openProblem(0)});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;openProblem(+b.dataset.i)});
+
+function openProblem(i){
+  pi=i;si=0;
+  const P=PRB();
+  st={res:STEPS().map(()=>null),
+      order:{known:shuffle(P.known.map((_,k)=>k)),find:shuffle(P.find.map((_,k)=>k)),scheme:shuffle((P.schemes||[]).map((_,k)=>k)),
+             plan:shuffle([...P.plan,...P.planWrong]),answers:shuffle(P.answers.map((_,k)=>k))}};
+  $("tnum").textContent=`${SEC().name} · Задача ${i+1} · №${P.no} із задачника`;
+  $("ttext").textContent=P.text;
+  $("work").classList.remove("hide");$("done").style.display="none";
+  renderNav();renderStep();
+}
+function renderDots(){
+  $("steps").innerHTML=STEPS().map((id,k)=>`<span class="sd${k===si?" cur":""}${st.res[k]==="ok"?" ok":st.res[k]==="retry"?" retry":""}" title="${stepInfo(id).name}"></span>`).join("");
+}
+function opt(k,text,cls=""){return `<button class="opt ${cls}" data-k="${k}"><span class="mk"></span><span>${text}</span></button>`}
+function renderStep(){
+  const id=STEPS()[si],S=stepInfo(id),P=PRB(),C=SEC();
+  checked=false;
+  $("sname").textContent=`Крок ${si+1} з ${STEPS().length} · ${S.name}`;
+  $("sq").textContent=S.q;$("show").textContent=S.how;
+  $("hint").classList.toggle("hide",!S.hint);$("hint").open=false;$("hintbox").innerHTML=S.hint||"";
+  $("fb").className="fb";$("fb").innerHTML="";
+  renderDots();
+  const A=$("area");A.className="";
+  if(id==="known"){
+    sel=new Set();
+    A.innerHTML=`<div class="opts multi">${st.order.known.map(k=>opt(k,P.known[k][0])).join("")}</div>`;
+  }else if(id==="find"){
+    sel=null;A.innerHTML=`<div class="opts">${st.order.find.map(k=>opt(k,P.find[k][0])).join("")}</div>`;
+  }else if(id==="type"){
+    sel=null;A.innerHTML=`<div class="opts">${C.types.map(t=>opt(t.id,t.name)).join("")}</div>`;
+  }else if(id==="scheme"){
+    sel=null;
+    A.innerHTML=`<div class="schemes${C.schemeCols===1?" one":""}">${st.order.scheme.map((k,n)=>`<button class="sch" data-k="${k}"><span class="lt">${"АБВГ"[n]}</span>${C.draw(P.schemes[k])}</button>`).join("")}</div>`;
+  }else if(id==="formula"){
+    const multi=Array.isArray(P.formula);sel=multi?new Set():null;
+    A.innerHTML=`<div class="opts${multi?" multi":""}">${C.formulas.map((f,k)=>opt(k,f,"f")).join("")}</div>`;
+  }else if(id==="plan"){
+    if(P.plan.length===1){sel=null;A.innerHTML=`<div class="opts">${st.order.plan.map((t,k)=>opt(k,t)).join("")}</div>`}
+    else{sel=[];renderPlan()}
+  }else if(id==="calc"){
+    A.innerHTML=`<div class="calc">${P.calc.map((c,k)=>`<div class="cl"><span class="d">${P.calc.length>1?(k+1)+") ":""}${c.d}</span><span>${c.e}</span><input inputmode="decimal" autocomplete="off" data-k="${k}"><span class="u">${c.u}</span></div>`).join("")}</div>`;
+  }else if(id==="answer"){
+    sel=null;A.innerHTML=`<div class="opts">${st.order.answers.map(k=>opt(k,P.answers[k][0])).join("")}</div>`;
+  }
+  setBar("check");
+}
+function renderPlan(){
+  const P=PRB(),n=P.plan.length;
+  let h=`<div class="plan">`;
+  for(let k=0;k<n;k++){const t=sel[k];
+    h+=`<div class="slot${t!==undefined?" fill":""}" data-pos="${k}"><span class="n">${k+1}</span><span class="t">${t!==undefined?t:"Обери дію"}</span></div>`;}
+  h+=`</div><div class="pool"><span class="lbl">Дії:</span>${st.order.plan.map(t=>`<button class="card${sel.includes(t)?" used":""}" data-t="${t.replace(/"/g,"&quot;")}">${t}</button>`).join("")}</div>`;
+  $("area").innerHTML=h;updateCheckState();
+}
+function setBar(mode){
+  if(mode==="check")$("bar").innerHTML=`<button class="btn main" id="checkBtn" disabled>Перевірити</button>`;
+  else if(mode==="retry")$("bar").innerHTML=`<button class="btn main" id="retryBtn">Спробувати ще</button>`;
+  else $("bar").innerHTML=`<button class="btn main" id="nextBtn">${si===STEPS().length-1?"Завершити":"Далі →"}</button>`;
+  updateCheckState();
+}
+function updateCheckState(){
+  const b=$("checkBtn");if(!b)return;
+  const id=STEPS()[si];let ready;
+  if(sel instanceof Set)ready=sel.size>0;
+  else if(id==="plan"&&Array.isArray(sel))ready=sel.length===PRB().plan.length;
+  else if(id==="calc")ready=[...$("area").querySelectorAll("input")].every(i=>i.value.trim()!=="");
+  else ready=sel!==null;
+  b.disabled=!ready;
+}
+$("area").addEventListener("click",e=>{
+  if(checked)return;
+  const id=STEPS()[si];
+  if(id==="plan"&&Array.isArray(sel)){
+    const c=e.target.closest(".card");
+    if(c){if(sel.length<PRB().plan.length){sel.push(c.dataset.t);renderPlan()}return}
+    const sl=e.target.closest(".slot.fill");
+    if(sl){sel.splice(+sl.dataset.pos,1);renderPlan()}
+    return;
+  }
+  const o=e.target.closest(".opt,.sch");if(!o)return;
+  if(sel instanceof Set){const k=+o.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);o.classList.toggle("sel")}
+  else{$("area").querySelectorAll(".opt,.sch").forEach(x=>x.classList.remove("sel"));o.classList.add("sel");sel=o.dataset.k}
+  updateCheckState();
+});
+$("area").addEventListener("input",e=>{if(e.target.tagName==="INPUT"){e.target.classList.remove("good","wrong");updateCheckState()}});
+$("area").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"){const b=$("checkBtn");if(b&&!b.disabled)check()}});
+$("bar").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.id==="checkBtn")check();else if(b.id==="retryBtn")retry();else if(b.id==="nextBtn")nextStep();});
+
+function feedback(ok,title,text){const f=$("fb");f.className="fb show "+(ok?"ok":"bad");f.innerHTML=`<b>${title}</b>${text}`}
+function num(v){return parseFloat(v.replace(/\s/g,"").replace(",","."))}
+function markSingle(A,ok){A.querySelectorAll(".opt.sel,.sch.sel").forEach(o=>o.classList.add(ok?"good":"wrong"))}
+function markMulti(A,right){
+  let ok=right.size===sel.size&&[...right].every(k=>sel.has(k));
+  A.querySelectorAll(".opt").forEach(o=>{const k=+o.dataset.k;if(sel.has(k))o.classList.add(right.has(k)?"good":"wrong");else if(ok&&right.has(k))o.classList.add("good")});
+  return ok;
+}
+function check(){
+  const id=STEPS()[si],P=PRB(),C=SEC(),A=$("area");
+  checked=true;let ok=false;
+  if(id==="known"){
+    const right=new Set(P.known.map((x,k)=>x[1]?k:-1).filter(k=>k>=0));
+    ok=markMulti(A,right);
+    if(ok)feedback(true,"Правильно!",P.knownWhy);
+    else{const ws=[...sel].some(k=>!right.has(k)),ms=[...right].some(k=>!sel.has(k));
+      feedback(false,"Не зовсім.",(ws?"Червоним позначено те, чого в умові немає або що сказано інакше. ":"")+(ms?"А ще ти позначив(-ла) не всі дані: перечитай умову і знайди всі числа.":""));}
+  }else if(id==="find"){
+    ok=!!P.find[+sel][1];markSingle(A,ok);
+    ok?feedback(true,"Правильно!",P.findWhy):feedback(false,"Не зовсім.","Перечитай речення з питанням: саме воно підказує, що треба знайти.");
+  }else if(id==="type"){
+    ok=sel===P.type;markSingle(A,ok);
+    ok?feedback(true,"Правильно!",P.typeWhy||C.typeWhy[P.type]):feedback(false,"Не зовсім.",C.typeWrong);
+  }else if(id==="scheme"){
+    const v=P.schemes[+sel];ok=!!v.ok;markSingle(A,ok);
+    ok?feedback(true,"Правильно!",v.why||"Цей малюнок точно передає умову задачі."):feedback(false,"Не зовсім.",v.why);
+  }else if(id==="formula"){
+    if(Array.isArray(P.formula)){ok=markMulti(A,new Set(P.formula))}
+    else{ok=+sel===P.formula;markSingle(A,ok)}
+    ok?feedback(true,"Правильно!",P.formulaWhy):feedback(false,"Не зовсім.",C.formulaWrong);
+  }else if(id==="plan"){
+    if(!Array.isArray(sel)){
+      ok=st.order.plan[+sel]===P.plan[0];markSingle(A,ok);
+    }else{
+      const orders=[P.plan,...(P.planOrders||[])];
+      ok=orders.some(o=>o.every((t,k)=>sel[k]===t));
+      const best=orders.reduce((b,o)=>{const m=o.filter((t,k)=>sel[k]===t).length;return m>b.m?{o,m}:b},{o:orders[0],m:-1}).o;
+      A.querySelectorAll(".slot").forEach((s,k)=>s.classList.add(ok||sel[k]===best[k]?"good":"wrong"));
+    }
+    ok?feedback(true,"Правильно!",P.planWhy||C.planWhy):feedback(false,"Не зовсім.","Червоним позначено дії, які стоять не на своєму місці або зайві. Подумай, що треба знайти першим.");
+  }else if(id==="calc"){
+    const ins=[...A.querySelectorAll("input")];
+    const res=ins.map((inp,k)=>Math.abs(num(inp.value)-P.calc[k].a)<1e-9);
+    ok=res.every(Boolean);
+    ins.forEach((inp,k)=>{inp.classList.add(res[k]?"good":"wrong");inp.readOnly=true});
+    ok?feedback(true,"Правильно!","Обчислення виконано без помилок."):feedback(false,"Є помилка в обчисленнях.","Перевір дії, позначені червоним. Можна перевірити оберненою дією: множення перевіряємо діленням, додавання відніманням.");
+  }else if(id==="answer"){
+    ok=!!P.answers[+sel][1];markSingle(A,ok);
+    ok?feedback(true,"Правильно!",C.answerWhy):feedback(false,"Не зовсім.",C.answerWrong);
+  }
+  if(!ok)st.res[si]="retry";else if(st.res[si]!=="retry")st.res[si]="ok";
+  setBar(ok?"next":"retry");A.classList.add("locked");renderDots();
+}
+function retry(){
+  const id=STEPS()[si],A=$("area"),P=PRB();
+  checked=false;A.classList.remove("locked");$("fb").className="fb";
+  if(sel instanceof Set){
+    A.querySelectorAll(".opt.wrong").forEach(o=>{sel.delete(+o.dataset.k);o.classList.remove("wrong","sel")});
+    A.querySelectorAll(".opt.good").forEach(o=>o.classList.remove("good"));
+  }else if(id==="plan"&&Array.isArray(sel)){
+    const orders=[P.plan,...(P.planOrders||[])];let keep=[];
+    for(let k=0;k<sel.length;k++){if(orders.some(o=>o.slice(0,k+1).every((t,j)=>sel[j]===t)))keep.push(sel[k]);else break}
+    sel=keep;renderPlan();
+  }else if(id==="calc"){
+    A.querySelectorAll("input").forEach(i=>{i.readOnly=false;if(i.classList.contains("wrong")){i.value="";i.classList.remove("wrong")}});
+    const w=A.querySelector("input:not(.good)");if(w)w.focus();
+  }else{A.querySelectorAll(".opt,.sch").forEach(o=>o.classList.remove("wrong","sel"));sel=null}
+  setBar("check");
+}
+function nextStep(){
+  if(si<STEPS().length-1){si++;renderStep();$("sname").scrollIntoView({behavior:"smooth",block:"nearest"})}
+  else finishProblem();
+}
+function finishProblem(){
+  const P=PRB();
+  finished.add(ci+"-"+pi);renderNav();
+  si=STEPS().length;renderDots();
+  $("work").classList.add("hide");$("done").style.display="block";
+  const okN=st.res.filter(r=>r==="ok").length;
+  $("dscore").textContent=`${okN} з ${STEPS().length}`;
+  $("recap").innerHTML=STEPS().map((id,k)=>`<div><span class="i ${st.res[k]==="ok"?"ok":"r"}">${st.res[k]==="ok"?"✓":"↻"}</span><span>${stepInfo(id).name}${st.res[k]==="ok"?"":" (з другої спроби, варто повторити)"}</span></div>`).join("");
+  const S=P.sol;
+  $("sol").innerHTML=`<h3>Як записати розв'язання в зошит</h3><dl>
+    <dt>Що відомо?</dt><dd>${S.known}</dd><dt>Що треба знайти?</dt><dd>${S.find}</dd>
+    <dt>Як це пов'язано?</dt><dd>${S.rel}</dd>
+    <dt>Розв'язання</dt><dd>${S.steps.map(x=>`<span class="ln">${x}</span>`).join("")}</dd>
+    <dt>Відповідь</dt><dd>${S.ans.charAt(0).toUpperCase()+S.ans.slice(1)}</dd></dl>`;
+  const nx=nextUnfinished();
+  $("nextTask").textContent=nx?"Наступна задача →":"Усі задачі розв'язано ✓";
+  $("nextTask").disabled=!nx;
+  $("done").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function nextUnfinished(){
+  const all=[];SECTIONS.forEach((c,i)=>c.problems.forEach((_,j)=>all.push([i,j])));
+  const cur=all.findIndex(([i,j])=>i===ci&&j===pi);
+  for(let k=1;k<=all.length;k++){const [i,j]=all[(cur+k)%all.length];if(!finished.has(i+"-"+j))return [i,j]}
+  return null;
+}
+$("nextTask").addEventListener("click",()=>{const nx=nextUnfinished();if(nx){ci=nx[0];openProblem(nx[1]);window.scrollTo({top:0,behavior:"smooth"})}});
+$("again").addEventListener("click",()=>openProblem(pi));
+openProblem(0);
+
+</script>
+</body>
+</html>
