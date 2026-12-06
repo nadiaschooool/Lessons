@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Формули скороченого множення: тренування пам'яті</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#253042; --sand:#DBC3A9; --sand-l:#F4EBE1; --sand-xl:#FAF5EF;
+    --terra:#AF5940; --terra-d:#93462F; --grey:#797B6E; --line:#E6D9CA;
+    --ok:#2E8B57; --ok-bg:#E3F4E8; --bad:#C8423B; --bad-bg:#FCE6E3; --sel:#FFE8A8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--sand-l);color:var(--navy);font-family:Montserrat,"Gotham Book",Arial,sans-serif;font-size:18px;line-height:1.6}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .top{background:var(--navy);color:#fff;padding:22px 24px 26px;position:relative;overflow:hidden}
+  .top::after{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:var(--terra);opacity:.9}
+  .top::before{content:"";position:absolute;right:130px;bottom:-70px;width:120px;height:120px;border-radius:50%;background:var(--sand);opacity:.85}
+  .top>*{position:relative;z-index:1;max-width:900px;margin-left:auto;margin-right:auto}
+  .top .brand{font-size:14px;font-weight:600;letter-spacing:.06em;color:var(--sand)}
+  .top h1{margin:4px auto 0;font-size:30px;line-height:1.2;font-weight:700}
+  .top p{margin:6px auto 0;color:#E6E6E6;font-size:16px}
+  main{max-width:900px;margin:0 auto;padding:22px 18px 60px}
+  .panel{background:#fff;border-radius:20px;padding:22px 24px;box-shadow:0 4px 18px rgba(37,48,66,.08)}
+  @media (max-width:560px){.panel{padding:18px 14px}}
+  h2{margin:0 0 6px;font-size:22px;line-height:1.3}
+  .how{margin:0 0 14px;color:#4A5468;font-size:17px}
+  .m{font-family:"Cambria Math","Times New Roman",serif;font-weight:600;white-space:nowrap}
+  .hide{display:none!important}
+
+  /* головний екран */
+  .days{display:inline-flex;align-items:center;gap:8px;background:var(--sand-xl);border:2px solid var(--sand);border-radius:25px;padding:4px 14px;font-weight:600;font-size:15px;margin-bottom:14px}
+  .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:8px 0 18px}
+  .ftile{text-align:left;background:var(--sand-xl);border:2px solid var(--line);border-radius:18px;padding:12px 16px;transition:border-color .15s}
+  .ftile:hover{border-color:var(--terra)}
+  .ftile .nm{font-weight:700;font-size:17px}
+  .ftile .lf{font-size:22px;margin:2px 0}
+  .ftile .lf .q{color:var(--terra)}
+  .dots{display:flex;gap:5px;margin:4px 0}
+  .dots i{width:16px;height:16px;border-radius:50%;background:var(--line)}
+  .dots i.on{background:var(--ok)}
+  .ftile .due{font-size:13px;font-weight:600;color:var(--grey)}
+  .ftile .due.now{color:var(--terra)}
+  .bigbar{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{border:2px solid transparent;border-radius:25px;padding:11px 24px;font-size:17px;font-weight:700}
+  .btn.main{background:var(--terra);color:#fff}
+  .btn.main:hover{background:var(--terra-d)}
+  .btn.main:disabled{background:var(--sand);cursor:default}
+  .btn.sec{background:#fff;border-color:var(--navy);color:var(--navy)}
+  .btn.ghost{background:transparent;border-color:var(--sand);color:var(--terra);font-size:15px;padding:6px 16px}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 4px}
+  @media (max-width:640px){.modes{grid-template-columns:1fr}}
+  .mode{display:flex;gap:12px;text-align:left;align-items:flex-start;background:#fff;border:2px solid var(--terra);border-radius:18px;padding:14px 16px;box-shadow:0 4px 0 var(--terra)}
+  button.mode:hover{background:var(--sand-xl)}
+  .mode.static{border-color:var(--line);box-shadow:none;background:var(--sand-xl)}
+  .mode .mi{font-size:30px;line-height:1}
+  .mode b{display:block;font-size:18px;color:var(--terra);margin-bottom:2px}
+  .mode.static b{color:var(--navy)}
+  .mode .md{display:block;font-size:15px;color:#4A5468;line-height:1.5}
+  .ftile .last{font-size:13px;color:#4A5468;font-weight:500}
+  .ftile .go{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:#fff;background:var(--navy);border-radius:20px;padding:2px 12px}
+  .note{font-size:14px;color:var(--grey);margin-top:14px}
+  .how2{margin-top:18px;background:var(--sand-xl);border-left:6px solid var(--terra);border-radius:12px;padding:10px 16px;font-size:16px}
+  .how2 b{color:var(--terra)}
+
+  /* сесія */
+  .shead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .prog{flex:1 1 200px;height:10px;background:var(--sand-l);border-radius:10px;overflow:hidden}
+  .prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+  .streak{font-weight:700;font-size:15px;background:var(--sand-xl);border-radius:20px;padding:3px 12px}
+  .streak.hot{background:#FFE3C7;color:#C2410C}
+  .smode{font-size:14px;font-weight:600;color:var(--grey);margin-bottom:6px}
+  .ctag{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--terra);margin-bottom:4px}
+  .q{font-size:17px;margin:0 0 10px}
+  .expr{font-size:28px;line-height:1.7;margin:8px 0 14px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 2px}
+  @media (max-width:560px){.expr{font-size:23px}}
+  .expr input{width:58px;font:inherit;font-family:Montserrat,Arial,sans-serif;font-size:22px;font-weight:700;text-align:center;border:2px solid var(--sand);border-radius:10px;padding:2px 4px;margin:0 3px;color:var(--navy);background:#FFFDF8;outline:none}
+  .expr input:focus{border-color:var(--terra)}
+  .expr input.good{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+  .expr input.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+  .expr input.wide{width:96px}
+  .fillx{display:block;white-space:normal}
+  .fillx .w{white-space:nowrap;display:inline-block;margin:3px 0}
+  @media (max-width:560px){.expr input{width:46px;font-size:19px}.expr input.wide{width:80px}}
+  .big{font-size:40px;text-align:center;margin:18px 0 10px}
+  @media (max-width:560px){.big{font-size:32px}}
+  .reveal{text-align:center;background:var(--sand-xl);border-radius:16px;padding:12px;margin:6px 0 4px}
+  .reveal .m{font-size:30px;color:var(--ok)}
+  .reveal .say{font-size:16px;color:#4A5468;margin-top:4px}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:9px 16px;font-size:17px;font-weight:500}
+  .opt:hover{border-color:var(--sand)}
+  .opt.m{font-size:22px}
+  .opt .mk{flex:0 0 24px;height:24px;border-radius:50%;border:2px solid var(--sand)}
+  .opt.sel{border-color:var(--terra);background:var(--sand-xl)}
+  .opt.sel .mk{background:var(--terra);border-color:var(--terra)}
+  .opt.good{border-color:var(--ok);background:var(--ok-bg)}
+  .opt.good .mk{background:var(--ok);border-color:var(--ok)}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .opt.wrong .mk{background:var(--bad);border-color:var(--bad)}
+  .locked .opt,.locked .tile{pointer-events:none}
+  .ansline{min-height:62px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:2px dashed var(--sand);border-radius:14px;padding:8px 12px;margin-bottom:12px;background:#FFFDF8}
+  .ansline .ph{color:var(--grey);font-size:15px}
+  .ansline.good{border-style:solid;border-color:var(--ok);background:var(--ok-bg)}
+  .ansline.wrong{border-style:solid;border-color:var(--bad);background:var(--bad-bg)}
+  .tiles{display:flex;flex-wrap:wrap;gap:8px}
+  .tile{font-family:"Cambria Math","Times New Roman",serif;font-weight:600;font-size:22px;background:#fff;border:2px solid var(--navy);border-radius:12px;padding:3px 14px;box-shadow:0 3px 0 var(--navy)}
+  .tile.used{opacity:.3;pointer-events:none;box-shadow:none}
+  .ansline .tile{box-shadow:none;border-color:var(--terra)}
+  .fb{display:none;margin-top:14px;border-radius:14px;padding:12px 16px;font-size:16px}
+  .fb.show{display:block}
+  .fb.ok{background:var(--ok-bg);border-left:6px solid var(--ok)}
+  .fb.bad{background:var(--bad-bg);border-left:6px solid var(--bad)}
+  .fb b{display:block}
+  .fb .fl{font-family:"Cambria Math","Times New Roman",serif;font-weight:600;font-size:20px;margin:4px 0}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+
+  /* підсумок */
+  .res{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+  .rrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--sand-xl);border-radius:14px;padding:8px 14px}
+  .rrow .nm{flex:1 1 160px;font-weight:700}
+  .rrow .ch{font-size:14px;font-weight:700}
+  .rrow .ch.up{color:var(--ok)} .rrow .ch.down{color:var(--bad)}
+  .sheet{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+  .sheet div{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 14px}
+  .sheet .m{font-size:21px}
+  .sheet small{display:block;color:var(--grey);font-size:14px}
+  .score{display:inline-block;font-size:20px;font-weight:700;color:#fff;background:var(--terra);border-radius:25px;padding:2px 16px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">nadia.school</div>
+  <h1>Формули скороченого множення</h1>
+  <p>Тренування пам'яті: згадуй, а не підглядай. Що складніше згадати, то міцніше запам'ятовується</p>
+</header>
+<main>
+  <!-- Головний екран -->
+  <section class="panel" id="home">
+    <div class="days" id="days"></div>
+    <h2>Як хочеш тренуватися?</h2>
+    <div class="modes">
+      <button class="mode" id="startDue">
+        <span class="mi">🔀</span>
+        <span><b>Усі формули впереміжку</b>
+        <span class="md">Картки з різними формулами йдуть упереміжку, тож щоразу треба спершу зрозуміти, яка формула потрібна. Найбільше карток буде з тих формул, які час повторити або які ти знаєш гірше.</span></span>
+      </button>
+      <div class="mode static">
+        <span class="mi">🎯</span>
+        <span><b>Одна формула</b>
+        <span class="md">Натисни на формулу нижче. Спершу ти згадаєш і збереш її з літерами a і b, а потім застосуєш до прикладів з числами.</span></span>
+      </div>
+    </div>
+    <h2 style="margin-top:18px">Твої формули</h2>
+    <p class="how">Зелені кружечки показують, як міцно ти пам'ятаєш формулу. Що більше кружечків, то рідше формула з'являтиметься в тренуваннях.</p>
+    <div class="fgrid" id="fgrid"></div>
+    <div class="bigbar">
+      <button class="btn sec" id="showSheet">Довідник</button>
+    </div>
+    <div class="how2" id="sheetBox" style="display:none"></div>
+    <div class="how2">
+      <b>Як це працює.</b> У тренуванні 12 карток. Відповідь на кожну спершу згадуєш сам(-а), а вже потім перевіряєш. Якщо помилився(-лась), схоже завдання з іншими числами повернеться через кілька карток. Якщо в тренуванні формули правильних відповідей 80% і більше, вона отримує новий зелений кружечок (не більше одного на день). Якщо менше половини, кружечок забирається. Що більше кружечків, то довша перерва до наступного повторення: 1, 2, 4, 7 або 14 днів. Повертайся, коли якась формула позначена «повторити сьогодні».
+    </div>
+    <div class="note">Прогрес зберігається в цьому браузері на цьому пристрої. <button class="btn ghost" id="reset">Почати спочатку</button></div>
+  </section>
+
+  <!-- Сесія -->
+  <section class="panel hide" id="sess">
+    <div class="shead">
+      <div class="prog"><i id="prog"></i></div>
+      <span class="streak" id="streak">🔥 0</span>
+      <button class="btn ghost" id="quit">Завершити</button>
+    </div>
+    <div class="smode" id="smode"></div>
+    <span class="ctag" id="ctag"></span>
+    <p class="q" id="cq"></p>
+    <div id="carea"></div>
+    <div class="fb" id="fb"></div>
+    <div class="bar" id="bar"></div>
+  </section>
+
+  <!-- Підсумок -->
+  <section class="panel hide" id="sum">
+    <h2>Тренування завершено! 🎉</h2>
+    <p style="margin:4px 0 0">З першої спроби: <span class="score" id="sScore"></span> &nbsp; Найдовша серія: <b id="sBest"></b></p>
+    <div class="res" id="sRes"></div>
+    <h2 style="margin-top:16px">Звір себе з довідником</h2>
+    <p class="how">Тепер, коли ти згадував(-ла) формули сам(-а), подивись на них ще раз уважно.</p>
+    <div class="sheet" id="sSheet"></div>
+    <div class="bar">
+      <button class="btn main" id="again">Ще одне тренування</button>
+      <button class="btn sec" id="toHome">До моїх формул</button>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ---------- Формули ---------- */
+const F=[
+  {name:"Квадрат суми",       left:"(a + b)²",       right:"a² + 2ab + b²",          say:"Квадрат першого, плюс подвоєний добуток першого на друге, плюс квадрат другого."},
+  {name:"Квадрат різниці",    left:"(a − b)²",       right:"a² − 2ab + b²",          say:"Квадрат першого, мінус подвоєний добуток першого на друге, плюс квадрат другого. Останній знак завжди плюс."},
+  {name:"Різниця квадратів",  left:"(a − b)(a + b)", right:"a² − b²",                say:"Добуток різниці двох виразів на їхню суму дорівнює різниці їхніх квадратів."},
+  {name:"Сума кубів",         left:"a³ + b³",        right:"(a + b)(a² − ab + b²)",  say:"Сума виразів, помножена на неповний квадрат різниці: a² − ab + b² (тут ab без двійки і з мінусом)."},
+  {name:"Різниця кубів",      left:"a³ − b³",        right:"(a − b)(a² + ab + b²)",  say:"Різниця виразів, помножена на неповний квадрат суми: a² + ab + b² (тут ab без двійки і з плюсом)."},
+];
+const INTERVAL=[0,1,2,4,7,14]; // через скільки днів повторити, залежно від рівня
+const MAXBOX=5, SESSION=12;
+const M="−";
+
+/* ---------- Збереження ---------- */
+const KEY="nadia_fsm_v1";
+function today(){const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000)}
+function load(){
+  let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!s||!s.f)s={f:F.map(()=>({box:0,due:0})),days:[]};
+  return s;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load();
+
+/* ---------- Допоміжне ---------- */
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const VARS=["x","y","a","b","m","n","c","p"];
+const co=(c,v)=>(c===1?"":c)+v;           // 1x → x
+const I=(a,w)=>({in:a,w:w||0});           // поле для відповіді
+
+/* ---------- Генератори карток ----------
+   Кожна картка: {f, kind, tag, q, ...}. kind: recall | build | fill | choose | which | calc
+*/
+function genRecall(f){
+  const rev=f<=2&&Math.random()<.35;
+  return {f,kind:"recall",tag:"Згадай формулу з літерами",
+    q:rev?"Яку формулу «згорнуто» праворуч? Згадай ліву частину, а потім перевір себе.":"Скажи вголос або запиши на папері праву частину, а потім перевір себе.",
+    front:rev?F[f].right+" = ?":F[f].left+" = ?", back:rev?F[f].left:F[f].right};
+}
+const BUILD={
+  0:{need:["a²","+ 2ab","+ b²"],extra:["+ ab","− 2ab","− b²"]},
+  1:{need:["a²","− 2ab","+ b²"],extra:["+ 2ab","− b²","− ab"]},
+  2:{need:["a²","− b²"],extra:["+ b²","− 2ab","+ 2ab"]},
+  3:{need:["(a + b)","(a² − ab + b²)"],extra:["(a − b)","(a² + ab + b²)","(a² − 2ab + b²)"]},
+  4:{need:["(a − b)","(a² + ab + b²)"],extra:["(a + b)","(a² − ab + b²)","(a² + 2ab + b²)"]},
+};
+function genBuild(f){
+  return {f,kind:"build",tag:"Збери формулу з літерами",q:"Натискай на частинки, щоб зібрати праву частину формули. Деякі частинки зайві.",
+    left:F[f].left, need:BUILD[f].need, tiles:shuffle([...BUILD[f].need,...BUILD[f].extra])};
+}
+function genFill(f,hard){
+  const v=pick(VARS);
+  if(f===0||f===1){
+    const s=f===0?"+":M, k=R(2,9);
+    if(hard){const c=R(2,3);return {f,kind:"fill",tag:"Розкрий дужки",q:"Впиши пропущені числа.",
+      parts:[`(${c}${v} ${s} ${k})² = `,I(c*c),`${v}² ${s} `,I(2*c*k),`${v} + `,I(k*k)],
+      work:`(${c}${v} ${s} ${k})² = (${c}${v})² ${s} 2 · ${c}${v} · ${k} + ${k}² = ${c*c}${v}² ${s} ${2*c*k}${v} + ${k*k}`};}
+    return {f,kind:"fill",tag:"Розкрий дужки",q:"Впиши пропущені числа.",
+      parts:[`(${v} ${s} ${k})² = ${v}² ${s} `,I(2*k),`${v} + `,I(k*k)],
+      work:`(${v} ${s} ${k})² = ${v}² ${s} 2 · ${v} · ${k} + ${k}² = ${v}² ${s} ${2*k}${v} + ${k*k}`};
+  }
+  if(f===2){
+    const k=R(2,9);
+    if(hard){const c=R(2,5);return {f,kind:"fill",tag:"Перемнож за формулою",q:"Впиши пропущені числа.",
+      parts:[`(${c}${v} ${M} ${k})(${c}${v} + ${k}) = `,I(c*c),`${v}² ${M} `,I(k*k,1)],
+      work:`(${c}${v} ${M} ${k})(${c}${v} + ${k}) = (${c}${v})² ${M} ${k}² = ${c*c}${v}² ${M} ${k*k}`};}
+    return {f,kind:"fill",tag:"Перемнож за формулою",q:"Впиши пропущене число.",
+      parts:[`(${v} ${M} ${k})(${v} + ${k}) = ${v}² ${M} `,I(k*k,1)],
+      work:`(${v} ${M} ${k})(${v} + ${k}) = ${v}² ${M} ${k}² = ${v}² ${M} ${k*k}`};
+  }
+  const k=R(2,4), s1=f===3?"+":M, s2=f===3?M:"+";
+  return {f,kind:"fill",tag:"Розклади на множники",q:"Впиши пропущені числа.",
+    parts:[`${v}³ ${s1} ${k**3} = (${v} ${s1} `,I(k),`)(${v}² ${s2} `,I(k),`${v} + `,I(k*k),`)`],
+    work:`${k**3} = ${k}³, тому ${v}³ ${s1} ${k}³ = (${v} ${s1} ${k})(${v}² ${s2} ${k}${v} + ${k*k})`};
+}
+function genFold(f,hard){
+  const v=pick(VARS);
+  if(f===0||f===1){
+    const s=f===0?"+":M,k=R(2,9);
+    if(hard){const c=R(2,4);return {f,kind:"fill",tag:"Згорни у квадрат двочлена",q:"Впиши пропущені числа.",
+      parts:[`${c*c}${v}² ${s} ${2*c*k}${v} + ${k*k} = (`,I(c),`${v} ${s} `,I(k),`)²`],
+      work:`${c*c}${v}² = (${c}${v})², ${k*k} = ${k}², ${2*c*k}${v} = 2 · ${c}${v} · ${k}, тому вираз дорівнює (${c}${v} ${s} ${k})²`};}
+    return {f,kind:"fill",tag:"Згорни у квадрат двочлена",q:"Впиши пропущене число.",
+      parts:[`${v}² ${s} ${2*k}${v} + ${k*k} = (${v} ${s} `,I(k),`)²`],
+      work:`${k*k} = ${k}², ${2*k}${v} = 2 · ${v} · ${k}, тому вираз дорівнює (${v} ${s} ${k})²`};
+  }
+  if(f===2){
+    const k=R(2,9);
+    if(hard){const c=R(2,5);return {f,kind:"fill",tag:"Розклади на множники",q:"Впиши пропущені числа.",
+      parts:[`${c*c}${v}² ${M} ${k*k} = (`,I(c),`${v} ${M} `,I(k),`)(${c}${v} + ${k})`],
+      work:`${c*c}${v}² ${M} ${k*k} = (${c}${v})² ${M} ${k}² = (${c}${v} ${M} ${k})(${c}${v} + ${k})`};}
+    return {f,kind:"fill",tag:"Розклади на множники",q:"Впиши пропущені числа.",
+      parts:[`${v}² ${M} ${k*k} = (${v} ${M} `,I(k),`)(${v} + `,I(k),`)`],
+      work:`${v}² ${M} ${k*k} = ${v}² ${M} ${k}² = (${v} ${M} ${k})(${v} + ${k})`};
+  }
+  const k=R(2,4), s1=f===3?"+":M, s2=f===3?M:"+";
+  return {f,kind:"fill",tag:"Розклади на множники",q:"Впиши пропущені числа.",
+    parts:[`${k**3} ${s1} ${v}³ = (`,I(k),` ${s1} ${v})(${k*k} ${s2} `,I(k),`${v} + ${v}²)`],
+    work:`${k**3} = ${k}³, тому ${k}³ ${s1} ${v}³ = (${k} ${s1} ${v})(${k*k} ${s2} ${k}${v} + ${v}²)`};
+}
+function genChoose(f){
+  const v=pick(VARS),k=R(2,9),k2=k*k,kk=2*k;
+  let ex,opts;
+  if(f===0){ex=`(${v} + ${k})²`;opts=[[`${v}² + ${kk}${v} + ${k2}`,1,""],[`${v}² + ${k2}`,0,"Тут пропущено подвоєний добуток 2 · "+v+" · "+k+"."],[`${v}² + ${k}${v} + ${k2}`,0,"Добуток "+v+" · "+k+" треба подвоїти."],[`${v}² + ${kk}${v} + ${kk}`,0,"Друге число треба піднести до квадрата, а не помножити на 2."]];}
+  else if(f===1){ex=`(${v} ${M} ${k})²`;opts=[[`${v}² ${M} ${kk}${v} + ${k2}`,1,""],[`${v}² ${M} ${k2}`,0,"Тут пропущено подвоєний добуток. Це не різниця квадратів."],[`${v}² ${M} ${kk}${v} ${M} ${k2}`,0,"Квадрат другого числа завжди зі знаком плюс."],[`${v}² + ${kk}${v} + ${k2}`,0,"У квадраті різниці подвоєний добуток стоїть зі знаком мінус."]];}
+  else if(f===2){ex=`(${v} ${M} ${k})(${v} + ${k})`;opts=[[`${v}² ${M} ${k2}`,1,""],[`${v}² + ${k2}`,0,"Між квадратами має бути мінус."],[`${v}² ${M} ${kk}${v} + ${k2}`,0,"Це квадрат різниці. А тут множать різницю на суму."],[`${v}² ${M} ${kk}`,0,"Друге число треба піднести до квадрата, а не помножити на 2."]];}
+  else{const kq=2+(k%3),c3=kq**3,c2=kq*kq;
+    if(f===3){ex=`${v}³ + ${c3}`;opts=[[`(${v} + ${kq})(${v}² ${M} ${kq}${v} + ${c2})`,1,""],[`(${v} + ${kq})(${v}² + ${kq}${v} + ${c2})`,0,"У сумі кубів у другій дужці середній член зі знаком мінус."],[`(${v} + ${kq})(${v}² ${M} ${2*kq}${v} + ${c2})`,0,"У другій дужці добуток без двійки: це неповний квадрат."],[`(${v} ${M} ${kq})(${v}² + ${kq}${v} + ${c2})`,0,"Це розклад різниці кубів, а тут сума."]];}
+    else{ex=`${v}³ ${M} ${c3}`;opts=[[`(${v} ${M} ${kq})(${v}² + ${kq}${v} + ${c2})`,1,""],[`(${v} ${M} ${kq})(${v}² ${M} ${kq}${v} + ${c2})`,0,"У різниці кубів у другій дужці середній член зі знаком плюс."],[`(${v} ${M} ${kq})(${v}² + ${2*kq}${v} + ${c2})`,0,"У другій дужці добуток без двійки: це неповний квадрат."],[`(${v} + ${kq})(${v}² ${M} ${kq}${v} + ${c2})`,0,"Це розклад суми кубів, а тут різниця."]];}
+  }
+  return {f,kind:"choose",tag:"Знайди правильний варіант",q:"Який вираз тотожно дорівнює даному?",expr:ex,opts:shuffle(opts)};
+}
+function genWhich(f){
+  const v=pick(VARS),k=R(2,9);
+  let ex,ans=f;
+  if(f===0)ex=pick([`(${v} + ${k})²`,`${v}² + ${2*k}${v} + ${k*k}`,`(${R(2,4)}${v} + 1)²`]);
+  else if(f===1)ex=pick([`(${v} ${M} ${k})²`,`${v}² ${M} ${2*k}${v} + ${k*k}`,`(${k} ${M} ${v})²`]);
+  else if(f===2){
+    if(Math.random()<.3){ex=`${v}² + ${k*k}`;ans=5}
+    else ex=pick([`${k*k} ${M} ${v}²`,`(${v} + ${k})(${v} ${M} ${k})`,`${v}² ${M} ${k*k}`]);
+  }
+  else{const kq=2+(k%3);ex=f===3?pick([`${v}³ + ${kq**3}`,`${kq**3} + ${v}³`]):pick([`${v}³ ${M} ${kq**3}`,`${kq**3} ${M} ${v}³`]);}
+  return {f,kind:"which",tag:"Яка формула?",q:"Яку формулу треба застосувати до цього виразу?",expr:ex,ans,
+    opts:[...F.map((x,i)=>[x.name,i]),["Жодна з цих формул не підходить",5]]};
+}
+function makeCard(f,forced){
+  const b=S.f[f].box;let kinds;
+  if(b===0)kinds=["recall","build","choose","fill"];
+  else if(b===1)kinds=["build","choose","which","fill"];
+  else if(b===2)kinds=["fill","which","choose","fold","recall"];
+  else if(b===3)kinds=["fold","fillH","which","choose"];
+  else kinds=["foldH","fillH","choose","recall","which"];
+  let k=forced||pick(kinds);
+  if(k==="fold"&&f>=3&&b<2&&!forced)k="fill";
+  switch(k){
+    case "recall":return genRecall(f);
+    case "build":return genBuild(f);
+    case "choose":return genChoose(f);
+    case "which":return genWhich(f);
+    case "fill":return genFill(f,false);
+    case "fillH":return genFill(f,true);
+    case "fold":return genFold(f,false);
+    case "foldH":return genFold(f,true);
+  }
+}
+
+/* ---------- Головний екран ---------- */
+function dueText(i){
+  const d=S.f[i].due-today();
+  if(S.f[i].box===0&&!S.f[i].seen)return ["ще не тренувалась",true];
+  if(d<=0)return ["повторити сьогодні",true];
+  if(d===1)return ["повторити завтра",false];
+  return [`повторити через ${d} дн.`,false];
+}
+function lastText(i){
+  const L=S.f[i].last;if(!L)return "";
+  const d=today()-L.day, when=d===0?"сьогодні":d===1?"вчора":`${d} дн. тому`;
+  return `<div class="last">Останнє тренування ${when}: правильно ${L.ok} з ${L.tot}</div>`;
+}
+function streakDays(){
+  const set=new Set(S.days);let n=0,d=today();
+  if(!set.has(d))d--;
+  while(set.has(d)){n++;d--}
+  return n;
+}
+function renderHome(){
+  const n=streakDays();
+  $("days").innerHTML=n?`📅 Тренуєшся ${n} ${n===1?"день":n<5?"дні":"днів"} поспіль`:"📅 Почни сьогодні, а завтра повтори";
+  $("fgrid").innerHTML=F.map((x,i)=>{const [t,now]=dueText(i);const b=S.f[i].box;
+    return `<button class="ftile" data-f="${i}"><div class="nm">${x.name}</div>
+      <div class="lf m">${x.left} = <span class="q">?</span></div>
+      <div class="dots">${[...Array(MAXBOX)].map((_,k)=>`<i class="${k<b?"on":""}"></i>`).join("")}</div>
+      <div class="due${now?" now":""}">${t}</div>${lastText(i)}<span class="go">🎯 Тренувати цю формулу</span></button>`}).join("");
+}
+$("fgrid").addEventListener("click",e=>{const t=e.target.closest(".ftile");if(t)startSession([+t.dataset.f])});
+$("startDue").addEventListener("click",()=>startSession(null));
+$("showSheet").addEventListener("click",()=>{
+  const b=$("sheetBox");
+  if(b.style.display==="none"){b.style.display="block";b.innerHTML=`<b>Довідник.</b> Спершу спробуй згадати формулу сам(-а), а вже потім звіряйся.<div class="sheet">${sheetHtml()}</div>`;$("showSheet").textContent="Сховати довідник"}
+  else{b.style.display="none";$("showSheet").textContent="Довідник"}
+});
+$("reset").addEventListener("click",()=>{if(confirmReset()){S={f:F.map(()=>({box:0,due:0})),days:[]};save();renderHome()}});
+let resetArmed=false;
+function confirmReset(){ // без вікон браузера: перше натискання питає, друге скидає
+  if(resetArmed)return true;
+  resetArmed=true;$("reset").textContent="Точно скинути прогрес? Натисни ще раз";
+  setTimeout(()=>{resetArmed=false;$("reset").textContent="Почати спочатку"},4000);
+  return false;
+}
+function sheetHtml(){return F.map(x=>`<div><small>${x.name}</small><span class="m">${x.left} = ${x.right}</span><small>${x.say}</small></div>`).join("")}
+
+/* ---------- Сесія ---------- */
+let firstCount=0,Q=[],cur=null,done=0,total=0,streak=0,best=0,first=0,errF=new Set(),seenF=new Set(),att={},okc={},focus=null,sel=null,checked=false,hintUsed=false;
+function startSession(only){
+  focus=only;
+  let pool;
+  if(only)pool=only;
+  else{
+    const due=F.map((_,i)=>i).filter(i=>dueText(i)[1]);
+    pool=due.length?due:F.map((_,i)=>i);
+  }
+  // більше карток для слабших формул, але хоча б одна для кожної з пулу
+  const w=pool.map(i=>({i,w:MAXBOX+1-S.f[i].box}));
+  let list=[];
+  pool.forEach(i=>list.push(i));
+  while(list.length<SESSION){
+    const sum=w.reduce((a,x)=>a+x.w,0);let r=Math.random()*sum;
+    for(const x of w){r-=x.w;if(r<=0){list.push(x.i);break}}
+  }
+  // перемішуємо так, щоб одна формула не йшла двічі поспіль
+  list=shuffle(list);
+  for(let t=0;t<50;t++){let ok=true;for(let k=1;k<list.length;k++)if(list[k]===list[k-1]){ok=false;const j=R(0,list.length-1);[list[k],list[j]]=[list[j],list[k]]}if(ok)break}
+  Q=list.map(f=>({f}));
+  if(only&&only.length===1){
+    const f=only[0];
+    // одна формула: спершу з літерами, потім з числами, від простого до складного, наприкінці ще раз згадати
+    const plan=["recall","build","fill","choose","recall","fold","fill","build","fillH","choose","foldH","recall"];
+    Q=plan.map(k=>({f,kind:k}));
+  }
+  total=Q.length;firstCount=Q.length;done=0;streak=0;best=0;first=0;errF=new Set();seenF=new Set(pool);att={};okc={};
+  $("smode").textContent=only&&only.length===1?`🎯 Одна формула: ${F[only[0]].name}`:"🔀 Усі формули впереміжку";
+  $("home").classList.add("hide");$("sum").classList.add("hide");$("sess").classList.remove("hide");
+  next();
+}
+function next(){
+  if(!Q.length){finish();return}
+  const item=Q.shift();
+  cur=makeCard(item.f,item.kind);cur.retry=!!item.retry;
+  checked=false;hintUsed=false;
+  $("prog").style.width=(done/total*100)+"%";
+  $("streak").textContent="🔥 "+streak;$("streak").classList.toggle("hot",streak>=3);
+  $("ctag").textContent=cur.tag+(cur.retry?" · ще раз":"");
+  $("cq").textContent=cur.q;
+  $("fb").className="fb";
+  renderCard();
+  window.scrollTo({top:$("sess").offsetTop-10,behavior:"smooth"});
+}
+function renderCard(){
+  const A=$("carea");A.className="";
+  if(cur.kind==="recall"){
+    A.innerHTML=`<div class="big m">${cur.front}</div><div id="rev"></div>`;
+    $("bar").innerHTML=`<button class="btn main" id="showBtn">Показати відповідь</button>`;
+  }else if(cur.kind==="build"){
+    sel=[];
+    A.innerHTML=`<div class="expr m">${cur.left} =</div><div class="ansline" id="ansl"><span class="ph">Натисни на частинки нижче</span></div><div class="tiles" id="tiles"></div>`;
+    renderTiles();
+    setCheckBar();
+  }else if(cur.kind==="fill"){
+    let n=0;
+    // збираємо «слова» (поле для відповіді разом із сусідніми символами), щоб рядок не розривався посередині
+    const words=[[]];
+    cur.parts.forEach(p=>{
+      if(typeof p!=="string"){words[words.length-1].push(`<input inputmode="numeric" autocomplete="off" data-n="${n++}" class="${p.w||String(p.in).length>3?"wide":""}">`);return}
+      p.split(" ").forEach((w,i)=>{if(i>0)words.push([]);if(w)words[words.length-1].push(w)});
+    });
+    A.innerHTML=`<div class="expr m fillx">${words.filter(w=>w.length).map(w=>`<span class="w">${w.join("")}</span>`).join(" ")}</div>`;
+    setCheckBar();
+    const f1=A.querySelector("input");if(f1&&window.innerWidth>700)f1.focus();
+  }else if(cur.kind==="choose"){
+    sel=null;
+    A.innerHTML=`<div class="expr m">${cur.expr} =</div><div class="opts">${cur.opts.map((o,k)=>`<button class="opt m" data-k="${k}"><span class="mk"></span><span>${o[0]}</span></button>`).join("")}</div>`;
+    setCheckBar();
+  }else if(cur.kind==="which"){
+    sel=null;
+    A.innerHTML=`<div class="expr m">${cur.expr}</div><div class="opts">${cur.opts.map(o=>`<button class="opt" data-k="${o[1]}"><span class="mk"></span><span>${o[0]}</span></button>`).join("")}</div>`;
+    setCheckBar();
+  }
+}
+function setCheckBar(){
+  $("bar").innerHTML=`<button class="btn main" id="checkBtn" disabled>Перевірити</button><button class="btn ghost" id="hintBtn">💡 Підказка</button>`;
+  ready();
+}
+function renderTiles(){
+  $("ansl").innerHTML=sel.length?sel.map((t,k)=>`<button class="tile" data-p="${k}">${t}</button>`).join(""):`<span class="ph">Натисни на частинки нижче</span>`;
+  const used=sel.slice();
+  $("tiles").innerHTML=cur.tiles.map(t=>{const i=used.indexOf(t);const u=i>=0;if(u)used.splice(i,1);return `<button class="tile${u?" used":""}" data-t="${t}">${t}</button>`}).join("");
+  ready();
+}
+function ready(){
+  const b=$("checkBtn");if(!b)return;
+  let r=false;
+  if(cur.kind==="build")r=sel.length>0;
+  else if(cur.kind==="fill")r=[...$("carea").querySelectorAll("input")].every(i=>i.value.trim()!=="");
+  else r=sel!==null;
+  b.disabled=!r;
+}
+$("carea").addEventListener("click",e=>{
+  if(checked)return;
+  if(cur.kind==="build"){
+    const t=e.target.closest("#tiles .tile");if(t){sel.push(t.dataset.t);renderTiles();return}
+    const p=e.target.closest("#ansl .tile");if(p){sel.splice(+p.dataset.p,1);renderTiles()}
+    return;
+  }
+  const o=e.target.closest(".opt");if(!o)return;
+  $("carea").querySelectorAll(".opt").forEach(x=>x.classList.remove("sel"));o.classList.add("sel");sel=+o.dataset.k;ready();
+});
+$("carea").addEventListener("input",e=>{if(e.target.tagName==="INPUT"){e.target.classList.remove("good","wrong");ready()}});
+$("carea").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"){const b=$("checkBtn");if(b&&!b.disabled)check()}});
+$("bar").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="showBtn")reveal();
+  else if(b.id==="gotIt")result(true);
+  else if(b.id==="missed")result(false);
+  else if(b.id==="checkBtn")check();
+  else if(b.id==="hintBtn")hint();
+  else if(b.id==="nextBtn")next();
+});
+function reveal(){
+  $("rev").innerHTML=`<div class="reveal"><div class="m">${cur.front.replace("?",cur.back)}</div><div class="say">${F[cur.f].say}</div></div>`;
+  $("bar").innerHTML=`<button class="btn main" id="gotIt" style="background:var(--ok)">✓ Згадав(-ла) правильно</button><button class="btn sec" id="missed" style="border-color:var(--bad);color:var(--bad)">✗ Помилився(-лась)</button>`;
+  $("cq").textContent="Порівняй чесно зі своєю відповіддю. Навіть один знак має значення.";
+}
+function hint(){
+  hintUsed=true;
+  const f=$("fb");f.className="fb show ok";f.style.background="var(--sand-xl)";f.style.borderLeftColor="var(--sand)";
+  f.innerHTML=`<b>💡 Підказка</b>${F[cur.f].say}`;
+  $("hintBtn").remove();
+}
+function eqMulti(a,b){if(a.length!==b.length)return false;const x=a.slice().sort(),y=b.slice().sort();return x.every((v,i)=>v===y[i])}
+function check(){
+  checked=true;const A=$("carea");let ok=false;let extra="";
+  if(cur.kind==="build"){
+    ok=eqMulti(sel,cur.need);$("ansl").classList.add(ok?"good":"wrong");
+  }else if(cur.kind==="fill"){
+    const ins=[...A.querySelectorAll("input")];const vals=cur.parts.filter(p=>typeof p!=="string");
+    const res=ins.map((inp,k)=>parseFloat(inp.value.replace(/\s/g,"").replace(",","."))===vals[k].in);
+    ok=res.every(Boolean);ins.forEach((inp,k)=>{inp.classList.add(res[k]?"good":"wrong");inp.readOnly=true});
+    extra=`<div class="fl">${cur.work}</div>`;
+  }else if(cur.kind==="choose"){
+    const o=cur.opts[sel];ok=!!o[1];
+    A.querySelectorAll(".opt").forEach(x=>{const k=+x.dataset.k;if(k===sel)x.classList.add(ok?"good":"wrong");if(!ok&&cur.opts[k][1])x.classList.add("good")});
+    if(!ok)extra=`<div>${o[2]}</div>`;
+  }else if(cur.kind==="which"){
+    ok=sel===cur.ans;
+    A.querySelectorAll(".opt").forEach(x=>{const k=+x.dataset.k;if(k===sel)x.classList.add(ok?"good":"wrong");if(!ok&&k===cur.ans)x.classList.add("good")});
+    if(cur.ans===5)extra=`<div>Сума квадратів не розкладається за жодною з цих формул. Формула є лише для різниці квадратів.</div>`;
+  }
+  A.classList.add("locked");
+  const f=$("fb");f.style.background="";f.style.borderLeftColor="";
+  const fl=cur.ans===5?"":`<div class="fl">${F[cur.f].left} = ${F[cur.f].right}</div>`;
+  f.className="fb show "+(ok?"ok":"bad");
+  f.innerHTML=(ok?(hintUsed?"<b>Правильно, але з підказкою.</b>Це завдання ще повернеться, щоб ти згадав(-ла) без підказки.":"<b>Правильно!</b>"):"<b>Не зовсім.</b>Схоже завдання повернеться через кілька карток.")+extra+fl+(ok?"":`<div>${F[cur.f].say}</div>`);
+  result(ok&&!hintUsed,true);
+}
+function result(ok,fromCheck){
+  att[cur.f]=(att[cur.f]||0)+1;if(ok)okc[cur.f]=(okc[cur.f]||0)+1;
+  if(ok){
+    streak++;best=Math.max(best,streak);
+    if(!cur.retry)first++;
+    done++;
+  }else{
+    streak=0;errF.add(cur.f);
+    Q.splice(Math.min(Q.length,R(2,3)),0,{f:cur.f,retry:true});
+    total++;done++;
+  }
+  $("prog").style.width=(done/total*100)+"%";
+  $("streak").textContent="🔥 "+streak;$("streak").classList.toggle("hot",streak>=3);
+  if(fromCheck)$("bar").innerHTML=`<button class="btn main" id="nextBtn">Далі →</button>`;
+  else next();
+}
+function finish(){
+  const t=today(),before=S.f.map(x=>x.box);
+  const capped=new Set();
+  seenF.forEach(i=>{
+    const x=S.f[i];x.seen=1;
+    const a=att[i]||0,o=okc[i]||0;if(!a)return;
+    const r=o/a;
+    // 80% і більше правильних: +1 кружечок (не більше одного на день), менше половини: −1
+    if(r>=0.8){if(x.upDay!==t){x.box=Math.min(MAXBOX,x.box+1);x.upDay=t}else capped.add(i)}
+    else if(r<0.5)x.box=Math.max(0,x.box-1);
+    x.due=t+INTERVAL[x.box];
+    x.last={day:t,ok:o,tot:a};
+  });
+  if(!S.days.includes(t))S.days.push(t);
+  S.days=S.days.slice(-60);
+  save();
+  $("sess").classList.add("hide");$("sum").classList.remove("hide");
+  $("sScore").textContent=`${first} з ${firstCount}`;
+  $("sBest").textContent="🔥 "+best;
+  $("sRes").innerHTML=[...seenF].map(i=>{const b0=before[i],b1=S.f[i].box;const [d]=dueText(i);
+    const L=S.f[i].last;
+    const ch=b1>b0?`<span class="ch up">▲ +1 кружечок</span>`:b1<b0?`<span class="ch down">▼ −1 кружечок, варто повторити</span>`:capped.has(i)?`<span class="ch">сьогодні кружечок уже додано, наступний можна отримати завтра</span>`:`<span class="ch">без змін: для нового кружечка потрібно хоча б 80% правильних відповідей</span>`;
+    return `<div class="rrow"><span class="nm">${F[i].name}${L?`<br><small style="font-weight:600;color:var(--grey)">правильно ${L.ok} з ${L.tot}</small>`:""}</span><span class="dots">${[...Array(MAXBOX)].map((_,k)=>`<i class="${k<b1?"on":""}"></i>`).join("")}</span>${ch}<span class="due" style="font-size:13px;color:var(--grey);font-weight:600">${d}</span></div>`}).join("");
+  $("sSheet").innerHTML=sheetHtml();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$("again").addEventListener("click",()=>startSession(focus));
+$("toHome").addEventListener("click",()=>{$("sum").classList.add("hide");$("home").classList.remove("hide");renderHome()});
+$("quit").addEventListener("click",()=>{$("sess").classList.add("hide");$("home").classList.remove("hide");renderHome()});
+renderHome();
+</script>
+</body>
+</html>
