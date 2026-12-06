@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рівняння-пропорції</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#253042; --sand:#DBC3A9; --sand-l:#F4EBE1; --sand-xl:#FAF5EF;
+    --terra:#AF5940; --terra-d:#93462F; --grey:#797B6E; --line:#E6D9CA;
+    --ok:#2E8B57; --ok-bg:#E3F4E8; --bad:#C8423B; --bad-bg:#FCE6E3; --sel:#FFE8A8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--sand-l);color:var(--navy);font-family:Montserrat,"Gotham Book",Arial,sans-serif;font-size:18px;line-height:1.6}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .top{background:var(--navy);color:#fff;padding:22px 24px 26px;position:relative;overflow:hidden}
+  .top::after{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:var(--terra);opacity:.9}
+  .top::before{content:"";position:absolute;right:130px;bottom:-70px;width:120px;height:120px;border-radius:50%;background:var(--sand);opacity:.85}
+  .top>*{position:relative;z-index:1;max-width:900px;margin-left:auto;margin-right:auto}
+  .top .brand{font-size:14px;font-weight:600;letter-spacing:.06em;color:var(--sand)}
+  .top h1{margin:4px auto 0;font-size:30px;line-height:1.2;font-weight:700}
+  .top p{margin:6px auto 0;color:#E6E6E6;font-size:16px}
+  main{max-width:900px;margin:0 auto;padding:22px 18px 60px}
+  .panel{background:#fff;border-radius:20px;padding:22px 24px;box-shadow:0 4px 18px rgba(37,48,66,.08)}
+  @media (max-width:560px){.panel{padding:18px 14px}}
+  h2{margin:0 0 6px;font-size:22px;line-height:1.3}
+  .how{margin:0 0 14px;color:#4A5468;font-size:17px}
+  .m{font-family:"Cambria Math","Times New Roman",serif;font-weight:600;white-space:nowrap}
+  .hide{display:none!important}
+
+  /* головний екран */
+  .days{display:inline-flex;align-items:center;gap:8px;background:var(--sand-xl);border:2px solid var(--sand);border-radius:25px;padding:4px 14px;font-weight:600;font-size:15px;margin-bottom:14px}
+  .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:8px 0 18px}
+  .ftile{text-align:left;background:var(--sand-xl);border:2px solid var(--line);border-radius:18px;padding:12px 16px;transition:border-color .15s}
+  .ftile:hover{border-color:var(--terra)}
+  .ftile .nm{font-weight:700;font-size:17px}
+  .ftile .lf{font-size:22px;margin:2px 0}
+  .ftile .lf .q{color:var(--terra)}
+  .dots{display:flex;gap:5px;margin:4px 0}
+  .dots i{width:16px;height:16px;border-radius:50%;background:var(--line)}
+  .dots i.on{background:var(--ok)}
+  .ftile .due{font-size:13px;font-weight:600;color:var(--grey)}
+  .ftile .due.now{color:var(--terra)}
+  .bigbar{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{border:2px solid transparent;border-radius:25px;padding:11px 24px;font-size:17px;font-weight:700}
+  .btn.main{background:var(--terra);color:#fff}
+  .btn.main:hover{background:var(--terra-d)}
+  .btn.main:disabled{background:var(--sand);cursor:default}
+  .btn.sec{background:#fff;border-color:var(--navy);color:var(--navy)}
+  .btn.ghost{background:transparent;border-color:var(--sand);color:var(--terra);font-size:15px;padding:6px 16px}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 4px}
+  @media (max-width:640px){.modes{grid-template-columns:1fr}}
+  .mode{display:flex;gap:12px;text-align:left;align-items:flex-start;background:#fff;border:2px solid var(--terra);border-radius:18px;padding:14px 16px;box-shadow:0 4px 0 var(--terra)}
+  button.mode:hover{background:var(--sand-xl)}
+  .mode.static{border-color:var(--line);box-shadow:none;background:var(--sand-xl)}
+  .mode .mi{font-size:30px;line-height:1}
+  .mode b{display:block;font-size:18px;color:var(--terra);margin-bottom:2px}
+  .mode.static b{color:var(--navy)}
+  .mode .md{display:block;font-size:15px;color:#4A5468;line-height:1.5}
+  .ftile .last{font-size:13px;color:#4A5468;font-weight:500}
+  .ftile .go{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:#fff;background:var(--navy);border-radius:20px;padding:2px 12px}
+  .note{font-size:14px;color:var(--grey);margin-top:14px}
+  .how2{margin-top:18px;background:var(--sand-xl);border-left:6px solid var(--terra);border-radius:12px;padding:10px 16px;font-size:16px}
+  .how2 b{color:var(--terra)}
+
+  /* сесія */
+  .shead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .prog{flex:1 1 200px;height:10px;background:var(--sand-l);border-radius:10px;overflow:hidden}
+  .prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+  .streak{font-weight:700;font-size:15px;background:var(--sand-xl);border-radius:20px;padding:3px 12px}
+  .streak.hot{background:#FFE3C7;color:#C2410C}
+  .smode{font-size:14px;font-weight:600;color:var(--grey);margin-bottom:6px}
+  .ctag{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--terra);margin-bottom:4px}
+  .q{font-size:17px;margin:0 0 10px}
+  .expr{font-size:28px;line-height:1.7;margin:8px 0 14px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 2px}
+  @media (max-width:560px){.expr{font-size:23px}}
+  .expr input{width:58px;font:inherit;font-family:Montserrat,Arial,sans-serif;font-size:22px;font-weight:700;text-align:center;border:2px solid var(--sand);border-radius:10px;padding:2px 4px;margin:0 3px;color:var(--navy);background:#FFFDF8;outline:none}
+  .expr input:focus{border-color:var(--terra)}
+  .expr input.good{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+  .expr input.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+  .expr input.wide{width:96px}
+  .fillx{display:block;white-space:normal}
+  .fillx .w{white-space:nowrap;display:inline-block;margin:3px 0}
+  @media (max-width:560px){.expr input{width:46px;font-size:19px}.expr input.wide{width:80px}}
+  .big{font-size:40px;text-align:center;margin:18px 0 10px}
+  @media (max-width:560px){.big{font-size:32px}}
+  .reveal{text-align:center;background:var(--sand-xl);border-radius:16px;padding:12px;margin:6px 0 4px}
+  .reveal .m{font-size:30px;color:var(--ok)}
+  .reveal .say{font-size:16px;color:#4A5468;margin-top:4px}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:9px 16px;font-size:17px;font-weight:500}
+  .opt:hover{border-color:var(--sand)}
+  .opt.m{font-size:22px}
+  .opt .mk{flex:0 0 24px;height:24px;border-radius:50%;border:2px solid var(--sand)}
+  .opt.sel{border-color:var(--terra);background:var(--sand-xl)}
+  .opt.sel .mk{background:var(--terra);border-color:var(--terra)}
+  .opt.good{border-color:var(--ok);background:var(--ok-bg)}
+  .opt.good .mk{background:var(--ok);border-color:var(--ok)}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .opt.wrong .mk{background:var(--bad);border-color:var(--bad)}
+  .locked .opt,.locked .tile{pointer-events:none}
+  .ansline{min-height:62px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:2px dashed var(--sand);border-radius:14px;padding:8px 12px;margin-bottom:12px;background:#FFFDF8}
+  .ansline .ph{color:var(--grey);font-size:15px}
+  .ansline.good{border-style:solid;border-color:var(--ok);background:var(--ok-bg)}
+  .ansline.wrong{border-style:solid;border-color:var(--bad);background:var(--bad-bg)}
+  .tiles{display:flex;flex-wrap:wrap;gap:8px}
+  .tile{font-family:"Cambria Math","Times New Roman",serif;font-weight:600;font-size:22px;background:#fff;border:2px solid var(--navy);border-radius:12px;padding:3px 14px;box-shadow:0 3px 0 var(--navy)}
+  .tile.used{opacity:.3;pointer-events:none;box-shadow:none}
+  .ansline .tile{box-shadow:none;border-color:var(--terra)}
+  .fb{display:none;margin-top:14px;border-radius:14px;padding:12px 16px;font-size:16px}
+  .fb.show{display:block}
+  .fb.ok{background:var(--ok-bg);border-left:6px solid var(--ok)}
+  .fb.bad{background:var(--bad-bg);border-left:6px solid var(--bad)}
+  .fb b{display:block}
+  .fb .fl{font-family:"Cambria Math","Times New Roman",serif;font-weight:600;font-size:20px;margin:4px 0}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+
+  /* підсумок */
+  .res{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+  .rrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--sand-xl);border-radius:14px;padding:8px 14px}
+  .rrow .nm{flex:1 1 160px;font-weight:700}
+  .rrow .ch{font-size:14px;font-weight:700}
+  .rrow .ch.up{color:var(--ok)} .rrow .ch.down{color:var(--bad)}
+  .sheet{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+  .sheet div{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 14px}
+  .sheet .m{font-size:21px}
+  .sheet small{display:block;color:var(--grey);font-size:14px}
+  .score{display:inline-block;font-size:20px;font-weight:700;color:#fff;background:var(--terra);border-radius:25px;padding:2px 16px}
+  .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;line-height:1.15}
+  .fr>*:first-child{border-bottom:2.5px solid currentColor;padding:0 4px 2px}
+  .fr>*:last-child{padding:2px 4px 0}
+  .fr .fr{font-size:.8em}
+  .eq{margin:0 6px}
+  .bigf{font-size:30px}
+  .opt .fr{font-size:19px}
+  .levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:8px 0}
+  .lvl{text-align:left;background:var(--sand-xl);border:2px solid var(--line);border-radius:16px;padding:10px 14px}
+  .lvl b{display:block;font-size:16px}
+  .lvl .m{font-size:18px;color:#4A5468}
+  .lvl:last-child .m{font-family:Montserrat,Arial,sans-serif;font-size:15px;font-weight:500}
+  .lvl.on{border-color:var(--terra);background:#fff;box-shadow:0 4px 0 var(--terra)}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 4px}
+  @media (max-width:640px){.modes{grid-template-columns:1fr}}
+  .mode{display:flex;gap:12px;text-align:left;align-items:flex-start;background:var(--sand-xl);border:2px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:none}
+  .mode b{color:var(--navy)}
+  .mode.on{background:#fff;border-color:var(--terra);box-shadow:0 4px 0 var(--terra)}
+  .mode .mi{font-size:28px;line-height:1}
+  .mode b{display:block;font-size:17px;margin-bottom:2px}
+  .mode.on b{color:var(--terra)}
+  .mode .md{display:block;font-size:15px;color:#4A5468;line-height:1.5}
+  .eqbox{background:var(--sand-xl);border-left:6px solid var(--terra);border-radius:14px;padding:8px 16px;margin-bottom:12px}
+  .eqbox .expr{margin:4px 0}
+  #done:empty{display:none}
+  #done{margin:-4px 0 12px;padding:6px 16px;border-left:6px solid var(--ok);background:var(--ok-bg);border-radius:12px}
+  .dline{font-family:"Cambria Math","Times New Roman",serif;font-weight:600;font-size:19px}
+  .rrow .i{font-weight:700;font-size:18px}
+  .rrow .i.ok{color:var(--ok)} .rrow .i.r{color:#C9831F}
+  .rrow .eqs{flex:1 1 200px;font-size:20px}
+  .rrow .m{font-size:19px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">nadia.school</div>
+  <h1>Рівняння-пропорції</h1>
+  <p>Знаходимо невідомий член пропорції: розкриваємо хрестиком, виражаємо x, обчислюємо і перевіряємо</p>
+</header>
+<main>
+  <section class="panel" id="home">
+    <h2>1. Обери рівень</h2>
+    <div class="levels" id="levels"></div>
+    <h2 style="margin-top:18px">2. Обери, як розв'язувати</h2>
+    <div class="modes">
+      <button class="mode on" data-m="steps"><span class="mi">🪜</span><span><b>По кроках</b><span class="md">Розкриваєш пропорцію хрестиком, обираєш, як знайти x, обчислюєш. Після кожного кроку перевірка.</span></span></button>
+      <button class="mode" data-m="free"><span class="mi">⚡</span><span><b>Сам(-а), без кроків</b><span class="md">Розв'язуєш у зошиті й одразу вписуєш x. Якщо помилишся, побачиш повний розв'язок, а схоже рівняння повернеться.</span></span></button>
+    </div>
+    <div class="bigbar" style="margin-top:16px"><button class="btn main" id="start">Почати: 8 рівнянь</button></div>
+    <div class="how2">
+      <b>Як знайти невідомий член пропорції.</b><br>
+      1) Розкрий пропорцію: добуток крайніх членів дорівнює добутку середніх (у дробах множимо навхрест).<br>
+      2) Невідомий множник знаходимо діленням: добуток ділимо на відомий множник.<br>
+      Наприклад: x : 8 = 3 : 4 → x · 4 = 8 · 3 → x = 24 : 4 = 6.
+    </div>
+  </section>
+
+  <section class="panel hide" id="sess">
+    <div class="shead">
+      <div class="prog"><i id="prog"></i></div>
+      <span class="streak" id="streak">🔥 0</span>
+      <button class="btn ghost" id="quit">Завершити</button>
+    </div>
+    <div class="smode" id="smode"></div>
+    <div class="eqbox"><span class="ctag" id="eqn"></span><div class="expr m bigf" id="eq"></div></div>
+    <div id="done"></div>
+    <span class="ctag" id="ctag"></span>
+    <p class="q" id="cq"></p>
+    <div id="carea"></div>
+    <div class="fb" id="fb"></div>
+    <div class="bar" id="bar"></div>
+  </section>
+
+  <section class="panel hide" id="sum">
+    <h2>Готово! 🎉</h2>
+    <p style="margin:4px 0 0">Рівнянь без жодної помилки: <span class="score" id="sScore"></span> &nbsp; Найдовша серія: <b id="sBest"></b></p>
+    <div class="res" id="sRes"></div>
+    <div class="bar">
+      <button class="btn main" id="again">Ще 8 рівнянь</button>
+      <button class="btn sec" id="toHome">Змінити рівень</button>
+    </div>
+  </section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+
+/* ---------- Раціональні числа ---------- */
+const Q=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(Math.abs(n),d)||1;return {n:n/g,d:d/g}};
+const mul=(a,b)=>Q(a.n*b.n,a.d*b.d), div=(a,b)=>Q(a.n*b.d,a.d*b.n), sub=(a,b)=>Q(a.n*b.d-b.n*a.d,a.d*b.d), add=(a,b)=>Q(a.n*b.d+b.n*a.d,a.d*b.d);
+const eqQ=(a,b)=>a.n*b.d===b.n*a.d;
+const val=q=>q.n/q.d;
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+// показ числа: ціле, десятковий дріб (якщо dec) або звичайний дріб
+function sh(q,dec){
+  if(q.d===1)return String(q.n);
+  if(dec){const v=val(q);return String(Math.round(v*1000)/1000).replace(".",",")}
+  return fr(q.n,q.d);
+}
+const shT=t=>t.x?t.x:sh(t.q,t.dec); // член пропорції: число або вираз з x
+
+/* ---------- Рівні ---------- */
+const LEVELS=[
+  {name:"Натуральні числа",ex:"x : 8 = 3 : 4"},
+  {name:"Десяткові дроби",ex:"2,4 : x = 0,6 : 1,5"},
+  {name:"Звичайні дроби",ex:"½ : x = 3 : 12"},
+  {name:"Невідоме у виразі",ex:"(x + 2) : 3 = 10 : 6"},
+  {name:"Асорті з усіх рівнів",ex:"усе впереміжку"},
+];
+let level=0, mode="steps";
+$("levels").innerHTML=LEVELS.map((l,i)=>`<button class="lvl${i===0?" on":""}" data-l="${i}"><b>${l.name}</b><span class="m">${l.ex}</span></button>`).join("");
+$("levels").addEventListener("click",e=>{const b=e.target.closest(".lvl");if(!b)return;level=+b.dataset.l;document.querySelectorAll(".lvl").forEach(x=>x.classList.toggle("on",x===b))});
+document.querySelector("#home .modes").addEventListener("click",e=>{const b=e.target.closest(".mode");if(!b)return;mode=b.dataset.m;document.querySelectorAll("#home .mode").forEach(x=>x.classList.toggle("on",x===b))});
+
+/* ---------- Генератори рівнянь ----------
+   Рівняння: t[0] : t[1] = t[2] : t[3], у t[k] невідоме x.
+*/
+function baseProp(){
+  for(;;){let a=R(2,9),b=R(2,9);if(a===b)continue;const g=gcd(a,b);a/=g;b/=g;if(a===1||b===1)continue;
+    const m=R(2,Math.min(5,Math.floor(45/Math.max(a,b))));const p=[a,b,a*m,b*m];if(new Set(p).size<4)continue;
+    return Math.random()<.3?[p[0],p[2],p[1],p[3]]:p;}
+}
+// перестановки, які зберігають пропорцію
+function rearr(t){return pick([t,[t[2],t[3],t[0],t[1]],[t[1],t[0],t[3],t[2]],[t[0],t[2],t[1],t[3]]])}
+function genL0(){const p=baseProp();let t=p.map(v=>({q:Q(v)}));t=rearr(t);const k=R(0,3);const ans=t[k].q;t[k]={x:"x"};return {t,k,ans,frac:Math.random()<.4,lv:0}}
+function genL1(){
+  const p=baseProp();let t=p.map(v=>({q:Q(v),dec:true}));
+  // одне з відношень ділимо на 10: 4 : 6 = 2 : 3 → 0,4 : 0,6 = 2 : 3
+  const w=Math.random()<.5?[0,1]:[2,3];w.forEach(i=>t[i]={q:Q(p[i],10),dec:true});
+  if(Math.random()<.4){const o=w[0]===0?[2,3]:[0,1];if(p[o[0]]%2===0&&p[o[1]]%2===0)o.forEach(i=>t[i]={q:Q(p[i],2),dec:true})}
+  t=rearr(t);const k=R(0,3);const ans=t[k].q;t[k]={x:"x"};return {t,k,ans,frac:false,dec:true,lv:1};
+}
+function genL2(){
+  // ½ : x = 3 : 12. Дріб і невідоме в одному відношенні, x ціле
+  for(;;){
+    const d=R(2,5),n=R(1,d-1);if(gcd(n,d)!==1)continue;const q=Q(n,d),x=R(2,9);
+    // q : x = c : e, де c/e = q/x = n/(d·x)
+    let c=n,e=d*x;const m=R(1,3);c*=m;e*=m;if(e>60)continue;
+    let t=[{q},{q:Q(x)},{q:Q(c)},{q:Q(e)}];
+    if(Math.random()<.5)t=[t[1],t[0],t[3],t[2]];      // x : q = e : c
+    if(Math.random()<.5)t=[t[2],t[3],t[0],t[1]];      // відношення міняємо місцями
+    const k=t.findIndex(v=>v.q.d===1&&v.q.n===x);const ans=t[k].q;t[k]={x:"x"};
+    return {t,k,ans,frac:false,lv:2};
+  }
+}
+function genL3(){
+  for(;;){
+    const p=baseProp();const y=p[0];if(y<2)continue;
+    const kind=pick(["plus","minus","times"]);let expr,x,inner;
+    if(kind==="plus"){const k=R(1,y-1);x=y-k;expr=`(x + ${k})`;inner=(v)=>v-k}
+    else if(kind==="minus"){const k=R(1,9);x=y+k;expr=`(x − ${k})`}
+    else{const ks=[2,3,4,5].filter(k=>y%k===0);if(!ks.length)continue;const k=pick(ks);x=y/k;expr=`${k}x`}
+    let t=[{x:expr},{q:Q(p[1])},{q:Q(p[2])},{q:Q(p[3])}];let k=0;
+    if(Math.random()<.5){t=[t[2],t[3],t[0],t[1]];k=2}
+    return {t,k,ans:Q(x),expr,y:Q(y),kind,frac:Math.random()<.4,lv:3};
+  }
+}
+const GENS=[genL0,genL1,genL2,genL3];
+function genEq(lv){return GENS[lv===4?R(0,3):lv]()}
+function showEq(E,tt){const t=tt||E.t;return E.frac?`${fr(shT(t[0]),shT(t[1]))}<span class="eq">=</span>${fr(shT(t[2]),shT(t[3]))}`:`${shT(t[0])} : ${shT(t[1])} = ${shT(t[2])} : ${shT(t[3])}`}
+
+/* ---------- Кроки розв'язання ---------- */
+const ext=k=>k===0||k===3, partner=k=>({0:3,3:0,1:2,2:1})[k];
+function steps(E){
+  const t=E.t,k=E.k,s=i=>shT(t[i]);
+  const [a,b,c,d]=[0,1,2,3].map(s);
+  const right=`${a} · ${d} = ${b} · ${c}`;
+  const S=[];
+  S.push({kind:"opts",tag:"Крок 1. Розкрий пропорцію",q:"Добуток крайніх членів дорівнює добутку середніх. Яка рівність правильна?",
+    opts:shuffle([[right,1,""],[`${a} · ${b} = ${c} · ${d}`,0,"Перемножено члени одного відношення. Треба множити крайні між собою і середні між собою."],[`${a} · ${c} = ${b} · ${d}`,0,"Перемножено не ті члени. Крайні тут "+a+" і "+d+", середні "+b+" і "+c+"."],[`${a} + ${d} = ${b} + ${c}`,0,"Члени пропорції треба множити, а не додавати."]]),work:right});
+  // відомі множники
+  const p=partner(k);                        // множник поруч з x у добутку
+  const others=[0,1,2,3].filter(i=>i!==k&&i!==p); // другий добуток
+  const prod=mul(t[others[0]].q,t[others[1]].q);
+  const target=div(prod,t[p].q);             // значення члена з x
+  const X=E.expr||"x";
+  const ok=`${X} = ${s(others[0])} · ${s(others[1])} : ${s(p)}`;
+  S.push({kind:"opts",tag:"Крок 2. Вирази невідомий множник",q:`Як знайти ${X}? Невідомий множник дорівнює добутку, поділеному на відомий множник.`,
+    opts:shuffle([[ok,1,""],[`${X} = ${s(others[0])} · ${s(p)} : ${s(others[1])}`,0,"Ділити треба на той множник, що стоїть поруч з невідомим."],[`${X} = ${s(others[0])} · ${s(others[1])} · ${s(p)}`,0,"Відомий множник треба не множити, а ділити на нього."],[`${X} = ${s(p)} : (${s(others[0])} · ${s(others[1])})`,0,"Навпаки: ділимо добуток на відомий множник."]]),work:ok});
+  const dec=!!E.dec;
+  if(E.expr){
+    S.push({kind:"fill",tag:"Крок 3. Обчисли",q:`Знайди значення виразу ${X}.`,label:`${X} =`,ans:target,work:`${X} = ${sh(prod,dec)} : ${s(p)} = ${sh(target,dec)}`});
+    const how=E.kind==="plus"?`x = ${sh(target)} − ${E.expr.match(/\d+/)[0]}`:E.kind==="minus"?`x = ${sh(target)} + ${E.expr.match(/\d+/)[0]}`:`x = ${sh(target)} : ${E.expr.match(/\d+/)[0]}`;
+    S.push({kind:"fill",tag:"Крок 4. Знайди x",q:E.kind==="plus"?"Невідомий доданок: від суми віднімаємо відомий доданок.":E.kind==="minus"?"Невідоме зменшуване: до різниці додаємо від'ємник.":"Невідомий множник: добуток ділимо на відомий множник.",label:"x =",ans:E.ans,work:`${how} = ${sh(E.ans)}`});
+  }else{
+    S.push({kind:"fill",tag:"Крок 3. Обчисли",q:"Обчисли x і впиши відповідь.",label:"x =",ans:E.ans,work:`x = ${sh(prod,dec)} : ${s(p)} = ${sh(E.ans,dec)}`});
+  }
+  return S;
+}
+function checkText(E){
+  const t=E.t.map((v,i)=>i===E.k?{q:E.expr?E.y:E.ans,dec:E.dec}:v);
+  const l=mul(t[0].q,t[3].q),r=mul(t[1].q,t[2].q);
+  const sub=E.expr?`${E.expr.replace("x",sh(E.ans))} = ${sh(E.y)}; `:"";
+  return `Перевірка: ${sub}${sh(t[0].q,E.dec)} · ${sh(t[3].q,E.dec)} = ${sh(l,E.dec)}, ${sh(t[1].q,E.dec)} · ${sh(t[2].q,E.dec)} = ${sh(r,E.dec)} ✓`;
+}
+function fullSolution(E){return steps(E).map(s=>s.work).join("<br>")+"<br>"+checkText(E)}
+
+/* ---------- Сесія ---------- */
+const N=8;
+let queue=[],E=null,S=[],si=0,clean=true,streak=0,best=0,doneEq=0,totalEq=0,log=[],sel=null,checked=false;
+function start(){
+  queue=[...Array(N)].map(()=>({lv:level}));totalEq=N;doneEq=0;streak=0;best=0;log=[];
+  $("smode").textContent=`${LEVELS[level].name} · ${mode==="steps"?"🪜 по кроках":"⚡ без кроків"}`;
+  $("home").classList.add("hide");$("sum").classList.add("hide");$("sess").classList.remove("hide");
+  nextEq();
+}
+function nextEq(){
+  if(!queue.length){finish();return}
+  const it=queue.shift();E=genEq(it.lv);E.retry=!!it.retry;clean=true;si=0;
+  S=mode==="steps"?steps(E):[{kind:"fill",tag:"Розв'яжи рівняння",q:"Розв'яжи в зошиті та впиши x. Дроби можна писати так: 1/2, десяткові з комою: 0,4.",label:"x =",ans:E.ans,work:""}];
+  $("eqn").textContent=`Рівняння ${doneEq+1} з ${totalEq}`+(E.retry?" · схоже на те, де була помилка":"");
+  $("eq").innerHTML=showEq(E);$("done").innerHTML="";
+  progress();renderStep();
+  window.scrollTo({top:$("sess").offsetTop-10,behavior:"smooth"});
+}
+function progress(){$("prog").style.width=(doneEq/totalEq*100)+"%";$("streak").textContent="🔥 "+streak;$("streak").classList.toggle("hot",streak>=3)}
+function renderStep(){
+  const s=S[si];checked=false;sel=null;
+  $("ctag").textContent=s.tag;$("cq").textContent=s.q;$("fb").className="fb";
+  const A=$("carea");A.className="";
+  if(s.kind==="opts")A.innerHTML=`<div class="opts">${s.opts.map((o,k)=>`<button class="opt m" data-k="${k}"><span class="mk"></span><span>${o[0]}</span></button>`).join("")}</div>`;
+  else{A.innerHTML=`<div class="expr m fillx"><span class="w">${s.label}</span> <input class="wide" inputmode="decimal" autocomplete="off" id="ans"></div>`;if(window.innerWidth>700)$("ans").focus()}
+  $("bar").innerHTML=`<button class="btn main" id="checkBtn" disabled>Перевірити</button>`;
+}
+function ready(){const b=$("checkBtn");if(!b)return;const s=S[si];b.disabled=s.kind==="opts"?sel===null:!$("ans").value.trim()}
+$("carea").addEventListener("click",e=>{if(checked)return;const o=e.target.closest(".opt");if(!o)return;$("carea").querySelectorAll(".opt").forEach(x=>x.classList.remove("sel"));o.classList.add("sel");sel=+o.dataset.k;ready()});
+$("carea").addEventListener("input",()=>ready());
+$("carea").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=$("checkBtn");if(b&&!b.disabled)check()}});
+$("bar").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.id==="checkBtn")check();else if(b.id==="retryBtn")renderStep();else if(b.id==="nextBtn")advance()});
+function parseAns(v){
+  v=v.replace(/\s/g,"").replace(",",".");
+  const m=v.match(/^(-?\d+)\/(\d+)$/);if(m)return Q(+m[1],+m[2]);
+  if(!/^-?\d+(\.\d+)?$/.test(v))return null;
+  const parts=v.split(".");const d=parts[1]?10**parts[1].length:1;return Q(Math.round(parseFloat(v)*d),d);
+}
+function check(){
+  const s=S[si],A=$("carea");checked=true;let ok;let extra="";
+  if(s.kind==="opts"){const o=s.opts[sel];ok=!!o[1];
+    A.querySelectorAll(".opt").forEach(x=>{const k=+x.dataset.k;if(k===sel)x.classList.add(ok?"good":"wrong")});
+    if(!ok)extra=`<div>${o[2]}</div>`;
+  }else{const q=parseAns($("ans").value);ok=!!q&&eqQ(q,s.ans);$("ans").classList.add(ok?"good":"wrong");$("ans").readOnly=true;
+    if(ok&&s.work)extra=`<div class="fl">${s.work}</div>`;}
+  A.classList.add("locked");
+  const f=$("fb");f.className="fb show "+(ok?"ok":"bad");
+  if(ok){
+    const last=si===S.length-1;
+    f.innerHTML=`<b>Правильно!</b>${extra}${last?`<div class="fl">${checkText(E)}</div>`:""}`;
+    $("done").innerHTML+=`<div class="dline">${s.work||("x = "+sh(E.ans,E.dec))}</div>`;
+    $("bar").innerHTML=`<button class="btn main" id="nextBtn">${last?"Наступне рівняння →":"Далі →"}</button>`;
+  }else{
+    clean=false;
+    if(mode==="free"){
+      f.innerHTML=`<b>Не зовсім.</b>Ось як розв'язати це рівняння:<div class="fl">${fullSolution(E)}</div>Схоже рівняння повернеться пізніше.`;
+      $("bar").innerHTML=`<button class="btn main" id="nextBtn">Наступне рівняння →</button>`;si=S.length-1;
+    }else{
+      f.innerHTML=`<b>Не зовсім.</b>${extra||"Перевір обчислення ще раз."}`;
+      $("bar").innerHTML=`<button class="btn main" id="retryBtn">Спробувати ще</button>`;
+    }
+  }
+}
+function advance(){
+  if(si<S.length-1){si++;renderStep();return}
+  // рівняння завершено
+  log.push({eq:showEq(E),ans:"x = "+sh(E.ans,E.dec),clean});
+  if(clean){streak++;best=Math.max(best,streak)}else{streak=0;queue.splice(Math.min(queue.length,R(1,2)),0,{lv:E.lv,retry:true});totalEq++}
+  doneEq++;progress();nextEq();
+}
+function finish(){
+  $("sess").classList.add("hide");$("sum").classList.remove("hide");
+  const firstOk=log.filter((l,i)=>l.clean).length;
+  $("sScore").textContent=`${firstOk} з ${log.length}`;$("sBest").textContent="🔥 "+best;
+  $("sRes").innerHTML=log.map(l=>`<div class="rrow"><span class="i ${l.clean?"ok":"r"}">${l.clean?"✓":"↻"}</span><span class="m eqs">${l.eq}</span><span class="m">${l.ans}</span></div>`).join("");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$("start").addEventListener("click",start);
+$("again").addEventListener("click",start);
+$("toHome").addEventListener("click",()=>{$("sum").classList.add("hide");$("home").classList.remove("hide")});
+$("quit").addEventListener("click",()=>{$("sess").classList.add("hide");$("home").classList.remove("hide")});
+</script>
+</body>
+
+</html>
