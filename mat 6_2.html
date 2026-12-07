@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Дроби 6. Воркбук для вчителя (зразок)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<style>
+  :root{
+    --dark:#314132; --olive:#A9A68B; --beige:#EFEEEC;
+    --paper:#F7F6F2; --ans:#2E6B4F; --ansbg:#E3EDE5; --warn:#8A5A2B; --warnbg:#F4EADF;
+    --fs:20px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:Arial,Helvetica,sans-serif;background:var(--beige);color:var(--dark);font-size:var(--fs);display:flex;flex-direction:column}
+  header{background:var(--dark);color:var(--beige);display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap}
+  header .brand{font-weight:bold;letter-spacing:.5px;font-size:18px}
+  header .title{font-size:16px;opacity:.85;flex:1;min-width:200px}
+  .ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .btn{font:inherit;font-size:15px;border:1px solid var(--olive);background:transparent;color:var(--beige);padding:6px 12px;border-radius:8px;cursor:pointer}
+  .btn:hover{background:rgba(169,166,139,.25)}
+  .btn.on{background:var(--olive);color:var(--dark);border-color:var(--olive)}
+  .wrap{display:flex;flex:1;min-height:0}
+  nav{width:290px;background:#E4E2DC;overflow-y:auto;padding:14px 10px;border-right:1px solid #D2CFC6;flex-shrink:0}
+  nav h3{font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:#6B6A5B;margin:16px 8px 6px}
+  nav h3:first-child{margin-top:0}
+  nav a{display:block;font-size:15px;color:var(--dark);text-decoration:none;padding:7px 10px;border-radius:7px;line-height:1.3}
+  nav a:hover{background:#D7D4CB}
+  nav a.cur{background:var(--dark);color:var(--beige)}
+  main{flex:1;overflow-y:auto;padding:28px 36px 80px}
+  body.present nav{display:none}
+  body.present{--fs:26px}
+  .topic-h{font-size:1.5em;margin:0 0 4px;color:var(--dark)}
+  .topic-sub{color:#6B6A5B;margin:0 0 22px;font-size:.8em}
+  .task{background:var(--paper);border-left:6px solid var(--olive);border-radius:10px;padding:20px 24px;margin-bottom:22px}
+  .task-head{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+  .task-q{font-weight:bold;line-height:1.45;flex:1;min-width:260px}
+  .task-q .num{display:inline-block;background:var(--dark);color:var(--beige);border-radius:6px;padding:1px 9px;margin-right:8px;font-size:.9em}
+  .tbtns{display:flex;gap:6px}
+  .tbtn{font:inherit;font-size:14px;border:1px solid var(--olive);background:#fff;color:var(--dark);padding:5px 10px;border-radius:7px;cursor:pointer;white-space:nowrap}
+  .tbtn:hover{background:var(--beige)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}
+  .grid.wide{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+  .grid.xwide{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+  .item{background:#fff;border:1px solid #DCD9D0;border-radius:9px;padding:12px 12px 10px;cursor:pointer;text-align:center;transition:border-color .15s}
+  .item:hover{border-color:var(--olive)}
+  .item .lbl{font-size:.65em;color:#8B8A7A;text-align:left;margin-bottom:2px}
+  .item .q{font-size:1.15em;min-height:2.2em;display:flex;align-items:center;justify-content:center}
+  .item .q.txt{display:block;font-size:.9em;line-height:1.9;text-align:left}
+  .item .a .katex{font-size:1.15em}
+  .item .a{display:none;margin-top:8px;background:var(--ansbg);color:var(--ans);border-radius:7px;padding:7px 8px;font-size:1em;line-height:1.5}
+  .item.open .a{display:block}
+  .item.open{border-color:var(--ans)}
+  .item .hint{font-size:.6em;color:#A3A293;margin-top:4px}
+  .item.open .hint{display:none}
+  .example{background:#fff;border:2px dashed var(--olive);border-radius:10px;padding:16px 20px;margin-top:16px}
+  .example .ex-t{font-weight:bold;margin-bottom:8px}
+  .step{display:none;margin:8px 0;line-height:1.55}
+  .step.shown{display:block;animation:fade .3s}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+  .ex-ctrl{margin-top:10px;display:flex;gap:8px}
+  .note{display:none;margin-top:14px;background:var(--warnbg);color:var(--warn);border-radius:8px;padding:10px 14px;font-size:.78em;line-height:1.45}
+  .note b{display:block;margin-bottom:2px}
+  body.teacher .note{display:block}
+  .section-badge{display:inline-block;background:#4A7FA6;color:#fff;border-radius:6px;padding:2px 10px;font-size:.65em;vertical-align:middle;margin-left:8px}
+  .err{color:#B0413E}
+  .ok{color:var(--ans);font-weight:bold}
+  footer{font-size:12px;color:#8B8A7A;text-align:center;padding:6px}
+  @media (max-width:800px){nav{display:none}main{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">nadia.school</div>
+  <div class="title">Дроби. 6 клас. Воркбук, частина 1 · матеріал для вчителя</div>
+  <div class="ctrl">
+    <button class="btn" id="bPresent" title="Сховати зміст і збільшити шрифт">Режим показу</button>
+    <button class="btn" id="bTeacher" title="Показати всі відповіді й поради">Режим вчителя</button>
+    <button class="btn" id="bReset" title="Сховати всі відкриті відповіді">Сховати відповіді</button>
+    <button class="btn" id="bMinus">A−</button>
+    <button class="btn" id="bPlus">A+</button>
+  </div>
+</header>
+<div class="wrap">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const F=(n,d)=>`\\frac{${n}}{${d}}`;
+const BOX='\\boxed{\\phantom{00}}';
+const G=x=>`\\color{#2E6B4F}{\\mathbf{${x}}}`;
+const fr=(n,d)=>F(n===null?BOX:n,d===null?BOX:d);
+function tex(s,display){try{return katex.renderToString(s,{throwOnError:false,displayMode:!!display})}catch(e){return s}}
+
+/* ---------- answer generators ---------- */
+const gen={
+  parts:([n,d])=>({q:F(n,d),a:`чисельник <b>${n}</b>, знаменник <b>${d}</b>`}),
+  mul:k=>([n,d])=>({q:F(n,d),a:tex(`${F(`${n}\\cdot ${k}`,`${d}\\cdot ${k}`)}=${F(G(n*k),G(d*k))}`)}),
+  div:k=>([n,d])=>({q:F(n,d),a:tex(`${F(`${n}:${k}`,`${d}:${k}`)}=${F(G(n/k),G(d/k))}`)}),
+  chain:(arr)=>{
+    const [n0,d0]=arr[0];
+    const q=arr.map(([n,d])=>fr(n,d)).join('=');
+    let broken=false;
+    const chk=v=>{if(!Number.isInteger(v)){broken=true;return '\\color{#B0413E}{?}'}return G(v)};
+    const a=arr.map(([n,d],i)=>{
+      if(i===0)return F(n,d);
+      if(n===null)return F(chk(d*n0/d0),d);
+      return F(n,chk(n*d0/n0));
+    }).join('=');
+    return {q,a:tex(a)+(broken?'<br><span class="err" style="font-size:.75em">Ціле число тут не виходить: схоже на помилку в умові</span>':'')};
+  },
+  reduce:([n,d])=>{
+    const g=gcd(n,d);
+    if(g===1)return {q:F(n,d),a:`не скорочується`};
+    const r=d/g===1?G(n/g):F(G(n/g),G(d/g));
+    return {q:F(n,d),a:tex(`${F(`${n}:${g}`,`${d}:${g}`)}=${r}`)};
+  },
+  toDen:(den)=>([n,d])=>({q:`${tex(F(n,d))} → ${den}`,a:tex(`${den}:${d}=${den/d};\\;\\;${F(`${n}\\cdot ${den/d}`,`${d}\\cdot ${den/d}`)}=${F(G(n*den/d),G(den))}`)}),
+  raw:(o)=>o
+};
+
+/* ---------- content (from WB 6_2 Дроби) ---------- */
+const TOPICS=[
+ {id:'t1',title:'Основна властивість дробу',sub:'Завдання 1–15',tasks:[
+  {n:1,q:'Прочитай дроби і назви в кожному чисельник та знаменник:',g:gen.parts,items:[[8,15],[3,4],[6,12],[1,2],[5,25],[10,10],[8,3],[3,8]],grid:'wide',
+   note:'Варто звернути увагу на пари 8/3 і 3/8: ті самі числа, але дроби різні. Можна запитати, який з них більший за 1.'},
+  {n:2,q:'Помнож на 3 чисельник і знаменник кожного з дробів, запиши результат:',g:gen.mul(3),items:[[1,2],[1,5],[3,2],[10,15],[2,3],[5,6],[8,7],[4,5]],grid:'wide'},
+  {n:3,q:'Помнож на 4 чисельник і знаменник кожного з дробів, запиши результат:',g:gen.mul(4),items:[[1,3],[2,5],[7,8],[4,5],[6,9],[12,13],[5,7],[3,10]],grid:'wide'},
+  {n:4,q:'Поділи на 2 чисельник і знаменник кожного з дробів, запиши результат:',g:gen.div(2),items:[[6,8],[12,16],[22,36],[2,10],[50,30],[14,28],[8,20],[10,2]],grid:'wide'},
+  {n:5,q:'Поділи на 3 чисельник і знаменник кожного з дробів, запиши результат:',g:gen.div(3),items:[[9,15],[21,33],[30,60],[3,9],[12,27],[6,18],[36,3],[9,42]],grid:'wide'},
+  {n:6,q:'Допиши пропущений чисельник, при якому даний запис буде правильним:',g:gen.chain,items:[[[1,7],[null,14]],[[2,3],[null,9]],[[3,2],[null,4]],[[1,3],[null,12]],[[5,5],[null,10]],[[7,8],[null,24]],[[1,10],[null,50]],[[2,4],[null,20]]],grid:'wide',
+   note:'Перше запитання до дитини: у скільки разів збільшився знаменник? Потім: що треба зробити з чисельником?'},
+  {n:7,q:'Допиши пропущений чисельник, при якому даний запис буде правильним:',g:gen.chain,items:[[[2,4],[null,2]],[[10,12],[null,6]],[[9,12],[null,4]],[[3,6],[null,2]],[[15,35],[null,7]],[[14,49],[null,7]],[[12,15],[null,5]],[[24,64],[null,8]]],grid:'wide',
+   note:'Тут знаменник зменшується, тож дію треба змінити на ділення. Діти за інерцією після завдання 6 часто множать.'},
+  {n:8,q:'Допиши пропущений знаменник, при якому даний запис буде правильним:',g:gen.chain,items:[[[2,5],[4,null]],[[6,10],[18,null]],[[5,3],[15,null]],[[1,4],[4,null]],[[9,11],[27,null]],[[2,7],[8,null]],[[6,9],[12,null]],[[3,12],[12,null]]],grid:'wide'},
+  {n:9,q:'Допиши пропущений знаменник, при якому даний запис буде правильним:',g:gen.chain,items:[[[1,4],[3,null]],[[5,7],[10,null]],[[11,12],[33,null]],[[1,9],[4,null]],[[2,7],[6,null]],[[4,10],[40,null]],[[6,5],[18,null]],[[1,3],[8,null]]],grid:'wide'},
+  {n:10,q:'Допиши пропущений знаменник, при якому даний запис буде правильним:',g:gen.chain,items:[[[2,6],[1,null]],[[6,15],[2,null]],[[3,12],[1,null]],[[21,49],[3,null]],[[20,32],[5,null]],[[6,48],[1,null]],[[25,25],[5,null]],[[8,30],[4,null]]],grid:'wide'},
+  {n:11,q:'Допиши пропущений знаменник, при якому даний запис буде правильним:',g:gen.chain,items:[[[3,12],[1,null]],[[5,10],[1,null]],[[50,40],[25,null]],[[8,28],[2,null]],[[16,80],[4,null]],[[6,21],[2,null]],[[49,70],[7,null]],[[15,20],[3,null]]],grid:'wide'},
+  {n:12,q:'Допиши пропущені чисельники, при яких даний запис буде правильним:',g:gen.chain,items:[[[1,3],[null,6],[null,18]],[[1,6],[null,42],[null,14]],[[1,4],[null,12],[null,36]],[[1,5],[null,10],[null,20]],[[180,120],[null,12],[null,6]],[[30,48],[null,8],[null,16]],[[6,11],[null,22],[null,66]],[[2,5],[null,20],[null,10]]],grid:'wide'},
+  {n:13,q:'Допиши пропущені знаменники, при яких даний запис буде правильним:',g:gen.chain,items:[[[13,7],[26,null],[52,null]],[[3,5],[9,null],[18,null]],[[5,7],[50,null],[10,null]],[[11,12],[44,null],[22,null]],[[100,240],[10,null],[5,null]],[[6,54],[1,null],[3,null]],[[8,4],[4,null],[16,null]],[[24,28],[6,null],[12,null]]],grid:'wide'},
+  {n:14,q:'Допиши пропущені знаменники або чисельники, при яких даний запис буде правильним:',g:gen.chain,items:[[[2,5],[6,null],[null,25],[28,null]],[[6,11],[null,22],[30,null],[36,null]],[[3,7],[null,14],[9,null],[null,35]],[[1,4],[null,12],[5,null],[null,16]],[[13,7],[26,null],[null,28],[39,null]],[[10,12],[5,null],[20,null],[null,48]],[[4,5],[null,25],[8,null],[12,null]],[[3,6],[1,null],[12,null],[null,12]]],grid:'xwide',
+   note:'Корисно порівнювати кожен дріб з першим, а не з сусіднім. Так менше шансів, що одна помилка потягне за собою наступні.'},
+  {n:15,q:'Допиши пропущені знаменники або чисельники, при яких даний запис буде правильним:',g:gen.chain,items:[[[1,3],[null,6],[null,18],[7,null]],[[2,7],[null,14],[10,null],[null,28]],[[3,11],[9,null],[6,null],[null,44]],[[10,15],[2,null],[null,6],[null,30]],[[12,5],[24,null],[null,15],[null,20]],[[30,48],[null,8],[10,null],[15,null]],[[3,4],[null,12],[null,24],[6,null]],[[7,12],[null,24],[null,36],[7,null]]],grid:'xwide'}
+ ]},
+ {id:'t2',title:'Самоперевірялка',sub:'Основна властивість дробу',badge:true,tasks:[
+  {n:'1–4',q:'Чи правильна рівність?',g:gen.raw,items:[
+    {q:tex(`${F(7,5)}=${F(14,10)}`),a:'<span class="ok">Так</span>: чисельник і знаменник помножено на 2'},
+    {q:tex(`${F(3,4)}=${F(12,16)}`),a:'<span class="ok">Так</span>: помножено на 4'},
+    {q:tex(`${F(21,49)}=${F(3,7)}`),a:'<span class="ok">Так</span>: поділено на 7'},
+    {q:tex(`${F(27,36)}=${F(9,4)}`),a:'<span class="err"><b>Ні</b></span>: чисельник поділено на 3, а знаменник на 9. Правильно '+tex(`${F(27,36)}=${F(9,12)}=${F(3,4)}`)}
+   ],grid:'wide'},
+  {n:5,q:'Перевір, чи немає тут помилки. Якщо є, вкажи, де саме, і спробуй виправити її:',g:gen.raw,items:[
+    {q:tex(`${F(2,3)}=${F(10,15)}=${F(14,18)}`),a:'Помилка в останньому дробі: '+tex(`${F(2,3)}=${F(14,G(21))}`)},
+    {q:tex(`${F(30,50)}=${F(15,25)}=${F(45,50)}`),a:'Помилка в останньому дробі: '+tex(`${F(15,25)}=${F(45,G(75))}`)},
+    {q:tex(`${F(18,45)}=${F(6,15)}=${F(2,5)}`),a:'<span class="ok">Помилки немає</span>'},
+    {q:tex(`${F(100,48)}=${F(25,12)}=${F(75,24)}`),a:'Помилка в останньому дробі: '+tex(`${F(25,12)}=${F(75,G(36))}`)+' або '+tex(`${F(G(50),24)}`)}
+   ],grid:'xwide',
+   note:'Тут дитина сама вирішує, як знайти й виправити помилку. Варіант виправлення може відрізнятися від наведеного, якщо рівність зрештою правильна.'}
+ ]},
+ {id:'t3',title:'Скорочення дробів',sub:'Завдання 16–20',tasks:[
+  {n:16,q:'Скороти дріб:',g:gen.reduce,items:[[5,10],[6,9],[10,15],[6,12],[8,10],[7,14],[9,6],[10,40]],grid:'wide'},
+  {n:17,q:'Скороти дріб:',g:gen.reduce,items:[[5,15],[4,6],[10,12],[8,16],[24,3],[12,18],[6,10],[28,35]],grid:'wide'},
+  {n:18,q:'Якщо дріб можна скоротити, скороти його:',g:gen.reduce,items:[[3,10],[7,8],[22,66],[9,24],[11,100],[25,75],[14,100],[210,350],[6,6],[5,6],[42,48],[6,50],[55,65],[18,30],[1,3],[14,20]],grid:'wide',
+   note:'Якщо дитина скоротила не до кінця (наприклад, 210/350 = 21/35), відповідь не хибна, але варто запитати: «А можна скоротити ще?»'},
+  {n:19,q:'Якщо дріб можна скоротити, скороти його:',g:gen.reduce,items:[[4,15],[2,6],[12,6],[10,50],[44,110],[2,9],[27,500],[13,200],[60,144],[7,12],[36,64],[11,2],[4,24],[16,60],[26,51],[40,45]],grid:'wide'},
+  {n:20,q:'Серед поданих дробів знайди рівні і запиши відповідні рівності:',g:gen.raw,items:[
+    {q:tex(`${F(5,10)};\\;${F(11,14)};\\;${F(1,2)};\\;${F(44,56)};\\;${F(16,32)}`),a:tex(`${F(5,10)}=${F(1,2)}=${F(16,32)}`)+'<br>'+tex(`${F(11,14)}=${F(44,56)}`)},
+    {q:tex(`${F(20,16)};\\;${F(5,4)};\\;${F(81,99)};\\;${F(35,28)};\\;${F(27,33)}`),a:tex(`${F(20,16)}=${F(5,4)}=${F(35,28)}`)+'<br>'+tex(`${F(81,99)}=${F(27,33)}`)},
+    {q:tex(`${F(1,10)};\\;${F(8,9)};\\;${F(40,45)};\\;${F(6,60)};\\;${F(24,27)}`),a:tex(`${F(1,10)}=${F(6,60)}`)+'<br>'+tex(`${F(8,9)}=${F(40,45)}=${F(24,27)}`)},
+    {q:tex(`${F(1,3)};\\;${F(5,6)};\\;${F(10,30)};\\;${F(20,24)};\\;${F(32,50)}`),a:tex(`${F(1,3)}=${F(10,30)}`)+'<br>'+tex(`${F(5,6)}=${F(20,24)}`)+'<br>'+tex(F(32,50))+' не має пари'}
+   ],grid:'xwide',
+   note:'Зручний шлях: спершу скоротити кожен дріб до нескоротного, а тоді шукати однакові.'}
+ ]},
+ {id:'t4',title:'Найменший спільний знаменник',sub:'Фрагмент: завдання 26 з покроковим розбором',tasks:[
+  {n:26,q:'Приведи дроби до вказаних знаменників.',
+   example:{t:'Як розв\'язувати: зведи дріб '+tex(F(5,6))+' до знаменника 18.',steps:[
+     'Щоб привести дріб до іншого знаменника, потрібно знайти <b>додатковий множник</b>.',
+     'Для цього поділимо новий знаменник на старий: 18 : 6 = 3.',
+     'Отже, нам потрібно домножити наш дріб на 3 (чисельник і знаменник):',
+     tex(`${F('5\\cdot 3','6\\cdot 3')}=${F(G(15),G(18))}`,true)
+   ]},
+   g:gen.raw,grid:'xwide',items:[
+    [20,[[3,4],[1,2],[3,5],[4,10]]],[24,[[1,4],[3,8],[5,6],[7,12]]],[30,[[3,6],[4,5],[2,15],[1,2]]],[36,[[5,12],[4,9],[1,4],[3,6]]],
+    [32,[[3,8],[1,2],[2,4],[3,16]]],[28,[[5,7],[1,2],[3,4],[2,14]]],[12,[[2,3],[1,2],[5,6],[3,4]]],[40,[[3,5],[5,8],[1,4],[8,10]]]
+   ].map(([den,fs])=>({
+     q:'Зведи дроби '+tex(fs.map(([n,d])=>F(n,d)).join(',\\;'))+' до знаменника '+den,
+     a:fs.map(([n,d])=>tex(`${F(n,d)}=${F(G(n*den/d),den)}`)).join('&nbsp;&nbsp; ')
+   })),
+   note:'Розбір відкривається покроково кнопкою «Наступний крок». Зручно спершу попросити дитину вгадати наступний крок, а тоді відкрити його.'}
+ ]}
+];
+
+/* ---------- render ---------- */
+const nav=document.getElementById('nav'), main=document.getElementById('main');
+let navHtml='<h3>Зміст</h3>';
+let mainHtml='';
+TOPICS.forEach(t=>{
+  navHtml+=`<a href="#${t.id}" data-t="${t.id}"><b>${t.title}</b></a>`;
+  mainHtml+=`<section id="${t.id}"><h2 class="topic-h">${t.title}${t.badge?'<span class="section-badge">самоперевірка</span>':''}</h2><p class="topic-sub">${t.sub}</p>`;
+  t.tasks.forEach((k,ti)=>{
+    const tid=`${t.id}-${ti}`;
+    navHtml+=`<a href="#${tid}" style="padding-left:22px">Завдання ${k.n}</a>`;
+    let ex='';
+    if(k.example){
+      ex=`<div class="example" data-ex><div class="ex-t">${k.example.t}</div>${k.example.steps.map(s=>`<div class="step">${s}</div>`).join('')}
+      <div class="ex-ctrl"><button class="tbtn" data-next>Наступний крок ▸</button><button class="tbtn" data-exreset>З початку</button></div></div>`;
+    }
+    const items=k.items.map((it,i)=>{
+      const o=k.g(it);
+      return `<div class="item" tabindex="0"><div class="lbl">${i+1})</div><div class="q${o.q.includes('Зведи')?' txt':''}">${o.q.includes('katex')||o.q.includes('Зведи')?o.q:tex(o.q)}</div><div class="a">${o.a}</div><div class="hint">натисни, щоб побачити відповідь</div></div>`;
+    }).join('');
+    mainHtml+=`<div class="task" id="${tid}"><div class="task-head"><div class="task-q"><span class="num">${k.n}</span>${k.q}</div>
+      <div class="tbtns"><button class="tbtn" data-all>Показати всі</button><button class="tbtn" data-none>Сховати</button></div></div>
+      ${ex}<div class="grid ${k.grid||''}">${items}</div>${k.note?`<div class="note"><b>Порада вчителю</b>${k.note}</div>`:''}</div>`;
+  });
+  mainHtml+='</section>';
+});
+nav.innerHTML=navHtml; main.innerHTML=mainHtml;
+
+/* ---------- interactions ---------- */
+main.addEventListener('click',e=>{
+  const it=e.target.closest('.item'); if(it){it.classList.toggle('open');return}
+  const task=e.target.closest('.task');
+  if(e.target.matches('[data-all]'))task.querySelectorAll('.item').forEach(x=>x.classList.add('open'));
+  if(e.target.matches('[data-none]'))task.querySelectorAll('.item').forEach(x=>x.classList.remove('open'));
+  if(e.target.matches('[data-next]')){const s=task.querySelector('.step:not(.shown)');if(s)s.classList.add('shown');if(!task.querySelector('.step:not(.shown)'))e.target.disabled=true}
+  if(e.target.matches('[data-exreset]')){task.querySelectorAll('.step').forEach(s=>s.classList.remove('shown'));task.querySelector('[data-next]').disabled=false}
+});
+main.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('item')){e.preventDefault();e.target.classList.toggle('open')}});
+
+const bT=document.getElementById('bTeacher'), bP=document.getElementById('bPresent');
+bT.onclick=()=>{const on=document.body.classList.toggle('teacher');bT.classList.toggle('on',on);
+  document.querySelectorAll('.item').forEach(x=>x.classList.toggle('open',on));
+  document.querySelectorAll('.step').forEach(s=>s.classList.toggle('shown',on));};
+bP.onclick=()=>{const on=document.body.classList.toggle('present');bP.classList.toggle('on',on)};
+document.getElementById('bReset').onclick=()=>{document.querySelectorAll('.item').forEach(x=>x.classList.remove('open'));
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('shown'));document.querySelectorAll('[data-next]').forEach(b=>b.disabled=false);
+  document.body.classList.remove('teacher');bT.classList.remove('on')};
+let fs=20;const setFs=v=>{fs=Math.max(14,Math.min(34,v));document.documentElement.style.setProperty('--fs',fs+'px');document.body.style.setProperty('--fs',fs+'px')};
+document.getElementById('bPlus').onclick=()=>setFs(fs+2);
+document.getElementById('bMinus').onclick=()=>setFs(fs-2);
+
+/* highlight current topic in nav */
+const links=[...nav.querySelectorAll('a[data-t]')];
+main.addEventListener('scroll',()=>{let cur=TOPICS[0].id;TOPICS.forEach(t=>{const el=document.getElementById(t.id);if(el.offsetTop-main.offsetTop-80<=main.scrollTop)cur=t.id});
+  links.forEach(a=>a.classList.toggle('cur',a.dataset.t===cur))});
+main.dispatchEvent(new Event('scroll'));
+</script>
+<footer>nadia.school · Повільне Навчання · зразок онлайн-версії воркбука для вчителя</footer>
+</body>
+</html>
