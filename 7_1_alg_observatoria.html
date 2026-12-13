@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Таємниця Алгебраїчної Обсерваторії — Квест з алгебри (7 клас)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts with Cyrillic support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep: #070d1c;
+      --bg-panel: #0e172e;
+      --gold: #d4af37;
+      --gold-light: #f6dc8d;
+      --cyan-glow: #38bdf8;
+      --emerald-glow: #34d399;
+      --parchment: #f4ead2;
+      --ink: #221810;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Montserrat', sans-serif;
+      background: radial-gradient(circle at 50% 15%, #132245 0%, #081024 55%, #040711 100%);
+      color: #f1e9d4;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Subtle celestial blueprint grid overlay */
+    .blueprint-bg {
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* Starlight particle canvas */
+    #star-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Ornate Gold & Brass Panel */
+    .gold-panel {
+      background: linear-gradient(160deg, rgba(16, 25, 48, 0.94), rgba(8, 13, 27, 0.97));
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow:
+        0 18px 45px rgba(0, 0, 0, 0.65),
+        inset 0 0 28px rgba(212, 175, 55, 0.07);
+      position: relative;
+    }
+
+    .gold-panel::before,
+    .gold-panel::after {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-color: var(--gold);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .gold-panel::before {
+      top: 8px;
+      left: 8px;
+      border-width: 2px 0 0 2px;
+    }
+    .gold-panel::after {
+      bottom: 8px;
+      right: 8px;
+      border-width: 0 2px 2px 0;
+    }
+
+    /* Aged Parchment Card */
+    .parchment {
+      background:
+        radial-gradient(circle at top left, rgba(255, 251, 238, 0.72), transparent 60%),
+        linear-gradient(180deg, #f7efda 0%, #e9dabf 100%);
+      color: var(--ink);
+      border: 2px solid #b58d3d;
+      box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.4),
+        inset 0 0 32px rgba(139, 98, 43, 0.2);
+    }
+
+    /* Mathematical Fractions */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0.15em 0.22em;
+      line-height: 1.35;
+      font-weight: 700;
+      font-size: 0.98em;
+    }
+    .frac .num {
+      padding: 0.32em 0.35em 0.18em;
+      border-bottom: 1.8px solid currentColor;
+    }
+    .frac .den {
+      padding: 0.5em 0.35em 0.1em;
+    }
+
+    .math-expr {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1.5;
+    }
+    .math-expr sup {
+      font-size: 0.7em;
+      font-weight: 700;
+      position: relative;
+      top: -0.38em;
+      vertical-align: baseline;
+      line-height: 0;
+    }
+
+    /* Buttons */
+    .btn-gold {
+      background: linear-gradient(180deg, #f2d27f 0%, #c89b32 55%, #9a7119 100%);
+      color: #161005;
+      border: 1px solid #fce5a8;
+      box-shadow: 0 6px 18px rgba(212, 175, 55, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      font-weight: 700;
+    }
+    .btn-gold:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.5);
+    }
+    .btn-gold:active {
+      transform: translateY(1px);
+    }
+
+    .btn-dark-gold {
+      background: rgba(212, 175, 55, 0.12);
+      color: var(--gold-light);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      transition: all 0.2s ease;
+    }
+    .btn-dark-gold:hover {
+      background: rgba(212, 175, 55, 0.24);
+      border-color: var(--gold-light);
+    }
+
+    .lock-input {
+      background: linear-gradient(180deg, #10172b 0%, #1c2745 50%, #0e1426 100%);
+      border: 2px solid rgba(212, 175, 55, 0.75);
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.7);
+      color: var(--gold-light);
+    }
+    .lock-input:focus {
+      outline: none;
+      border-color: var(--gold-light);
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.7), 0 0 12px rgba(246, 220, 141, 0.35);
+    }
+
+    .candle-glow {
+      text-shadow: 0 0 18px rgba(246, 220, 141, 0.45);
+    }
+
+    /* Interactive Map SVG Animations */
+    .map-node {
+      transition: filter 0.3s ease, opacity 0.3s ease;
+    }
+    .map-node.state-available {
+      cursor: pointer;
+    }
+    .map-node.state-available:hover {
+      filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.75));
+    }
+    .map-node.state-solved {
+      cursor: pointer;
+    }
+    .map-node.state-solved:hover {
+      filter: drop-shadow(0 0 12px rgba(52, 211, 153, 0.6));
+    }
+    .map-node.state-locked {
+      cursor: not-allowed;
+    }
+    .map-node.state-locked:hover {
+      filter: drop-shadow(0 0 8px rgba(148, 163, 184, 0.35));
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.88); opacity: 0.9; }
+      70% { transform: scale(1.32); opacity: 0; }
+      100% { transform: scale(1.32); opacity: 0; }
+    }
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 2.2s infinite ease-out;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-slow {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spinSlow 28s linear infinite;
+    }
+    .spin-reverse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spinSlow 20s linear infinite reverse;
+    }
+
+    @keyframes artifactFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .artifact-float {
+      animation: artifactFloat 2.8s ease-in-out infinite;
+    }
+
+    @keyframes torchFlicker {
+      0%, 100% { opacity: 0.75; }
+      50% { opacity: 1; }
+    }
+    .torch-flicker {
+      animation: torchFlicker 2.4s ease-in-out infinite;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -28; }
+    }
+    .corridor-active {
+      stroke-dasharray: 8 6;
+      animation: dashFlow 1.4s linear infinite;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeInUp 0.4s ease forwards;
+    }
+
+    /* Hide number input arrows */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated Starlight Dust Canvas -->
+  <canvas id="star-canvas"></canvas>
+
+  <!-- Main App Wrapper -->
+  <div id="app" class="relative z-10 min-h-screen flex flex-col">
+
+    <!-- Top HUD (visible during gameplay) -->
+    <header id="hud" class="hidden sticky top-0 z-30 backdrop-blur-md bg-[#070d1c]/88 border-b border-[#d4af37]/35 shadow-lg">
+      <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Title & Progress -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/60 flex items-center justify-center text-[#f6dc8d] shrink-0">
+            ✦
+          </div>
+          <div>
+            <div class="font-display text-lg sm:text-xl font-bold text-[#f6dc8d] leading-none">
+              Алгебраїчна Обсерваторія
+            </div>
+            <div class="text-[11px] text-sky-300/90 mt-0.5">
+              Розблоковано приміщень: <strong id="hud-progress-text">0 / 5</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collected Artifacts Bar -->
+        <div id="hud-artifacts" class="flex items-center gap-1.5 order-3 lg:order-2 flex-wrap justify-center"></div>
+
+        <!-- Controls: Grimoire, Score, Timer, Audio -->
+        <div class="flex items-center gap-2 order-2 lg:order-3">
+          <button id="grimoire-btn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#d4af37]/20 hover:bg-[#d4af37]/35 border border-[#f6dc8d]/70 text-xs sm:text-sm font-semibold text-[#f6dc8d] transition-all" title="Безкоштовний довідник з алгебри">
+            <span>📖</span>
+            <span class="hidden sm:inline">Книга Алгебри</span>
+          </button>
+          <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#d4af37]/15 border border-[#d4af37]/40 text-xs sm:text-sm font-semibold text-[#f6dc8d]" title="Бонусні бали">
+            <span>★</span>
+            <span id="hud-score">100</span>
+          </div>
+          <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/15 text-xs sm:text-sm font-mono text-[#e8dec5]" title="Час проходження">
+            <span>⏱</span>
+            <span id="hud-timer">00:00</span>
+          </div>
+          <button id="music-toggle" type="button" class="px-2.5 py-1.5 rounded-lg btn-dark-gold text-xs sm:text-sm flex items-center gap-1" title="Фонова музика">
+            <span>🎵</span>
+          </button>
+          <button id="sound-toggle" type="button" class="px-2.5 py-1.5 rounded-lg btn-dark-gold text-xs sm:text-sm flex items-center gap-1" title="Звукові ефекти">
+            <span>🔊</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Screen -->
+    <main id="screen-container" class="flex-1 flex items-center justify-center p-3 sm:p-6">
+      <!-- Rendered by JavaScript -->
+    </main>
+
+  </div>
+
+  <!-- Toast Notification (replaces alert) -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-[#111c38] border border-[#f6dc8d]/70 text-sm text-[#f6dc8d] shadow-2xl fade-in text-center max-w-md"></div>
+
+  <!-- Room / Artifact Challenge Modal -->
+  <div id="task-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm">
+    <div id="task-modal-box" class="gold-panel rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden fade-in">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-[#d4af37]/35 bg-[#0c1428]/95 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="task-modal-icon" class="w-11 h-11 rounded-xl bg-[#d4af37]/15 border border-[#d4af37]/60 flex items-center justify-center text-2xl shrink-0"></div>
+          <div>
+            <p id="task-modal-topic" class="text-[11px] uppercase tracking-[0.2em] text-sky-300 font-semibold"></p>
+            <h3 id="task-modal-title" class="font-display text-2xl sm:text-3xl font-bold text-[#f6dc8d] leading-tight"></h3>
+          </div>
+        </div>
+        <button id="task-modal-close" type="button" class="w-9 h-9 rounded-lg btn-dark-gold text-lg font-bold flex items-center justify-center shrink-0" aria-label="Закрити вікно">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="task-modal-body" class="p-4 sm:p-6 overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- Artifact Unlocked Celebration Modal -->
+  <div id="unlock-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/82 backdrop-blur-sm">
+    <div class="gold-panel rounded-2xl max-w-md w-full p-6 sm:p-8 text-center fade-in">
+      <div id="unlock-icon" class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-emerald-400/15 border-2 border-emerald-300 text-4xl mb-4 shadow-lg"></div>
+      <p class="text-xs uppercase tracking-[0.22em] text-emerald-300 font-semibold mb-1">Приміщення розблоковано!</p>
+      <h3 id="unlock-title" class="font-display text-3xl font-bold text-[#f6dc8d] candle-glow mb-2"></h3>
+      <p id="unlock-desc" class="text-sm text-[#e6dcc4] mb-4"></p>
+      <div id="unlock-badge" class="inline-block px-5 py-2.5 rounded-xl bg-[#d4af37]/18 border border-[#f6dc8d]/70 text-lg font-bold text-[#f6dc8d] mb-6"></div>
+      <button id="unlock-continue" type="button" class="btn-gold w-full py-3 px-6 rounded-xl text-base">
+        Повернутися на карту →
+      </button>
+    </div>
+  </div>
+
+  <!-- Algebra Grimoire (Free Reference Book) Modal -->
+  <div id="grimoire-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm">
+    <div class="gold-panel rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-[#d4af37]/35 flex items-center justify-between gap-3 bg-[#0c1428]/95">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#d4af37]/20 border border-[#f6dc8d]/60 flex items-center justify-center text-xl">📖</div>
+          <div>
+            <h3 class="font-display text-2xl sm:text-3xl font-bold text-[#f6dc8d] leading-none">Книга Алгебри (7 клас)</h3>
+            <p class="text-xs text-emerald-300/90 mt-1">✦ Безкоштовний довідник — бонусні бали не знімаються</p>
+          </div>
+        </div>
+        <button id="grimoire-close" type="button" class="w-9 h-9 rounded-lg btn-dark-gold text-lg font-bold flex items-center justify-center shrink-0" aria-label="Закрити довідник">✕</button>
+      </div>
+
+      <div class="px-4 py-2.5 bg-[#080e1f] border-b border-[#d4af37]/25 flex flex-wrap gap-2">
+        <button type="button" data-tab="equations" class="grimoire-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">Лінійні рівняння</button>
+        <button type="button" data-tab="powers" class="grimoire-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">Степені</button>
+        <button type="button" data-tab="monomials" class="grimoire-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">Одночлени</button>
+        <button type="button" data-tab="polynomials" class="grimoire-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">Многочлени</button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto">
+        <div id="grimoire-content" class="parchment rounded-xl p-4 sm:p-6 text-sm sm:text-base space-y-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!--
+    ЯК ПІДКЛЮЧИТИ ВЛАСНИЙ MP3-ФАЙЛ ПРИ ПУБЛІКАЦІЇ НА GITHUB PAGES:
+    1. Завантажте трек (наприклад, observatory.mp3) у ту саму папку, що й цей файл.
+    2. Розкоментуйте рядок нижче:
+    <audio id="custom-bg-music" src="observatory.mp3" loop preload="auto"></audio>
+    3. У скрипті нижче змініть USE_CUSTOM_MP3 = false на USE_CUSTOM_MP3 = true.
+  -->
+
+  <script>
+    /* =========================================================================
+       1. SOUND EFFECTS & MYSTERIOUS AMBIENT MUSIC (Web Audio API)
+       ========================================================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function getCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+
+      function playTone(freq, duration, type = 'sine', volume = 0.08, delay = 0) {
+        if (!enabled) return;
+        const c = getCtx();
+        if (!c) return;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+        gain.gain.setValueAtTime(0.0001, c.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(volume, c.currentTime + delay + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(c.currentTime + delay);
+        osc.stop(c.currentTime + delay + duration + 0.02);
+      }
+
+      return {
+        toggle: () => {
+          enabled = !enabled;
+          if (enabled) playTone(540, 0.08, 'triangle', 0.05);
+          return enabled;
+        },
+        click: () => playTone(360, 0.055, 'triangle', 0.05),
+        locked: () => playTone(160, 0.12, 'square', 0.03),
+        error: () => {
+          playTone(195, 0.16, 'sawtooth', 0.045, 0);
+          playTone(150, 0.22, 'sawtooth', 0.045, 0.1);
+        },
+        hint: () => {
+          playTone(440, 0.14, 'sine', 0.06, 0);
+          playTone(587, 0.18, 'sine', 0.06, 0.08);
+        },
+        unlock: () => {
+          [440, 554.37, 659.25, 880].forEach((n, i) => playTone(n, 0.35, 'triangle', 0.075, i * 0.085));
+        },
+        victory: () => {
+          [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5, 1318.5].forEach((n, i) => playTone(n, 0.42, 'triangle', 0.08, i * 0.11));
+        }
+      };
+    })();
+
+    const AmbientMusic = (() => {
+      const USE_CUSTOM_MP3 = false;
+      let ctx = null;
+      let masterGain = null;
+      let padOscs = [];
+      let chimeTimer = null;
+      let isPlaying = false;
+      let enabled = true;
+
+      // Ethereal A-minor cosmic chime notes
+      const CHIME_NOTES = [220.0, 261.63, 329.63, 392.0, 440.0, 523.25, 659.25];
+
+      function playChime() {
+        if (!isPlaying || !enabled || !ctx || !masterGain) return;
+        const freq = CHIME_NOTES[Math.floor(Math.random() * CHIME_NOTES.length)];
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.16, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 3.5);
+      }
+
+      function start() {
+        if (!enabled || isPlaying) return;
+        if (USE_CUSTOM_MP3) {
+          const el = document.getElementById('custom-bg-music');
+          if (el) {
+            el.volume = 0.25;
+            el.play().catch(() => {});
+            isPlaying = true;
+          }
+          return;
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!ctx) ctx = new AudioCtx();
+        if (ctx.state === 'suspended') ctx.resume();
+
+        masterGain = ctx.createGain();
+        masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        masterGain.gain.linearRampToValueAtTime(0.1, ctx.currentTime + 2.5);
+        masterGain.connect(ctx.destination);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(320, ctx.currentTime);
+        filter.connect(masterGain);
+
+        // Cosmic A-minor drone (A1, E2, C3)
+        padOscs = [55.0, 82.41, 130.81].map((f, idx) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = idx === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(f, ctx.currentTime);
+          g.gain.setValueAtTime(idx === 0 ? 0.24 : 0.15, ctx.currentTime);
+          osc.connect(g);
+          g.connect(filter);
+          osc.start();
+          return osc;
+        });
+
+        isPlaying = true;
+        playChime();
+        chimeTimer = setInterval(() => {
+          if (Math.random() > 0.25) playChime();
+        }, 2900);
+      }
+
+      function stop() {
+        if (!isPlaying) return;
+        isPlaying = false;
+        if (USE_CUSTOM_MP3) {
+          const el = document.getElementById('custom-bg-music');
+          if (el) el.pause();
+          return;
+        }
+        if (chimeTimer) {
+          clearInterval(chimeTimer);
+          chimeTimer = null;
+        }
+        if (masterGain && ctx) {
+          const now = ctx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+          masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.4);
+        }
+        const toStop = padOscs;
+        padOscs = [];
+        setTimeout(() => {
+          toStop.forEach(o => { try { o.stop(); } catch (e) {} });
+        }, 450);
+      }
+
+      function toggle() {
+        enabled = !enabled;
+        if (enabled) start(); else stop();
+        return enabled;
+      }
+
+      return { start, stop, toggle };
+    })();
+
+    /* =========================================================================
+       2. STARLIGHT CANVAS BACKGROUND
+       ========================================================================= */
+    const StarCanvas = (() => {
+      const canvas = document.getElementById('star-canvas');
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      let stars = [];
+      let bursts = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+
+      function init() {
+        resize();
+        window.addEventListener('resize', resize);
+        stars = Array.from({ length: 60 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.8 + 0.5,
+          vy: -(Math.random() * 0.2 + 0.05),
+          vx: (Math.random() - 0.5) * 0.15,
+          phase: Math.random() * Math.PI * 2,
+          tint: Math.random() > 0.45 ? '246, 220, 141' : '125, 211, 252'
+        }));
+        loop();
+      }
+
+      function burst(x = w / 2, y = h / 2, count = 55) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = Math.random() * 4.5 + 1.2;
+          bursts.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.2,
+            r: Math.random() * 3 + 1.2,
+            life: 1,
+            decay: Math.random() * 0.02 + 0.012
+          });
+        }
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, w, h);
+        for (const s of stars) {
+          s.x += s.vx;
+          s.y += s.vy;
+          s.phase += 0.02;
+          if (s.y < -8) { s.y = h + 8; s.x = Math.random() * w; }
+          if (s.x < -8) s.x = w + 8;
+          if (s.x > w + 8) s.x = -8;
+          const a = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(s.phase));
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${s.tint}, ${a.toFixed(3)})`;
+          ctx.fill();
+        }
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const b = bursts[i];
+          b.x += b.vx;
+          b.y += b.vy;
+          b.vy += 0.06;
+          b.life -= b.decay;
+          if (b.life <= 0) { bursts.splice(i, 1); continue; }
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 232, 160, ${b.life.toFixed(3)})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      return { init, burst };
+    })();
+
+    /* =========================================================================
+       3. MATH & QUEST DATA (7th Grade Algebra — 1st Semester)
+       ========================================================================= */
+    function frac(n, d) {
+      return `<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+    }
+
+    const ZONES = {
+      1: {
+        id: 1,
+        name: 'Зала Рівнянь',
+        shortName: '1. Зала Рівнянь',
+        topic: 'Лінійні рівняння з однією змінною',
+        grimoireTab: 'equations',
+        artifactName: 'Ваги Рівноваги',
+        artifactIcon: '⚖️',
+        artifactKey: 'A',
+        artifactVal: 2,
+        requires: [],
+        unlocksText: 'Тепер на карті відкрилися два нові приміщення: «Вежа Степенів» та «Кабінет Одночленів»!',
+        story: 'У центрі зали стоять старовинні бронзові ваги. Розв’яжіть три лінійні рівняння та введіть їхні корені, щоб урівноважити механізм.',
+        type: 'inputs',
+        tasks: [
+          { label: 'Рівняння 1', expr: '5x − 12 = 2x + 9', answer: 7 },
+          { label: 'Рівняння 2', expr: '3(x − 4) = 15', answer: 9 },
+          { label: 'Рівняння 3', expr: '4(x + 2) − 2x = 18', answer: 5 }
+        ],
+        hints: [
+          'Рівняння 1: Перенесіть 2x ліворуч, а −12 праворуч (змінивши знаки): 5x − 2x = 9 + 12 → 3x = 21.',
+          'Рівняння 2: Поділіть обидві частини на 3: x − 4 = 5, звідки x = 9.',
+          'Рівняння 3: Розкрийте дужки: 4x + 8 − 2x = 18 → 2x = 10 → x = 5.'
+        ]
+      },
+      2: {
+        id: 2,
+        name: 'Вежа Степенів',
+        shortName: '2. Вежа Степенів',
+        topic: 'Степінь з натуральним показником',
+        grimoireTab: 'powers',
+        artifactName: 'Кристал Енергії',
+        artifactIcon: '💎',
+        artifactKey: 'B',
+        artifactVal: 3,
+        requires: [1],
+        unlocksText: 'Кристал Енергії активовано! Завершіть також «Кабінет Одночленів», щоб відкрити «Галерею Многочленів».',
+        story: 'Під склепінням вежі мерехтить кришталева лінза. Застосуйте властивості степенів і введіть три отримані числа.',
+        type: 'inputs',
+        tasks: [
+          { label: 'Обчисліть значення', expr: frac('2<sup>7</sup> · 2<sup>4</sup>', '2<sup>8</sup>'), answer: 8 },
+          { label: 'Знайдіть показник n', expr: '(x<sup>3</sup>)<sup>4</sup> · x<sup>2</sup> = x<sup>n</sup>', answer: 14 },
+          { label: 'Обчисліть значення', expr: frac('3<sup>10</sup>', '(3<sup>2</sup>)<sup>4</sup>'), answer: 9 }
+        ],
+        hints: [
+          'Завдання 1: При множенні показники додаються (7 + 4 = 11), при діленні віднімаються (11 − 8 = 3). Отже, 2³ = 8.',
+          'Завдання 2: При піднесенні степеня до степеня показники множаться (3 · 4 = 12), а потім додається 2: n = 14.',
+          'Завдання 3: У знаменнику (3²)⁴ = 3⁸. Тоді 3¹⁰ : 3⁸ = 3² = 9.'
+        ]
+      },
+      3: {
+        id: 3,
+        name: 'Кабінет Одночленів',
+        shortName: '3. Кабінет Одночленів',
+        topic: 'Одночлени та дії з ними',
+        grimoireTab: 'monomials',
+        artifactName: 'Медальйон Множників',
+        artifactIcon: '🧭',
+        artifactKey: 'C',
+        artifactVal: 4,
+        requires: [1],
+        unlocksText: 'Медальйон Множників знайдено! Коли буде розблокована і «Вежа Степенів», відкриється шлях до «Галереї Многочленів».',
+        story: 'На робочому столі астронома лежать три латунні пластини. Оберіть правильний результат для кожного завдання з одночленами.',
+        type: 'choice',
+        tasks: [
+          {
+            label: '1. Зведіть добуток до стандартного вигляду:',
+            expr: '3x<sup>2</sup>y · (−4x<sup>3</sup>y<sup>2</sup>)',
+            options: ['−12x<sup>6</sup>y<sup>2</sup>', '−12x<sup>5</sup>y<sup>3</sup>', '12x<sup>5</sup>y<sup>3</sup>', '−7x<sup>5</sup>y<sup>3</sup>'],
+            correct: 1
+          },
+          {
+            label: '2. Піднесіть одночлен до степеня:',
+            expr: '(−2a<sup>3</sup>b)<sup>3</sup>',
+            options: ['−6a<sup>9</sup>b<sup>3</sup>', '8a<sup>9</sup>b<sup>3</sup>', '−8a<sup>6</sup>b<sup>3</sup>', '−8a<sup>9</sup>b<sup>3</sup>'],
+            correct: 3
+          },
+          {
+            label: '3. Визначте степінь одночлена:',
+            expr: '7a<sup>4</sup>b<sup>2</sup>c',
+            options: ['6', '7', '8', '14'],
+            correct: 1
+          }
+        ],
+        hints: [
+          'Завдання 1: Перемножте коефіцієнти: 3 · (−4) = −12. Додайте показники однакових змінних: x²⁺³ = x⁵, y¹⁺² = y³.',
+          'Завдання 2: Піднесіть кожен множник до куба: (−2)³ = −8, (a³)³ = a⁹, b³.',
+          'Завдання 3: Степінь одночлена — це сума показників усіх змінних: 4 + 2 + 1 = 7 (не забудьте, що c = c¹!).'
+        ]
+      },
+      4: {
+        id: 4,
+        name: 'Галерея Многочленів',
+        shortName: '4. Галерея Многочленів',
+        topic: 'Дії з многочленами та розкладання на множники',
+        grimoireTab: 'polynomials',
+        artifactName: 'Сувій Розкладання',
+        artifactIcon: '📜',
+        artifactKey: 'D',
+        artifactVal: 5,
+        requires: [2, 3],
+        unlocksText: 'Усі чотири артефакти зібрано! Шлях до фінальної «Зоряної Брами (ВИХІД)» тепер відкритий!',
+        story: 'Уздовж галереї розташовані три мармурові скрижалі. Оберіть правильні перетворення многочленів, щоб зняти печатку.',
+        type: 'choice',
+        tasks: [
+          {
+            label: '1. Спростіть вираз:',
+            expr: '(5x − 3) − (2x − 7)',
+            options: ['3x − 10', '3x + 4', '7x + 4', '3x − 4'],
+            correct: 1
+          },
+          {
+            label: '2. Виконайте множення многочленів:',
+            expr: '(x + 3)(x − 5)',
+            options: ['x<sup>2</sup> − 2x − 15', 'x<sup>2</sup> + 2x − 15', 'x<sup>2</sup> − 8x − 15', 'x<sup>2</sup> − 15'],
+            correct: 0
+          },
+          {
+            label: '3. Винесіть спільний множник за дужки:',
+            expr: '6a<sup>3</sup> − 9a<sup>2</sup>',
+            options: ['3a(2a<sup>2</sup> − 3)', '3a<sup>2</sup>(2a − 3)', '6a<sup>2</sup>(a − 3)', '3a<sup>2</sup>(2a − 9)'],
+            correct: 1
+          }
+        ],
+        hints: [
+          'Завдання 1: Перед другими дужками стоїть мінус, тому змініть знаки: 5x − 3 − 2x + 7 = 3x + 4.',
+          'Завдання 2: Помножте кожен член на кожен: x² − 5x + 3x − 15 = x² − 2x − 15.',
+          'Завдання 3: НСД(6; 9) = 3, найменший степінь a — це a². Виносимо 3a² і отримуємо 3a²(2a − 3).'
+        ]
+      },
+      5: {
+        id: 5,
+        name: 'Зоряна Брама (Вихід)',
+        shortName: '5. Зоряна Брама',
+        topic: 'Фінальне комбіноване випробування',
+        grimoireTab: 'polynomials',
+        artifactName: 'Ключ Обсерваторії',
+        artifactIcon: '🌟',
+        artifactKey: 'EXIT',
+        artifactVal: 35,
+        requires: [4],
+        story: 'Перед вами головний вихід з Обсерваторії! Спростіть алгебраїчний вираз, знайдіть значення x за допомогою чотирьох зібраних артефактів і введіть фінальний код.',
+        type: 'final',
+        hints: [
+          'Крок 1 (Спрощення): 2(x² + 3x) − x(2x + 1) = 2x² + 6x − 2x² − x = 5x.',
+          'Крок 2 (Артефакти): Підставте A = 2, B = 3, C = 4, D = 5 у формулу x = Aᴮ + C − D → x = 2³ + 4 − 5 = 8 + 4 − 5 = 7.',
+          'Крок 3 (Фінальний код): Підставте x = 7 у спрощений вираз 5x → 5 · 7 = 35.'
+        ]
+      }
+    };
+
+    /* =========================================================================
+       4. APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      screen: 'start', // 'start' | 'map' | 'victory'
+      playerName: '',
+      score: 100,
+      hintsUsed: 0,
+      zoneHintIdx: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+      solvedZones: [],
+      elapsedSeconds: 0,
+      timerInterval: null,
+      activeZoneId: null,
+      choiceSelections: {} // { taskIdx: optionIdx }
+    };
+
+    function isZoneSolved(id) {
+      return state.solvedZones.includes(id);
+    }
+
+    function isZoneAvailable(id) {
+      if (isZoneSolved(id)) return true;
+      const reqs = ZONES[id].requires;
+      return reqs.every(r => state.solvedZones.includes(r));
+    }
+
+    function getZoneStatus(id) {
+      if (isZoneSolved(id)) return 'solved';
+      if (isZoneAvailable(id)) return 'available';
+      return 'locked';
+    }
+
+    /* =========================================================================
+       5. TIMER, HUD & TOAST
+       ========================================================================= */
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.timerInterval = setInterval(() => {
+        state.elapsedSeconds++;
+        const el = document.getElementById('hud-timer');
+        if (el) el.textContent = formatTime(state.elapsedSeconds);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function updateHUD() {
+      const hud = document.getElementById('hud');
+      if (state.screen !== 'map') {
+        hud.classList.add('hidden');
+        return;
+      }
+      hud.classList.remove('hidden');
+      document.getElementById('hud-score').textContent = state.score;
+      document.getElementById('hud-timer').textContent = formatTime(state.elapsedSeconds);
+      document.getElementById('hud-progress-text').textContent = `${state.solvedZones.length} / 5`;
+
+      const artContainer = document.getElementById('hud-artifacts');
+      artContainer.innerHTML = [1, 2, 3, 4].map(id => {
+        const z = ZONES[id];
+        const unlocked = isZoneSolved(id);
+        return `
+          <div class="px-2.5 py-1 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-all ${
+            unlocked
+              ? 'bg-emerald-400/15 border-emerald-300/70 text-emerald-200'
+              : 'bg-white/5 border-white/15 text-white/35'
+          }" title="${unlocked ? z.artifactName + ': ' + z.artifactKey + ' = ' + z.artifactVal : 'Артефакт ще не знайдено'}">
+            <span>${unlocked ? z.artifactIcon : '◇'}</span>
+            <span>${unlocked ? `${z.artifactKey} = ${z.artifactVal}` : `${z.artifactKey} = ?`}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       6. SCREENS: START, INTERACTIVE MAP, VICTORY
+       ========================================================================= */
+    function navigateTo(screen) {
+      state.screen = screen;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (screen === 'start') renderStartScreen();
+      else if (screen === 'map') renderMapScreen();
+      else if (screen === 'victory') {
+        stopTimer();
+        renderVictoryScreen();
+      }
+      updateHUD();
+    }
+
+    /* ---------- START SCREEN ---------- */
+    function renderStartScreen() {
+      const container = document.getElementById('screen-container');
+      container.innerHTML = `
+        <section class="gold-panel rounded-2xl max-w-2xl w-full p-6 sm:p-10 text-center fade-in">
+          <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-sky-400/10 border-2 border-[#d4af37]/75 mb-5 shadow-lg">
+            <svg class="w-11 h-11 text-[#f6dc8d]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 3v18M3 12h18"/>
+              <polygon points="12,6 14,12 12,18 10,12" fill="rgba(246,220,141,0.3)"/>
+            </svg>
+          </div>
+          <p class="text-xs sm:text-sm uppercase tracking-[0.25em] text-sky-300 font-semibold mb-2">
+            Інтерактивний Escape Room • Алгебра, 7 клас
+          </p>
+          <h1 class="font-display text-4xl sm:text-5xl font-bold text-[#f6dc8d] candle-glow mb-4 leading-tight">
+            Таємниця Алгебраїчної Обсерваторії
+          </h1>
+          <p class="text-sm sm:text-base text-[#e3dac5] leading-relaxed mb-6">
+            Ви опинилися всередині старовинної зоряної обсерваторії, а її механічні брами зачинилися!
+            Перед вами — <strong>інтерактивна карта приміщень</strong>. Натискайте на підсвічені артефакти,
+            розв’язуйте алгебраїчні загадки, розблоковуйте нові зали та відкрийте шлях до Зоряної Брами!
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left mb-7">
+            <div class="p-3.5 rounded-xl bg-white/5 border border-[#d4af37]/25">
+              <div class="text-[#f6dc8d] font-bold text-sm mb-1">🗺 Карта приміщень</div>
+              <p class="text-xs text-[#d6cbb3]">Обирайте маршрут, досліджуйте зали та відкривайте зачинені зони.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-[#d4af37]/25">
+              <div class="text-[#f6dc8d] font-bold text-sm mb-1">📐 Теми І семестру</div>
+              <p class="text-xs text-[#d6cbb3]">Лінійні рівняння, степені, одночлени та многочлени.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-[#d4af37]/25">
+              <div class="text-[#f6dc8d] font-bold text-sm mb-1">📖 Книга Алгебри</div>
+              <p class="text-xs text-[#d6cbb3]">Безкоштовний довідник формул і правил завжди під рукою.</p>
+            </div>
+          </div>
+
+          <div class="max-w-sm mx-auto mb-6 text-left">
+            <label for="player-name" class="block text-xs uppercase tracking-wider text-[#d4af37] font-semibold mb-1.5">
+              Ім’я дослідника (необов’язково)
+            </label>
+            <input
+              id="player-name"
+              type="text"
+              maxlength="30"
+              placeholder="Наприклад: Софія або Команда 7-Б"
+              value="${state.playerName}"
+              class="w-full px-4 py-3 rounded-xl bg-[#0a1226] border border-[#d4af37]/50 text-[#f5ecd8] placeholder-[#8f8978] focus:outline-none focus:border-[#f6dc8d]"
+            />
+          </div>
+
+          <button id="start-btn" type="button" class="btn-gold px-8 py-3.5 rounded-xl text-base sm:text-lg tracking-wide w-full sm:w-auto">
+            Відкрити карту Обсерваторії →
+          </button>
+        </section>
+      `;
+
+      document.getElementById('start-btn').addEventListener('click', () => {
+        SoundFX.unlock();
+        AmbientMusic.start();
+        state.playerName = document.getElementById('player-name').value.trim();
+        startTimer();
+        navigateTo('map');
+      });
+    }
+
+    /* ---------- INTERACTIVE FLOOR PLAN MAP SCREEN ---------- */
+    function renderMapScreen() {
+      const container = document.getElementById('screen-container');
+      const s1 = getZoneStatus(1);
+      const s2 = getZoneStatus(2);
+      const s3 = getZoneStatus(3);
+      const s4 = getZoneStatus(4);
+      const s5 = getZoneStatus(5);
+
+      // Helper for SVG room styling
+      function roomStyle(status) {
+        if (status === 'solved') {
+          return {
+            floor: 'url(#floor-solved)',
+            wall: '#34d399',
+            accent: '#6ee7b7',
+            text: '#a7f3d0',
+            pedestalStroke: '#34d399',
+            fogOpacity: '0'
+          };
+        }
+        if (status === 'available') {
+          return {
+            floor: 'url(#floor-available)',
+            wall: '#38bdf8',
+            accent: '#f6dc8d',
+            text: '#f6dc8d',
+            pedestalStroke: '#38bdf8',
+            fogOpacity: '0'
+          };
+        }
+        return {
+          floor: 'url(#floor-locked)',
+          wall: '#475569',
+          accent: '#64748b',
+          text: '#94a3b8',
+          pedestalStroke: '#475569',
+          fogOpacity: '0.58'
+        };
+      }
+
+      const st = { 1: roomStyle(s1), 2: roomStyle(s2), 3: roomStyle(s3), 4: roomStyle(s4), 5: roomStyle(s5) };
+
+      // Corridor & magical doorway seal helper
+      function corridorGlow(unlocked) {
+        return unlocked ? 'stroke-[#f6dc8d] corridor-active' : 'stroke-slate-600/40';
+      }
+
+      container.innerHTML = `
+        <div class="max-w-6xl w-full space-y-4 fade-in">
+          <!-- Map Instruction Banner -->
+          <div class="gold-panel rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">🗺</span>
+              <div>
+                <h2 class="font-display text-2xl font-bold text-[#f6dc8d] leading-tight">Архітектурний план Обсерваторії</h2>
+                <p class="text-xs sm:text-sm text-[#d6cbb3]">
+                  Натисніть на <span class="text-sky-300 font-semibold">підсвічений артефакт</span> у залі, щоб розв’язати загадку, зняти магічні печатки з дверей і відкрити шлях до виходу.
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <span class="flex items-center gap-1.5 text-sky-300"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span> Доступно</span>
+              <span class="flex items-center gap-1.5 text-emerald-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Відкрито</span>
+              <span class="flex items-center gap-1.5 text-slate-400"><span class="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block"></span> Зачинено</span>
+            </div>
+          </div>
+
+          <!-- Detailed Interactive Architectural Floor Plan SVG -->
+          <div class="gold-panel blueprint-bg rounded-2xl p-2.5 sm:p-4 overflow-hidden">
+            <svg viewBox="0 0 960 560" class="w-full h-auto select-none" role="img" aria-label="Інтерактивна карта Алгебраїчної Обсерваторії">
+              <defs>
+                <!-- Floor Gradients -->
+                <radialGradient id="floor-available" cx="50%" cy="50%" r="60%">
+                  <stop offset="0%" stop-color="#17345e"/>
+                  <stop offset="100%" stop-color="#0b1730"/>
+                </radialGradient>
+                <radialGradient id="floor-solved" cx="50%" cy="50%" r="60%">
+                  <stop offset="0%" stop-color="#114038"/>
+                  <stop offset="100%" stop-color="#081c1d"/>
+                </radialGradient>
+                <radialGradient id="floor-locked" cx="50%" cy="50%" r="60%">
+                  <stop offset="0%" stop-color="#161f33"/>
+                  <stop offset="100%" stop-color="#0a0f1d"/>
+                </radialGradient>
+                <radialGradient id="torch-light" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fde68a" stop-opacity="0.75"/>
+                  <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="portal-grad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fef08a" stop-opacity="0.7"/>
+                  <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.25"/>
+                  <stop offset="100%" stop-color="#0b132b" stop-opacity="0"/>
+                </radialGradient>
+                <!-- Subtle Tile Pattern -->
+                <pattern id="tile-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(212,175,55,0.08)" stroke-width="0.8"/>
+                </pattern>
+              </defs>
+
+              <!-- Outer Starfield & Blueprint Border -->
+              <rect x="10" y="10" width="940" height="540" rx="20" fill="rgba(5, 10, 22, 0.72)" stroke="rgba(212,175,55,0.4)" stroke-width="1.5"/>
+              <rect x="18" y="18" width="924" height="524" rx="15" fill="url(#tile-grid)" stroke="rgba(212,175,55,0.18)" stroke-width="1" stroke-dasharray="6 4"/>
+
+              <!-- Decorative Corner Cartouche (Top Left) -->
+              <g transform="translate(34, 32)">
+                <rect x="0" y="0" width="230" height="44" rx="8" fill="rgba(12, 20, 42, 0.88)" stroke="rgba(212,175,55,0.5)" stroke-width="1.2"/>
+                <text x="14" y="19" fill="#f6dc8d" font-size="11" font-weight="700" letter-spacing="1.8">ОБСЕРВАТОРІЯ АЛГЕБРИ</text>
+                <text x="14" y="34" fill="#7dd3fc" font-size="9.5" letter-spacing="1">ПОВЕРХ I • СЕКТОР VII КЛАСУ</text>
+              </g>
+
+              <!-- Ornate Compass Rose (Bottom Left) -->
+              <g transform="translate(76, 488)" opacity="0.55">
+                <circle r="30" fill="none" stroke="#d4af37" stroke-width="1" stroke-dasharray="3 3" class="spin-slow"/>
+                <circle r="20" fill="none" stroke="#d4af37" stroke-width="1"/>
+                <polygon points="0,-28 5,-5 28,0 5,5 0,28 -5,5 -28,0 -5,-5" fill="rgba(212,175,55,0.22)" stroke="#d4af37" stroke-width="1"/>
+                <text x="0" y="-33" text-anchor="middle" fill="#f6dc8d" font-size="9" font-weight="700">Пн</text>
+                <text x="36" y="3" text-anchor="middle" fill="#d4af37" font-size="8">Сх</text>
+              </g>
+
+              <!-- ============================================================
+                   STONE CORRIDORS CONNECTING THE CHAMBERS
+                   ============================================================ -->
+              <!-- Corridor 1 -> 2 (North-East Archway) -->
+              <path d="M 195 220 C 245 145, 285 135, 340 135" fill="none" stroke="#0c1529" stroke-width="34" stroke-linecap="round"/>
+              <path d="M 195 220 C 245 145, 285 135, 340 135" fill="none" stroke="rgba(212,175,55,0.35)" stroke-width="36" stroke-linecap="round" opacity="0.3"/>
+              <path d="M 195 220 C 245 145, 285 135, 340 135" fill="none" stroke-width="3.5" class="${corridorGlow(isZoneSolved(1))}"/>
+
+              <!-- Corridor 1 -> 3 (South-East Archway) -->
+              <path d="M 195 340 C 245 415, 285 425, 330 425" fill="none" stroke="#0c1529" stroke-width="34" stroke-linecap="round"/>
+              <path d="M 195 340 C 245 415, 285 425, 330 425" fill="none" stroke="rgba(212,175,55,0.35)" stroke-width="36" stroke-linecap="round" opacity="0.3"/>
+              <path d="M 195 340 C 245 415, 285 425, 330 425" fill="none" stroke-width="3.5" class="${corridorGlow(isZoneSolved(1))}"/>
+
+              <!-- Corridor 2 -> 4 (Tower to Gallery) -->
+              <path d="M 495 140 C 555 145, 595 175, 620 220" fill="none" stroke="#0c1529" stroke-width="32" stroke-linecap="round"/>
+              <path d="M 495 140 C 555 145, 595 175, 620 220" fill="none" stroke-width="3.5" class="${corridorGlow(isZoneSolved(2))}"/>
+
+              <!-- Corridor 3 -> 4 (Study to Gallery) -->
+              <path d="M 505 425 C 560 420, 595 385, 620 340" fill="none" stroke="#0c1529" stroke-width="32" stroke-linecap="round"/>
+              <path d="M 505 425 C 560 420, 595 385, 620 340" fill="none" stroke-width="3.5" class="${corridorGlow(isZoneSolved(3))}"/>
+
+              <!-- Corridor 4 -> 5 (Grand Bridge to Star Gate) -->
+              <rect x="720" y="256" width="88" height="48" fill="#0d172e" stroke="rgba(212,175,55,0.4)" stroke-width="2"/>
+              <line x1="725" y1="280" x2="800" y2="280" stroke-width="4" class="${corridorGlow(isZoneSolved(4))}"/>
+
+              <!-- ============================================================
+                   ROOM 1: ЗАЛА РІВНЯНЬ (Grand Octagonal Entry Rotunda)
+                   ============================================================ -->
+              <g class="map-node state-${s1}" data-zone="1">
+                <!-- Entry Stairs on the Left -->
+                <g fill="#16223d" stroke="rgba(212,175,55,0.45)" stroke-width="1.2">
+                  <rect x="26" y="252" width="12" height="56" rx="2"/>
+                  <rect x="38" y="258" width="12" height="44" rx="2"/>
+                  <rect x="50" y="264" width="12" height="32" rx="2"/>
+                </g>
+                <text x="44" y="245" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-weight="600">ВХІД</text>
+
+                <!-- Octagonal Chamber Walls -->
+                <polygon points="100,195 180,195 220,235 220,325 180,365 100,365 60,325 60,235"
+                  fill="${st[1].floor}" stroke="${st[1].wall}" stroke-width="3.5"/>
+                <!-- Inner Architectural Trim & Floor Mosaic -->
+                <polygon points="105,204 175,204 211,240 211,320 175,356 105,356 69,320 69,240"
+                  fill="none" stroke="rgba(212,175,55,0.3)" stroke-width="1" stroke-dasharray="4 3"/>
+                <circle cx="140" cy="280" r="52" fill="none" stroke="rgba(212,175,55,0.22)" stroke-width="1"/>
+                <line x1="88" y1="280" x2="192" y2="280" stroke="rgba(212,175,55,0.16)" stroke-width="1"/>
+                <line x1="140" y1="228" x2="140" y2="332" stroke="rgba(212,175,55,0.16)" stroke-width="1"/>
+
+                <!-- 4 Marble Columns with Torch Glow -->
+                ${[[92,226],[188,226],[92,334],[188,334]].map(([cx,cy]) => `
+                  <circle cx="${cx}" cy="${cy}" r="14" fill="url(#torch-light)" class="torch-flicker"/>
+                  <circle cx="${cx}" cy="${cy}" r="5.5" fill="#d4af37" stroke="#1e293b" stroke-width="1.5"/>
+                `).join('')}
+
+                <!-- Artifact Pedestal -->
+                ${s1 === 'available' ? `<circle cx="140" cy="268" r="30" fill="none" stroke="#38bdf8" stroke-width="2.5" class="pulse-ring"/>` : ''}
+                <g class="${s1 === 'available' ? 'artifact-float' : ''}">
+                  <circle cx="140" cy="268" r="24" fill="rgba(7,13,28,0.9)" stroke="${st[1].pedestalStroke}" stroke-width="2.2"/>
+                  <text x="140" y="276" text-anchor="middle" font-size="23">${ZONES[1].artifactIcon}</text>
+                </g>
+
+                <!-- Room Label Banner -->
+                <rect x="78" y="302" width="124" height="36" rx="8" fill="rgba(7,13,28,0.88)" stroke="${st[1].wall}" stroke-width="1"/>
+                <text x="140" y="317" text-anchor="middle" fill="${st[1].text}" font-size="11.5" font-weight="700">1. Зала Рівнянь</text>
+                <text x="140" y="331" text-anchor="middle" fill="#cbd5e1" font-size="9.5">${s1 === 'solved' ? '✓ Артефакт A = 2' : '✦ Натисніть'}</text>
+              </g>
+
+              <!-- ============================================================
+                   ROOM 2: ВЕЖА СТЕПЕНІВ (North Circular Astral Tower)
+                   ============================================================ -->
+              <g class="map-node state-${s2}" data-zone="2">
+                <!-- Spiral Staircase Turret (Top Right of Tower) -->
+                <circle cx="488" cy="84" r="24" fill="#101b33" stroke="${st[2].wall}" stroke-width="2"/>
+                <path d="M488 84 L488 62 M488 84 L506 72 M488 84 L508 92 M488 84 L492 106 M488 84 L470 96 M488 84 L470 74" stroke="rgba(212,175,55,0.4)" stroke-width="1"/>
+                <circle cx="488" cy="84" r="4" fill="#d4af37"/>
+
+                <!-- Main Circular Tower Dome -->
+                <circle cx="420" cy="135" r="82" fill="${st[2].floor}" stroke="${st[2].wall}" stroke-width="3.5"/>
+                <!-- Rotating Astrolabe Floor Rings -->
+                <circle cx="420" cy="135" r="68" fill="none" stroke="rgba(212,175,55,0.28)" stroke-width="1.2" stroke-dasharray="8 5" class="spin-slow"/>
+                <circle cx="420" cy="135" r="52" fill="none" stroke="rgba(56,189,248,0.25)" stroke-width="1" stroke-dasharray="3 4" class="spin-reverse"/>
+                <!-- Telescope Silhouette pointing NW -->
+                <line x1="358" y1="88" x2="386" y2="108" stroke="rgba(212,175,55,0.55)" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="356" cy="86" r="4" fill="#7dd3fc" opacity="0.7"/>
+
+                <!-- Locked Fog Overlay -->
+                ${s2 === 'locked' ? `<circle cx="420" cy="135" r="81" fill="#060a16" opacity="${st[2].fogOpacity}"/>` : ''}
+
+                <!-- Artifact Pedestal -->
+                ${s2 === 'available' ? `<circle cx="420" cy="122" r="30" fill="none" stroke="#38bdf8" stroke-width="2.5" class="pulse-ring"/>` : ''}
+                <g class="${s2 === 'available' ? 'artifact-float' : ''}">
+                  <circle cx="420" cy="122" r="24" fill="rgba(7,13,28,0.9)" stroke="${st[2].pedestalStroke}" stroke-width="2.2"/>
+                  <text x="420" y="130" text-anchor="middle" font-size="23">${s2 === 'locked' ? '🔒' : ZONES[2].artifactIcon}</text>
+                </g>
+
+                <!-- Room Label Banner -->
+                <rect x="355" y="156" width="130" height="36" rx="8" fill="rgba(7,13,28,0.9)" stroke="${st[2].wall}" stroke-width="1"/>
+                <text x="420" y="171" text-anchor="middle" fill="${st[2].text}" font-size="11.5" font-weight="700">2. Вежа Степенів</text>
+                <text x="420" y="185" text-anchor="middle" fill="#cbd5e1" font-size="9.5">${s2 === 'solved' ? '✓ Артефакт B = 3' : (s2 === 'available' ? '✦ Досліджувати' : 'Зачинено')}</text>
+              </g>
+
+              <!-- ============================================================
+                   ROOM 3: КАБІНЕТ ОДНОЧЛЕНІВ (South Astronomer's Study)
+                   ============================================================ -->
+              <g class="map-node state-${s3}" data-zone="3">
+                <!-- Study Outer Walls -->
+                <rect x="328" y="346" width="184" height="156" rx="18" fill="${st[3].floor}" stroke="${st[3].wall}" stroke-width="3.5"/>
+
+                <!-- Bookshelves along Top & Bottom Walls -->
+                <rect x="348" y="352" width="144" height="11" rx="2" fill="#3a2614" stroke="#8c6d1f" stroke-width="1"/>
+                <rect x="348" y="485" width="144" height="11" rx="2" fill="#3a2614" stroke="#8c6d1f" stroke-width="1"/>
+                <!-- Ornate Rug & Study Desk -->
+                <rect x="356" y="376" width="128" height="96" rx="8" fill="rgba(180, 83, 9, 0.14)" stroke="rgba(212,175,55,0.28)" stroke-width="1" stroke-dasharray="4 2"/>
+                <rect x="378" y="384" width="84" height="44" rx="6" fill="rgba(68, 43, 21, 0.7)" stroke="rgba(212,175,55,0.45)" stroke-width="1.2"/>
+                <!-- Candle Sconces -->
+                <circle cx="344" cy="424" r="12" fill="url(#torch-light)" class="torch-flicker"/>
+                <circle cx="496" cy="424" r="12" fill="url(#torch-light)" class="torch-flicker"/>
+
+                <!-- Locked Fog Overlay -->
+                ${s3 === 'locked' ? `<rect x="329" y="347" width="182" height="154" rx="17" fill="#060a16" opacity="${st[3].fogOpacity}"/>` : ''}
+
+                <!-- Artifact Pedestal -->
+                ${s3 === 'available' ? `<circle cx="420" cy="408" r="30" fill="none" stroke="#38bdf8" stroke-width="2.5" class="pulse-ring"/>` : ''}
+                <g class="${s3 === 'available' ? 'artifact-float' : ''}">
+                  <circle cx="420" cy="408" r="24" fill="rgba(7,13,28,0.9)" stroke="${st[3].pedestalStroke}" stroke-width="2.2"/>
+                  <text x="420" y="416" text-anchor="middle" font-size="22">${s3 === 'locked' ? '🔒' : ZONES[3].artifactIcon}</text>
+                </g>
+
+                <!-- Room Label Banner -->
+                <rect x="346" y="442" width="148" height="36" rx="8" fill="rgba(7,13,28,0.9)" stroke="${st[3].wall}" stroke-width="1"/>
+                <text x="420" y="457" text-anchor="middle" fill="${st[3].text}" font-size="11" font-weight="700">3. Кабінет Одночленів</text>
+                <text x="420" y="471" text-anchor="middle" fill="#cbd5e1" font-size="9.5">${s3 === 'solved' ? '✓ Артефакт C = 4' : (s3 === 'available' ? '✦ Досліджувати' : 'Зачинено')}</text>
+              </g>
+
+              <!-- ============================================================
+                   ROOM 4: ГАЛЕРЕЯ МНОГОЧЛЕНІВ (Grand Pillared Hall)
+                   ============================================================ -->
+              <g class="map-node state-${s4}" data-zone="4">
+                <!-- Vaulted Hall Shape -->
+                <path d="M 596 196 L 714 196 Q 736 196 736 218 L 736 342 Q 736 364 714 364 L 596 364 Q 574 364 574 342 L 574 218 Q 574 196 596 196 Z"
+                  fill="${st[4].floor}" stroke="${st[4].wall}" stroke-width="3.5"/>
+
+                <!-- Ceremonial Carpet Runner -->
+                <rect x="586" y="264" width="138" height="32" rx="4" fill="rgba(212,175,55,0.12)" stroke="rgba(212,175,55,0.3)" stroke-width="1"/>
+                <!-- 6 Stone Pillars along Top and Bottom of Hall -->
+                ${[[604,214],[655,214],[706,214],[604,346],[655,346],[706,346]].map(([cx,cy]) => `
+                  <circle cx="${cx}" cy="${cy}" r="6" fill="#1e293b" stroke="#d4af37" stroke-width="1.4"/>
+                `).join('')}
+
+                <!-- Locked Fog Overlay -->
+                ${s4 === 'locked' ? `<rect x="575" y="197" width="160" height="166" rx="21" fill="#060a16" opacity="${st[4].fogOpacity}"/>` : ''}
+
+                <!-- Artifact Pedestal -->
+                ${s4 === 'available' ? `<circle cx="655" cy="264" r="30" fill="none" stroke="#38bdf8" stroke-width="2.5" class="pulse-ring"/>` : ''}
+                <g class="${s4 === 'available' ? 'artifact-float' : ''}">
+                  <circle cx="655" cy="264" r="24" fill="rgba(7,13,28,0.9)" stroke="${st[4].pedestalStroke}" stroke-width="2.2"/>
+                  <text x="655" y="272" text-anchor="middle" font-size="22">${s4 === 'locked' ? '🔒' : ZONES[4].artifactIcon}</text>
+                </g>
+
+                <!-- Room Label Banner -->
+                <rect x="580" y="298" width="150" height="36" rx="8" fill="rgba(7,13,28,0.9)" stroke="${st[4].wall}" stroke-width="1"/>
+                <text x="655" y="313" text-anchor="middle" fill="${st[4].text}" font-size="11" font-weight="700">4. Галерея Многочленів</text>
+                <text x="655" y="327" text-anchor="middle" fill="#cbd5e1" font-size="9.5">${s4 === 'solved' ? '✓ Артефакт D = 5' : (s4 === 'available' ? '✦ Досліджувати' : 'Потрібні 2 і 3')}</text>
+              </g>
+
+              <!-- ============================================================
+                   ROOM 5: ЗОРЯНА БРАМА — ВИХІД (East Celestial Terrace)
+                   ============================================================ -->
+              <g class="map-node state-${s5}" data-zone="5">
+                <!-- Semicircular Starlight Terrace -->
+                <circle cx="854" cy="280" r="76" fill="${s5 === 'available' ? 'url(#portal-grad)' : st[5].floor}" stroke="${s5 === 'available' ? '#f6dc8d' : st[5].wall}" stroke-width="3.5"/>
+                <!-- Rotating Portal Rings -->
+                <circle cx="854" cy="280" r="64" fill="none" stroke="${s5 === 'available' ? '#f6dc8d' : '#475569'}" stroke-width="1.5" stroke-dasharray="10 6" class="spin-slow"/>
+                <circle cx="854" cy="280" r="50" fill="none" stroke="${s5 === 'available' ? '#38bdf8' : '#475569'}" stroke-width="1.2" stroke-dasharray="4 4" class="spin-reverse"/>
+
+                <!-- Locked Fog Overlay -->
+                ${s5 === 'locked' ? `<circle cx="854" cy="280" r="75" fill="#060a16" opacity="${st[5].fogOpacity}"/>` : ''}
+
+                <!-- Portal Core -->
+                ${s5 === 'available' ? `<circle cx="854" cy="264" r="32" fill="none" stroke="#f6dc8d" stroke-width="3" class="pulse-ring"/>` : ''}
+                <g class="${s5 === 'available' ? 'artifact-float' : ''}">
+                  <circle cx="854" cy="264" r="24" fill="rgba(7,13,28,0.92)" stroke="${s5 === 'available' ? '#f6dc8d' : st[5].pedestalStroke}" stroke-width="2.4"/>
+                  <text x="854" y="273" text-anchor="middle" font-size="25">${s5 === 'locked' ? '🔒' : '🌟'}</text>
+                </g>
+
+                <!-- Exit Label Banner -->
+                <rect x="794" y="298" width="120" height="36" rx="8" fill="rgba(7,13,28,0.92)" stroke="${s5 === 'available' ? '#f6dc8d' : st[5].wall}" stroke-width="1.2"/>
+                <text x="854" y="313" text-anchor="middle" fill="${s5 === 'available' ? '#f6dc8d' : st[5].text}" font-size="11.5" font-weight="700">ЗОРЯНА БРАМА</text>
+                <text x="854" y="327" text-anchor="middle" fill="#cbd5e1" font-size="9.5">${s5 === 'available' ? '✦ ВИХІД ВІДКРИТО' : 'Зачинено'}</text>
+              </g>
+
+              <!-- ============================================================
+                   MAGICAL DOORWAY SEALS (Visual gates on corridors)
+                   ============================================================ -->
+              ${!isZoneSolved(1) ? `
+                <g transform="translate(262, 160)"><circle r="11" fill="#1e1b4b" stroke="#f43f5e" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="10">🔒</text></g>
+                <g transform="translate(262, 400)"><circle r="11" fill="#1e1b4b" stroke="#f43f5e" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="10">🔒</text></g>
+              ` : ''}
+              ${!(isZoneSolved(2) && isZoneSolved(3)) ? `
+                <g transform="translate(566, 280)"><circle r="12" fill="#1e1b4b" stroke="#f43f5e" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="11">🔒</text></g>
+              ` : ''}
+              ${!isZoneSolved(4) ? `
+                <g transform="translate(764, 280)"><circle r="12" fill="#1e1b4b" stroke="#f43f5e" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="11">🔒</text></g>
+              ` : ''}
+            </svg>
+          </div>
+
+          <!-- Quick Accessible Cards Below Map (Great for Mobile & Overview) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            ${[1, 2, 3, 4, 5].map(id => {
+              const z = ZONES[id];
+              const status = getZoneStatus(id);
+              const borderCls = status === 'solved'
+                ? 'border-emerald-400/60 bg-emerald-500/10'
+                : status === 'available'
+                  ? 'border-sky-400/80 bg-sky-500/15 hover:bg-sky-500/25 cursor-pointer shadow-md'
+                  : 'border-white/10 bg-white/5 opacity-60 cursor-not-allowed';
+              const badgeText = status === 'solved'
+                ? '✓ Відкрито'
+                : status === 'available'
+                  ? '✦ Доступно'
+                  : '🔒 Зачинено';
+              const badgeCls = status === 'solved'
+                ? 'text-emerald-300'
+                : status === 'available'
+                  ? 'text-sky-300'
+                  : 'text-slate-400';
+
+              return `
+                <button type="button" data-zone-card="${id}" class="zone-card text-left p-3.5 rounded-xl border transition-all ${borderCls}">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xl">${status === 'locked' ? '🔒' : z.artifactIcon}</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider ${badgeCls}">${badgeText}</span>
+                  </div>
+                  <div class="font-display text-lg font-bold text-[#f6dc8d] leading-snug">${z.name}</div>
+                  <div class="text-[11px] text-[#cbd5e1] mt-0.5 line-clamp-1">${z.topic}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      // Bind clicks on SVG map nodes & bottom cards
+      function handleZoneClick(id) {
+        const status = getZoneStatus(id);
+        if (status === 'locked') {
+          SoundFX.locked();
+          const reqNames = ZONES[id].requires.map(r => `«${ZONES[r].name}»`).join(' та ');
+          showToast(`🔒 Це приміщення зачинено! Спочатку розблокуйте ${reqNames}.`);
+          return;
+        }
+        SoundFX.click();
+        openZoneModal(id);
+      }
+
+      document.querySelectorAll('.map-node').forEach(node => {
+        node.addEventListener('click', () => handleZoneClick(parseInt(node.dataset.zone, 10)));
+      });
+      document.querySelectorAll('.zone-card').forEach(card => {
+        card.addEventListener('click', () => handleZoneClick(parseInt(card.dataset.zoneCard, 10)));
+      });
+    }
+
+    /* =========================================================================
+       7. ZONE CHALLENGE MODAL
+       ========================================================================= */
+    function openZoneModal(zoneId) {
+      state.activeZoneId = zoneId;
+      state.choiceSelections = {};
+      const z = ZONES[zoneId];
+      const alreadySolved = isZoneSolved(zoneId);
+
+      document.getElementById('task-modal-icon').textContent = z.artifactIcon;
+      document.getElementById('task-modal-topic').textContent = z.topic;
+      document.getElementById('task-modal-title').textContent = z.name;
+
+      const body = document.getElementById('task-modal-body');
+
+      if (alreadySolved && zoneId !== 5) {
+        body.innerHTML = `
+          <div class="p-5 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-center space-y-2">
+            <div class="text-3xl">${z.artifactIcon}</div>
+            <h4 class="font-display text-2xl font-bold text-emerald-200">Це приміщення вже розблоковано!</h4>
+            <p class="text-sm text-[#e6dcc4]">Ви вже здобули артефакт <strong>«${z.artifactName}»</strong>.</p>
+            <div class="inline-block mt-2 px-4 py-2 rounded-lg bg-[#d4af37]/20 border border-[#f6dc8d]/60 text-[#f6dc8d] font-bold">
+              Значення артефакту: ${z.artifactKey} = ${z.artifactVal}
+            </div>
+          </div>
+          <button type="button" id="close-solved-btn" class="btn-gold w-full py-3 rounded-xl text-base">Повернутися на карту</button>
+        `;
+        document.getElementById('close-solved-btn').addEventListener('click', closeZoneModal);
+        document.getElementById('task-modal').classList.remove('hidden');
+        return;
+      }
+
+      let challengeHTML = '';
+
+      if (z.type === 'inputs') {
+        challengeHTML = `
+          <div class="parchment rounded-xl p-4 sm:p-5 space-y-3.5">
+            ${z.tasks.map((t, i) => `
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-white/55 border border-[#b58d3d]/45">
+                <div class="flex items-center gap-3">
+                  <span class="w-7 h-7 rounded-full bg-[#132245] text-[#f6dc8d] font-bold flex items-center justify-center shrink-0 text-sm">${i + 1}</span>
+                  <div>
+                    <div class="text-xs uppercase tracking-wider text-[#7a5819] font-bold mb-1">${t.label}</div>
+                    <div class="math-expr text-base sm:text-lg text-[#1f160d] mt-1">${t.expr}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 self-end sm:self-center">
+                  <span class="text-sm font-bold text-[#3d2511]">=</span>
+                  <input
+                    id="zone-input-${i}"
+                    type="number"
+                    placeholder="?"
+                    class="lock-input w-24 h-11 rounded-lg text-center text-lg font-bold font-mono"
+                  />
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (z.type === 'choice') {
+        challengeHTML = `
+          <div class="parchment rounded-xl p-4 sm:p-5 space-y-4">
+            ${z.tasks.map((t, i) => `
+              <div class="p-3.5 rounded-xl bg-white/55 border border-[#b58d3d]/45 space-y-2.5">
+                <div class="text-sm font-bold text-[#3d2511]">${t.label}</div>
+                <div class="math-expr text-lg text-[#10182b] bg-[#fbf5e6] inline-block px-3.5 py-1.5 rounded-lg border border-[#b58d3d]/40">
+                  ${t.expr}
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                  ${t.options.map((opt, oi) => `
+                    <button
+                      type="button"
+                      data-task="${i}"
+                      data-opt="${oi}"
+                      class="choice-opt math-expr py-2.5 px-2 rounded-lg border-2 border-[#b58d3d]/45 bg-[#fcf8ec] text-[#221810] text-sm sm:text-base hover:border-[#132245] transition-all"
+                    >
+                      ${opt}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (z.type === 'final') {
+        challengeHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            ${[1, 2, 3, 4].map(id => {
+              const az = ZONES[id];
+              return `
+                <div class="p-3 rounded-xl bg-white/5 border border-[#d4af37]/45 text-center">
+                  <div class="text-xl mb-1">${az.artifactIcon}</div>
+                  <div class="text-[11px] text-[#d4af37] font-semibold">${az.artifactName}</div>
+                  <div class="text-base font-bold text-[#f6dc8d] mt-0.5">${az.artifactKey} = ${az.artifactVal}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="parchment rounded-xl p-4 sm:p-6 space-y-4">
+            <div class="space-y-1.5">
+              <div class="text-xs uppercase tracking-wider text-[#7a5819] font-bold">Крок 1. Спростіть алгебраїчний вираз:</div>
+              <div class="math-expr text-xl sm:text-2xl text-[#10182b] p-3 rounded-lg bg-white/60 border border-[#b58d3d]/45 text-center">
+                2(x<sup>2</sup> + 3x) − x(2x + 1)
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-xs uppercase tracking-wider text-[#7a5819] font-bold">Крок 2. Обчисліть значення x за артефактами:</div>
+              <div class="math-expr text-xl sm:text-2xl text-[#10182b] p-3 rounded-lg bg-white/60 border border-[#b58d3d]/45 text-center">
+                x = A<sup>B</sup> + C − D
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-xs uppercase tracking-wider text-[#7a5819] font-bold">Крок 3. Підставте x у спрощений вираз та введіть код Брами:</div>
+              <div class="flex justify-center pt-1">
+                <input
+                  id="final-code-input"
+                  type="number"
+                  placeholder="Введіть число..."
+                  class="lock-input w-52 h-13 py-2.5 px-4 rounded-xl text-center text-2xl font-bold font-mono"
+                />
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      body.innerHTML = `
+        <p class="text-sm text-[#e3dac5] leading-relaxed">${z.story}</p>
+        ${challengeHTML}
+        <div class="space-y-2.5">
+          <button id="zone-check-btn" type="button" class="btn-gold w-full py-3.5 rounded-xl text-base tracking-wide">
+            ${zoneId === 5 ? 'Відчинити Зоряну Браму!' : 'Перевірити та розблокувати приміщення'}
+          </button>
+          <div id="zone-feedback" class="text-sm font-semibold text-center min-h-[1.25rem]"></div>
+        </div>
+        <div class="pt-2 border-t border-[#d4af37]/25 space-y-2.5">
+          <div class="flex flex-wrap gap-2">
+            <button id="zone-hint-btn" type="button" class="btn-dark-gold flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold"></button>
+            <button id="zone-grimoire-btn" type="button" class="btn-dark-gold py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold">📖 Правила</button>
+          </div>
+          <div id="zone-hints-list" class="space-y-2"></div>
+        </div>
+      `;
+
+      // Bind choice options if choice type
+      if (z.type === 'choice') {
+        body.querySelectorAll('.choice-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            SoundFX.click();
+            const ti = parseInt(btn.dataset.task, 10);
+            const oi = parseInt(btn.dataset.opt, 10);
+            state.choiceSelections[ti] = oi;
+
+            body.querySelectorAll(`.choice-opt[data-task="${ti}"]`).forEach(b => {
+              const selected = parseInt(b.dataset.opt, 10) === oi;
+              b.className = `choice-opt math-expr py-2.5 px-2 rounded-lg border-2 text-sm sm:text-base transition-all ${
+                selected
+                  ? 'border-[#132245] bg-[#132245] text-[#f6dc8d] shadow-md scale-[1.02]'
+                  : 'border-[#b58d3d]/45 bg-[#fcf8ec] text-[#221810] hover:border-[#132245]'
+              }`;
+            });
+          });
+        });
+      }
+
+      document.getElementById('zone-check-btn').addEventListener('click', () => verifyZoneAnswer(zoneId));
+      document.getElementById('zone-hint-btn').addEventListener('click', () => useZoneHint(zoneId));
+      document.getElementById('zone-grimoire-btn').addEventListener('click', () => openGrimoire(z.grimoireTab));
+      renderZoneHints(zoneId);
+
+      document.getElementById('task-modal').classList.remove('hidden');
+    }
+
+    function closeZoneModal() {
+      SoundFX.click();
+      document.getElementById('task-modal').classList.add('hidden');
+      state.activeZoneId = null;
+    }
+
+    function verifyZoneAnswer(zoneId) {
+      const z = ZONES[zoneId];
+      let isCorrect = false;
+
+      if (z.type === 'inputs') {
+        isCorrect = z.tasks.every((t, i) => {
+          const val = parseFloat(document.getElementById(`zone-input-${i}`).value);
+          return val === t.answer;
+        });
+      } else if (z.type === 'choice') {
+        if (Object.keys(state.choiceSelections).length < z.tasks.length) {
+          showZoneError('Оберіть варіант відповіді для кожного завдання!');
+          return;
+        }
+        isCorrect = z.tasks.every((t, i) => state.choiceSelections[i] === t.correct);
+      } else if (z.type === 'final') {
+        const val = parseFloat(document.getElementById('final-code-input').value);
+        isCorrect = val === z.artifactVal;
+      }
+
+      if (isCorrect) {
+        if (!state.solvedZones.includes(zoneId)) {
+          state.solvedZones.push(zoneId);
+        }
+        document.getElementById('task-modal').classList.add('hidden');
+
+        if (zoneId === 5) {
+          SoundFX.victory();
+          StarCanvas.burst(window.innerWidth / 2, window.innerHeight / 3, 120);
+          navigateTo('victory');
+        } else {
+          SoundFX.unlock();
+          StarCanvas.burst();
+          openUnlockModal(zoneId);
+        }
+      } else {
+        showZoneError('Механізм не спрацював. Перевірте обчислення або зазирніть у «Книгу Алгебри»!');
+      }
+    }
+
+    function showZoneError(msg) {
+      SoundFX.error();
+      const fb = document.getElementById('zone-feedback');
+      const box = document.getElementById('task-modal-box');
+      if (fb) {
+        fb.textContent = msg;
+        fb.className = 'text-sm font-semibold text-center text-rose-300 min-h-[1.25rem]';
+      }
+      if (box) {
+        box.classList.remove('animate-shake');
+        void box.offsetWidth;
+        box.classList.add('animate-shake');
+      }
+    }
+
+    function useZoneHint(zoneId) {
+      const hints = ZONES[zoneId].hints;
+      if (state.zoneHintIdx[zoneId] >= hints.length) return;
+      SoundFX.hint();
+      state.zoneHintIdx[zoneId]++;
+      state.hintsUsed++;
+      state.score = Math.max(0, state.score - 5);
+      updateHUD();
+      renderZoneHints(zoneId);
+    }
+
+    function renderZoneHints(zoneId) {
+      const hints = ZONES[zoneId].hints;
+      const shown = state.zoneHintIdx[zoneId];
+      const list = document.getElementById('zone-hints-list');
+      const btn = document.getElementById('zone-hint-btn');
+      if (!list || !btn) return;
+
+      list.innerHTML = hints.slice(0, shown).map(h => `
+        <div class="p-3 rounded-xl bg-[#d4af37]/12 border border-[#d4af37]/40 text-xs sm:text-sm text-[#f7ebd0] fade-in">
+          ✨ ${h}
+        </div>
+      `).join('');
+
+      if (shown >= hints.length) {
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+        btn.textContent = 'Усі підказки відкрито';
+      } else {
+        btn.textContent = `💡 Підказка (-5 балів) [${shown}/${hints.length}]`;
+      }
+    }
+
+    function openUnlockModal(zoneId) {
+      const z = ZONES[zoneId];
+      document.getElementById('unlock-icon').textContent = z.artifactIcon;
+      document.getElementById('unlock-title').textContent = z.artifactName;
+      document.getElementById('unlock-desc').textContent = z.unlocksText;
+      document.getElementById('unlock-badge').textContent = `Артефакт для фіналу: ${z.artifactKey} = ${z.artifactVal}`;
+      document.getElementById('unlock-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('unlock-continue').addEventListener('click', () => {
+      SoundFX.click();
+      document.getElementById('unlock-modal').classList.add('hidden');
+      renderMapScreen();
+      updateHUD();
+    });
+
+    /* ---------- VICTORY SCREEN ---------- */
+    function renderVictoryScreen() {
+      const container = document.getElementById('screen-container');
+      const nameDisplay = state.playerName ? state.playerName : 'Дослідник Алгебри';
+
+      container.innerHTML = `
+        <section class="gold-panel rounded-2xl max-w-2xl w-full p-6 sm:p-10 text-center fade-in">
+          <!-- Glowing Observatory Astrolabe Portal SVG -->
+          <div class="inline-flex items-center justify-center w-28 h-28 rounded-full bg-sky-400/10 border-2 border-[#f6dc8d] mb-5 shadow-2xl">
+            <svg class="w-20 h-20 text-[#f6dc8d]" viewBox="0 0 80 80" fill="none">
+              <circle cx="40" cy="40" r="30" stroke="currentColor" stroke-width="2.2"/>
+              <circle cx="40" cy="40" r="22" stroke="#7dd3fc" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <ellipse cx="40" cy="40" rx="30" ry="12" stroke="currentColor" stroke-width="1.4" transform="rotate(-25 40 40)"/>
+              <ellipse cx="40" cy="40" rx="30" ry="12" stroke="#7dd3fc" stroke-width="1.4" transform="rotate(25 40 40)"/>
+              <polygon points="40,18 44,36 62,40 44,44 40,62 36,44 18,40 36,36" fill="#fef08a"/>
+            </svg>
+          </div>
+          <p class="text-xs sm:text-sm uppercase tracking-[0.26em] text-sky-300 font-semibold mb-2">
+            Усі приміщення розблоковано!
+          </p>
+          <h1 class="font-display text-4xl sm:text-5xl font-bold text-[#f6dc8d] candle-glow mb-3">
+            Зоряна Брама відкрита!
+          </h1>
+
+          <div class="parchment rounded-2xl p-6 my-6 border-4 border-double border-[#9a7119]">
+            <p class="text-xs uppercase tracking-[0.22em] text-[#7a5819] font-bold mb-1">Почесний сертифікат</p>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-[#1d140c] mb-2">
+              Хранитель Алгебраїчної Обсерваторії
+            </h2>
+            <p class="text-sm text-[#4a3520] mb-2">Нагороджується</p>
+            <div class="font-display text-3xl font-bold text-[#132245] italic border-b border-[#b58d3d]/60 inline-block px-6 pb-1 mb-3">
+              ${nameDisplay}
+            </div>
+            <p class="text-xs sm:text-sm text-[#3d2511]">
+              за блискуче володіння лінійними рівняннями, степенями, одночленами й многочленами та успішний вихід із таємничої Обсерваторії!
+            </p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 mb-7">
+            <div class="p-3.5 rounded-xl bg-white/5 border border-[#d4af37]/30">
+              <div class="text-xs text-[#d4af37] uppercase font-semibold">Бали</div>
+              <div class="text-2xl font-bold text-[#f6dc8d] mt-1">★ ${state.score}</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-[#d4af37]/30">
+              <div class="text-xs text-[#d4af37] uppercase font-semibold">Час</div>
+              <div class="text-2xl font-bold text-[#f6dc8d] font-mono mt-1">${formatTime(state.elapsedSeconds)}</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-[#d4af37]/30">
+              <div class="text-xs text-[#d4af37] uppercase font-semibold">Підказки</div>
+              <div class="text-2xl font-bold text-[#f6dc8d] mt-1">${state.hintsUsed}</div>
+            </div>
+          </div>
+
+          <button id="restart-btn" type="button" class="btn-gold px-8 py-3.5 rounded-xl text-base sm:text-lg">
+            Пройти квест ще раз
+          </button>
+        </section>
+      `;
+
+      document.getElementById('restart-btn').addEventListener('click', () => {
+        SoundFX.click();
+        state.score = 100;
+        state.hintsUsed = 0;
+        state.zoneHintIdx = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+        state.solvedZones = [];
+        state.elapsedSeconds = 0;
+        navigateTo('start');
+      });
+    }
+
+    /* =========================================================================
+       8. ALGEBRA GRIMOIRE (FREE REFERENCE BOOK)
+       ========================================================================= */
+    const GRIMOIRE_DATA = {
+      equations: `
+        <h4 class="font-display text-2xl font-bold text-[#3d2511] border-b border-[#b58d3d]/50 pb-1.5">Лінійні рівняння з однією змінною</h4>
+        <ol class="space-y-2 list-decimal pl-5">
+          <li>Якщо є дужки — <strong>розкрийте їх</strong> (помножте число перед дужками на кожен доданок усередині).</li>
+          <li><strong>Перенесіть</strong> усі доданки зі змінною <em>x</em> у ліву частину, а числа — у праву, <strong>змінюючи знак на протилежний</strong>.</li>
+          <li>Зведіть подібні доданки до вигляду <strong>ax = b</strong>.</li>
+          <li>Поділіть обидві частини на коефіцієнт <em>a</em>: <strong>x = b : a</strong>.</li>
+        </ol>
+        <p class="p-3 rounded-lg bg-white/55 border border-[#b58d3d]/40 math-expr">
+          Приклад: 4x − 5 = x + 7 → 4x − x = 7 + 5 → 3x = 12 → x = 4.
+        </p>
+      `,
+      powers: `
+        <h4 class="font-display text-2xl font-bold text-[#3d2511] border-b border-[#b58d3d]/50 pb-1.5">Властивості степеня з натуральним показником</h4>
+        <ul class="space-y-2 list-disc pl-5 math-expr">
+          <li><strong>Множення степенів:</strong> a<sup>m</sup> · a<sup>n</sup> = a<sup>m+n</sup> (показники додаються)</li>
+          <li><strong>Ділення степенів:</strong> a<sup>m</sup> : a<sup>n</sup> = a<sup>m−n</sup> (показники віднімаються)</li>
+          <li><strong>Степінь степеня:</strong> (a<sup>m</sup>)<sup>n</sup> = a<sup>m·n</sup> (показники множаться)</li>
+          <li><strong>Степінь добутку:</strong> (ab)<sup>n</sup> = a<sup>n</sup> · b<sup>n</sup></li>
+        </ul>
+        <p class="p-3 rounded-lg bg-white/55 border border-[#b58d3d]/40 math-expr">
+          Приклад: (2<sup>3</sup>)<sup>2</sup> : 2<sup>4</sup> = 2<sup>6</sup> : 2<sup>4</sup> = 2<sup>2</sup> = 4.
+        </p>
+      `,
+      monomials: `
+        <h4 class="font-display text-2xl font-bold text-[#3d2511] border-b border-[#b58d3d]/50 pb-1.5">Одночлени</h4>
+        <p><strong>Стандартний вигляд одночлена</strong> — це добуток одного числового множника (коефіцієнта) та степенів різних змінних.</p>
+        <ul class="space-y-2 list-disc pl-5">
+          <li><strong>Множення одночленів:</strong> перемножте коефіцієнти та додайте показники однакових змінних.<br/><span class="math-expr"><em>Приклад:</em> 2x<sup>2</sup> · 5x<sup>3</sup> = 10x<sup>5</sup>.</span></li>
+          <li><strong>Піднесення до степеня:</strong> піднесіть до цього степеня і коефіцієнт, і кожну змінну.<br/><span class="math-expr"><em>Приклад:</em> (−3a<sup>2</sup>)<sup>2</sup> = 9a<sup>4</sup>.</span></li>
+          <li><strong>Степінь одночлена</strong> — це <strong>сума показників усіх змінних</strong> (пам’ятайте: x = x<sup>1</sup>).</li>
+        </ul>
+      `,
+      polynomials: `
+        <h4 class="font-display text-2xl font-bold text-[#3d2511] border-b border-[#b58d3d]/50 pb-1.5">Многочлени</h4>
+        <ul class="space-y-2 list-disc pl-5">
+          <li><strong>Розкриття дужок із мінусом:</strong> якщо перед дужками стоїть знак «−», усі знаки всередині змінюються на протилежні.</li>
+          <li><strong>Множення многочлена на многочлен:</strong> кожен член першого многочлена помножте на кожен член другого, а потім зведіть подібні доданки.<br/><span class="math-expr"><em>Приклад:</em> (a + 2)(a − 3) = a<sup>2</sup> − 3a + 2a − 6 = a<sup>2</sup> − a − 6.</span></li>
+          <li><strong>Винесення спільного множника за дужки:</strong> знайдіть НСД коефіцієнтів та найменший степінь спільної змінної.<br/><span class="math-expr"><em>Приклад:</em> 4x<sup>3</sup> + 6x<sup>2</sup> = 2x<sup>2</sup>(2x + 3).</span></li>
+        </ul>
+      `
+    };
+
+    function openGrimoire(tabKey = 'equations') {
+      SoundFX.click();
+      selectGrimoireTab(tabKey);
+      document.getElementById('grimoire-modal').classList.remove('hidden');
+    }
+
+    function selectGrimoireTab(tabKey) {
+      document.getElementById('grimoire-content').innerHTML = GRIMOIRE_DATA[tabKey] || GRIMOIRE_DATA.equations;
+      document.querySelectorAll('.grimoire-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabKey;
+        btn.className = `grimoire-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
+          active
+            ? 'bg-[#d4af37] text-[#161005] shadow-sm'
+            : 'bg-white/5 text-[#e6dcc4] hover:bg-[#d4af37]/20 border border-[#d4af37]/30'
+        }`;
+      });
+    }
+
+    /* =========================================================================
+       9. GLOBAL LISTENERS & INIT
+       ========================================================================= */
+    document.getElementById('music-toggle').addEventListener('click', e => {
+      const on = AmbientMusic.toggle();
+      e.currentTarget.querySelector('span').textContent = on ? '🎵' : '🔇';
+      e.currentTarget.classList.toggle('opacity-55', !on);
+    });
+
+    document.getElementById('sound-toggle').addEventListener('click', e => {
+      const on = SoundFX.toggle();
+      e.currentTarget.querySelector('span').textContent = on ? '🔊' : '🔇';
+      e.currentTarget.classList.toggle('opacity-55', !on);
+    });
+
+    document.getElementById('task-modal-close').addEventListener('click', closeZoneModal);
+    document.getElementById('task-modal').addEventListener('click', e => {
+      if (e.target.id === 'task-modal') closeZoneModal();
+    });
+
+    document.getElementById('grimoire-btn').addEventListener('click', () => openGrimoire('equations'));
+    document.getElementById('grimoire-close').addEventListener('click', () => {
+      SoundFX.click();
+      document.getElementById('grimoire-modal').classList.add('hidden');
+    });
+    document.getElementById('grimoire-modal').addEventListener('click', e => {
+      if (e.target.id === 'grimoire-modal') {
+        SoundFX.click();
+        document.getElementById('grimoire-modal').classList.add('hidden');
+      }
+    });
+    document.querySelectorAll('.grimoire-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SoundFX.click();
+        selectGrimoireTab(btn.dataset.tab);
+      });
+    });
+
+    window.addEventListener('load', () => {
+      StarCanvas.init();
+      navigateTo('start');
+    });
+  </script>
+</body>
+</html>
