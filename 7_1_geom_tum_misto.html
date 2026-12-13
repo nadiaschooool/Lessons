@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Справа Туманного Міста — Геометричний детектив (7 клас)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Cyrillic Victorian Serif + Clean Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-noir: #120e0b;
+      --bg-mahogany: #1d1611;
+      --brass: #d4a64a;
+      --brass-light: #f5d896;
+      --gaslight: #fbbf24;
+      --parchment: #f3e6cc;
+      --ink: #22170f;
+      --wax-red: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Montserrat', sans-serif;
+      background: radial-gradient(circle at 50% 18%, #281f17 0%, #15100c 58%, #0a0806 100%);
+      color: #f2e8d5;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Fog & Gaslight Ember Canvas */
+    #fog-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Victorian Brass & Dark Wood Panel */
+    .victorian-panel {
+      background: linear-gradient(160deg, rgba(31, 24, 18, 0.95), rgba(16, 12, 9, 0.97));
+      border: 1px solid rgba(212, 166, 74, 0.45);
+      box-shadow:
+        0 18px 45px rgba(0, 0, 0, 0.72),
+        inset 0 0 28px rgba(212, 166, 74, 0.08);
+      position: relative;
+    }
+
+    .victorian-panel::before,
+    .victorian-panel::after {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-color: var(--brass);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .victorian-panel::before {
+      top: 8px;
+      left: 8px;
+      border-width: 2px 0 0 2px;
+    }
+    .victorian-panel::after {
+      bottom: 8px;
+      right: 8px;
+      border-width: 0 2px 2px 0;
+    }
+
+    /* Vintage Detective Dossier Parchment */
+    .dossier-paper {
+      background:
+        radial-gradient(circle at top left, rgba(255, 250, 236, 0.75), transparent 60%),
+        linear-gradient(180deg, #f5ebd4 0%, #e4d1ad 100%);
+      color: var(--ink);
+      border: 2px solid #a88038;
+      box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.45),
+        inset 0 0 32px rgba(120, 82, 32, 0.22);
+    }
+
+    /* Brass & Wax Buttons */
+    .btn-brass {
+      background: linear-gradient(180deg, #f2cf80 0%, #c69231 55%, #8f6417 100%);
+      color: #1a1106;
+      border: 1px solid #fae3a8;
+      box-shadow: 0 6px 18px rgba(212, 166, 74, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      font-weight: 700;
+    }
+    .btn-brass:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(212, 166, 74, 0.5);
+    }
+    .btn-brass:active {
+      transform: translateY(1px);
+    }
+
+    .btn-dark-brass {
+      background: rgba(212, 166, 74, 0.12);
+      color: var(--brass-light);
+      border: 1px solid rgba(212, 166, 74, 0.45);
+      transition: all 0.2s ease;
+    }
+    .btn-dark-brass:hover {
+      background: rgba(212, 166, 74, 0.24);
+      border-color: var(--brass-light);
+    }
+
+    .case-input {
+      background: linear-gradient(180deg, #1b140e 0%, #2b2016 50%, #17110c 100%);
+      border: 2px solid rgba(212, 166, 74, 0.75);
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.7);
+      color: var(--brass-light);
+    }
+    .case-input:focus {
+      outline: none;
+      border-color: var(--brass-light);
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.7), 0 0 12px rgba(245, 216, 150, 0.35);
+    }
+
+    .gaslight-glow {
+      text-shadow: 0 0 18px rgba(251, 191, 36, 0.42);
+    }
+
+    /* Interactive Old City Map Buildings */
+    .city-building {
+      transition: filter 0.25s ease, transform 0.25s ease;
+    }
+    .city-building.state-available {
+      cursor: pointer;
+    }
+    .city-building.state-available:hover {
+      filter: drop-shadow(0 0 10px rgba(180, 50, 30, 0.7));
+    }
+    .city-building.state-solved {
+      cursor: pointer;
+    }
+    .city-building.state-solved:hover {
+      filter: drop-shadow(0 0 10px rgba(21, 128, 61, 0.55));
+    }
+    .city-building.state-locked {
+      cursor: not-allowed;
+    }
+    .city-building.state-locked:hover {
+      filter: drop-shadow(0 0 6px rgba(92, 68, 42, 0.45));
+    }
+
+    @keyframes pulsePencil {
+      0% { transform: scale(0.92); opacity: 0.9; }
+      75% { transform: scale(1.16); opacity: 0; }
+      100% { transform: scale(1.16); opacity: 0; }
+    }
+    .pulse-pencil {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulsePencil 2.4s infinite ease-out;
+    }
+
+    @keyframes dashTrail {
+      to { stroke-dashoffset: -24; }
+    }
+    .trail-active {
+      stroke-dasharray: 7 5;
+      animation: dashTrail 1.6s linear infinite;
+    }
+
+    /* Vintage Parchment Map Frame */
+    .parchment-map-wrap {
+      background: linear-gradient(145deg, #2b2016, #17110c);
+      border: 2px solid rgba(212, 166, 74, 0.55);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78), inset 0 0 24px rgba(0, 0, 0, 0.5);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeInUp 0.4s ease forwards;
+    }
+
+    /* Hide number spinners */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated Victorian Fog & Gaslight Embers Canvas -->
+  <canvas id="fog-canvas"></canvas>
+
+  <!-- Main App Wrapper -->
+  <div id="app" class="relative z-10 min-h-screen flex flex-col">
+
+    <!-- Top Detective HUD -->
+    <header id="hud" class="hidden sticky top-0 z-30 backdrop-blur-md bg-[#120e0b]/90 border-b border-[#d4a64a]/35 shadow-lg">
+      <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Case Title & Progress -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-[#d4a64a]/15 border border-[#d4a64a]/65 flex items-center justify-center text-[#f5d896] shrink-0 text-lg">
+            🔎
+          </div>
+          <div>
+            <div class="font-display text-lg sm:text-xl font-bold text-[#f5d896] leading-none">
+              Справа Туманного Міста
+            </div>
+            <div class="text-[11px] text-amber-200/80 mt-0.5">
+              Досліджено локацій: <strong id="hud-progress-text">0 / 5</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collected Clues Bar -->
+        <div id="hud-clues" class="flex items-center gap-1.5 order-3 lg:order-2 flex-wrap justify-center"></div>
+
+        <!-- Controls: Notebook, Score, Timer, Audio -->
+        <div class="flex items-center gap-2 order-2 lg:order-3">
+          <button id="notebook-btn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#d4a64a]/20 hover:bg-[#d4a64a]/35 border border-[#f5d896]/70 text-xs sm:text-sm font-semibold text-[#f5d896] transition-all" title="Безкоштовний довідник з геометрії">
+            <span>📓</span>
+            <span class="hidden sm:inline">Записник</span>
+          </button>
+          <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#d4a64a]/15 border border-[#d4a64a]/40 text-xs sm:text-sm font-semibold text-[#f5d896]" title="Репутація детектива">
+            <span>★</span>
+            <span id="hud-score">100</span>
+          </div>
+          <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/15 text-xs sm:text-sm font-mono text-[#e8dec5]" title="Час розслідування">
+            <span>⏱</span>
+            <span id="hud-timer">00:00</span>
+          </div>
+          <button id="music-toggle" type="button" class="px-2.5 py-1.5 rounded-lg btn-dark-brass text-xs sm:text-sm flex items-center gap-1" title="Фонова музика">
+            <span>🎵</span>
+          </button>
+          <button id="sound-toggle" type="button" class="px-2.5 py-1.5 rounded-lg btn-dark-brass text-xs sm:text-sm flex items-center gap-1" title="Звукові ефекти">
+            <span>🔊</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Screen -->
+    <main id="screen-container" class="flex-1 flex items-center justify-center p-3 sm:p-6">
+      <!-- Rendered by JS -->
+    </main>
+
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-[#241b13] border border-[#f5d896]/70 text-sm text-[#f5d896] shadow-2xl fade-in text-center max-w-md"></div>
+
+  <!-- Building Investigation Modal -->
+  <div id="case-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-black/82 backdrop-blur-sm">
+    <div id="case-modal-box" class="victorian-panel rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden fade-in">
+      <!-- Header -->
+      <div class="px-5 py-4 border-b border-[#d4a64a]/35 bg-[#17110c]/95 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="case-modal-icon" class="w-11 h-11 rounded-xl bg-[#d4a64a]/15 border border-[#d4a64a]/60 flex items-center justify-center text-2xl shrink-0"></div>
+          <div>
+            <p id="case-modal-topic" class="text-[11px] uppercase tracking-[0.2em] text-amber-300/90 font-semibold"></p>
+            <h3 id="case-modal-title" class="font-display text-2xl sm:text-3xl font-bold text-[#f5d896] leading-tight"></h3>
+          </div>
+        </div>
+        <button id="case-modal-close" type="button" class="w-9 h-9 rounded-lg btn-dark-brass text-lg font-bold flex items-center justify-center shrink-0" aria-label="Закрити досьє">
+          ✕
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div id="case-modal-body" class="p-4 sm:p-6 overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- Clue Found Celebration Modal -->
+  <div id="clue-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/82 backdrop-blur-sm">
+    <div class="victorian-panel rounded-2xl max-w-md w-full p-6 sm:p-8 text-center fade-in">
+      <div id="clue-icon" class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-emerald-500/15 border-2 border-emerald-300 text-4xl mb-4 shadow-lg"></div>
+      <p class="text-xs uppercase tracking-[0.22em] text-emerald-300 font-semibold mb-1">Доказ знайдено!</p>
+      <h3 id="clue-title" class="font-display text-3xl font-bold text-[#f5d896] gaslight-glow mb-2"></h3>
+      <p id="clue-desc" class="text-sm text-[#e6dac4] mb-4"></p>
+      <div id="clue-badge" class="inline-block px-5 py-2.5 rounded-xl bg-[#d4a64a]/18 border border-[#f5d896]/70 text-lg font-bold text-[#f5d896] mb-6"></div>
+      <button id="clue-continue" type="button" class="btn-brass w-full py-3 px-6 rounded-xl text-base">
+        Повернутися на карту міста →
+      </button>
+    </div>
+  </div>
+
+  <!-- Detective's Geometry Notebook (Free Reference Book) Modal -->
+  <div id="notebook-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/82 backdrop-blur-sm">
+    <div class="victorian-panel rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-[#d4a64a]/35 flex items-center justify-between gap-3 bg-[#17110c]/95">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#d4a64a]/20 border border-[#f5d896]/60 flex items-center justify-center text-xl">📓</div>
+          <div>
+            <h3 class="font-display text-2xl sm:text-3xl font-bold text-[#f5d896] leading-none">Записник Детектива (Геометрія, 7 клас)</h3>
+            <p class="text-xs text-emerald-300/90 mt-1">✦ Безкоштовний довідник — бали репутації не знімаються</p>
+          </div>
+        </div>
+        <button id="notebook-close" type="button" class="w-9 h-9 rounded-lg btn-dark-brass text-lg font-bold flex items-center justify-center shrink-0" aria-label="Закрити записник">✕</button>
+      </div>
+
+      <div class="px-4 py-2.5 bg-[#110d09] border-b border-[#d4a64a]/25 flex flex-wrap gap-2">
+        <button type="button" data-tab="segments" class="nb-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">Відрізки і кути</button>
+        <button type="button" data-tab="angles" class="nb-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">Суміжні й вертикальні</button>
+        <button type="button" data-tab="parallel" class="nb-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">Паралельні прямі</button>
+        <button type="button" data-tab="triangles" class="nb-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">Трикутники</button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto">
+        <div id="notebook-content" class="dossier-paper rounded-xl p-4 sm:p-6 text-sm sm:text-base space-y-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!--
+    ЯК ПІДКЛЮЧИТИ ВЛАСНИЙ MP3-ФАЙЛ ПРИ ПУБЛІКАЦІЇ НА GITHUB PAGES:
+    1. Завантажте трек (наприклад, detective_theme.mp3) у ту саму папку, що й цей файл.
+    2. Розкоментуйте рядок нижче:
+    <audio id="custom-bg-music" src="detective_theme.mp3" loop preload="auto"></audio>
+    3. У скрипті нижче змініть USE_CUSTOM_MP3 = false на USE_CUSTOM_MP3 = true.
+  -->
+
+  <script>
+    /* =========================================================================
+       1. SOUND EFFECTS & VICTORIAN NOIR AMBIENT MUSIC (Web Audio API)
+       ========================================================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function getCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+
+      function playTone(freq, duration, type = 'sine', volume = 0.075, delay = 0) {
+        if (!enabled) return;
+        const c = getCtx();
+        if (!c) return;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+        gain.gain.setValueAtTime(0.0001, c.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(volume, c.currentTime + delay + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(c.currentTime + delay);
+        osc.stop(c.currentTime + delay + duration + 0.02);
+      }
+
+      return {
+        toggle: () => {
+          enabled = !enabled;
+          if (enabled) playTone(520, 0.08, 'triangle', 0.05);
+          return enabled;
+        },
+        click: () => playTone(340, 0.055, 'triangle', 0.05),
+        locked: () => playTone(150, 0.13, 'square', 0.03),
+        error: () => {
+          playTone(185, 0.16, 'sawtooth', 0.045, 0);
+          playTone(145, 0.22, 'sawtooth', 0.045, 0.1);
+        },
+        hint: () => {
+          playTone(415, 0.14, 'sine', 0.06, 0);
+          playTone(554, 0.18, 'sine', 0.06, 0.08);
+        },
+        unlock: () => {
+          [392.0, 493.88, 587.33, 783.99].forEach((n, i) => playTone(n, 0.35, 'triangle', 0.075, i * 0.085));
+        },
+        victory: () => {
+          [440, 554.37, 659.25, 880, 830.61, 880, 1108.73].forEach((n, i) => playTone(n, 0.42, 'triangle', 0.08, i * 0.11));
+        }
+      };
+    })();
+
+    const AmbientMusic = (() => {
+      const USE_CUSTOM_MP3 = false;
+      let ctx = null;
+      let masterGain = null;
+      let stepTimer = null;
+      let step = 0;
+      let isPlaying = false;
+      let enabled = true;
+
+      // Victorian Detective Soundtrack in C Harmonic Minor:
+      // Walking pizzicato bassline (16-step investigative loop)
+      const PIZZ_BASS = [
+        130.81, null, 155.56, null, 196.00, null, 155.56, null,
+        138.59, null, 174.61, null, 196.00, null, 123.47, null
+      ];
+      // Alternate bar bassline for subtle musical progression
+      const PIZZ_BASS_ALT = [
+        130.81, null, 196.00, null, 207.65, null, 196.00, null,
+        174.61, null, 155.56, null, 146.83, null, 123.47, null
+      ];
+
+      // Sparse harpsichord / antique piano detective motifs (C harmonic minor)
+      const MOTIFS = [
+        [523.25, null, null, 622.25, null, 587.33, null, null, 493.88, null, null, null, 523.25, null, null, null],
+        [392.00, null, 415.30, null, 392.00, null, null, null, 349.23, null, 311.13, null, 293.66, null, null, null],
+        [null, null, 622.25, null, null, 587.33, 523.25, null, 493.88, null, null, 392.00, null, null, null, null]
+      ];
+      let currentMotif = 0;
+
+      // Subtle antique pocket-watch tick-tock
+      function playTick(isAccent) {
+        if (!ctx || !masterGain) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isAccent ? 1850 : 1380, now);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.025);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(isAccent ? 0.09 : 0.05, now + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 0.04);
+      }
+
+      // Plucked double-bass / cello pizzicato
+      function playPizzicato(freq) {
+        if (!ctx || !masterGain || !freq) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(620, now);
+        filter.frequency.exponentialRampToValueAtTime(180, now + 0.35);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.38, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 0.45);
+      }
+
+      // Antique harpsichord / parlor piano pluck for mystery melody
+      function playHarpsichord(freq) {
+        if (!ctx || !masterGain || !freq) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now);
+
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(freq * 2.2, now);
+        filter.Q.setValueAtTime(1.6, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 0.9);
+      }
+
+      function tickStep() {
+        if (!isPlaying || !enabled) return;
+        const barStep = step % 16;
+        const barNum = Math.floor(step / 16);
+
+        // Pocket-watch tick on every beat (even steps)
+        if (barStep % 2 === 0) {
+          playTick(barStep % 4 === 0);
+        }
+
+        // Sneaking pizzicato walking bass
+        const bassLine = barNum % 2 === 0 ? PIZZ_BASS : PIZZ_BASS_ALT;
+        if (bassLine[barStep]) {
+          playPizzicato(bassLine[barStep]);
+        }
+
+        // Play detective motif on alternate bars with breathing room
+        if (barNum % 2 === 1) {
+          const note = MOTIFS[currentMotif][barStep];
+          if (note) playHarpsichord(note);
+        }
+
+        if (barStep === 15 && barNum % 2 === 1) {
+          currentMotif = (currentMotif + 1) % MOTIFS.length;
+        }
+        step++;
+      }
+
+      function start() {
+        if (!enabled || isPlaying) return;
+        if (USE_CUSTOM_MP3) {
+          const el = document.getElementById('custom-bg-music');
+          if (el) {
+            el.volume = 0.25;
+            el.play().catch(() => {});
+            isPlaying = true;
+          }
+          return;
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!ctx) ctx = new AudioCtx();
+        if (ctx.state === 'suspended') ctx.resume();
+
+        masterGain = ctx.createGain();
+        masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        masterGain.gain.linearRampToValueAtTime(0.16, ctx.currentTime + 1.2);
+        masterGain.connect(ctx.destination);
+
+        isPlaying = true;
+        step = 0;
+        tickStep();
+        // ~92 BPM eighth-note grid (325 ms per step)
+        stepTimer = setInterval(tickStep, 325);
+      }
+
+      function stop() {
+        if (!isPlaying) return;
+        isPlaying = false;
+        if (USE_CUSTOM_MP3) {
+          const el = document.getElementById('custom-bg-music');
+          if (el) el.pause();
+          return;
+        }
+        if (stepTimer) {
+          clearInterval(stepTimer);
+          stepTimer = null;
+        }
+        if (masterGain && ctx) {
+          const now = ctx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+          masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.3);
+        }
+      }
+
+      function toggle() {
+        enabled = !enabled;
+        if (enabled) start(); else stop();
+        return enabled;
+      }
+
+      return { start, stop, toggle };
+    })();
+
+    /* =========================================================================
+       2. FOG & GASLIGHT EMBERS CANVAS
+       ========================================================================= */
+    const FogCanvas = (() => {
+      const canvas = document.getElementById('fog-canvas');
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      let embers = [];
+      let bursts = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+
+      function init() {
+        resize();
+        window.addEventListener('resize', resize);
+        embers = Array.from({ length: 46 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2 + 0.6,
+          vy: -(Math.random() * 0.25 + 0.06),
+          vx: (Math.random() - 0.5) * 0.2,
+          phase: Math.random() * Math.PI * 2
+        }));
+        loop();
+      }
+
+      function burst(x = w / 2, y = h / 2, count = 55) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = Math.random() * 4.2 + 1.2;
+          bursts.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.2,
+            r: Math.random() * 2.8 + 1.2,
+            life: 1,
+            decay: Math.random() * 0.02 + 0.012
+          });
+        }
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, w, h);
+        for (const e of embers) {
+          e.x += e.vx;
+          e.y += e.vy;
+          e.phase += 0.018;
+          if (e.y < -8) { e.y = h + 8; e.x = Math.random() * w; }
+          if (e.x < -8) e.x = w + 8;
+          if (e.x > w + 8) e.x = -8;
+          const a = 0.2 + 0.35 * (0.5 + 0.5 * Math.sin(e.phase));
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(245, 210, 130, ${a.toFixed(3)})`;
+          ctx.fill();
+        }
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const b = bursts[i];
+          b.x += b.vx;
+          b.y += b.vy;
+          b.vy += 0.06;
+          b.life -= b.decay;
+          if (b.life <= 0) { bursts.splice(i, 1); continue; }
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(253, 224, 130, ${b.life.toFixed(3)})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      return { init, burst };
+    })();
+
+    /* =========================================================================
+       3. GEOMETRY DIAGRAMS (Crisp inline SVGs for the Detective Dossiers)
+       ========================================================================= */
+    const DIAGRAMS = {
+      segment: `
+        <svg viewBox="0 0 260 64" class="w-60 h-auto shrink-0">
+          <line x1="22" y1="34" x2="238" y2="34" stroke="#22170f" stroke-width="2.5"/>
+          <circle cx="22" cy="34" r="4" fill="#7f1d1d"/>
+          <circle cx="152" cy="34" r="4" fill="#7f1d1d"/>
+          <circle cx="238" cy="34" r="4" fill="#7f1d1d"/>
+          <text x="22" y="55" text-anchor="middle" font-size="13" font-weight="700" fill="#22170f">A</text>
+          <text x="152" y="55" text-anchor="middle" font-size="13" font-weight="700" fill="#22170f">B</text>
+          <text x="238" y="55" text-anchor="middle" font-size="13" font-weight="700" fill="#22170f">C</text>
+          <text x="87" y="21" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7f1d1d">14 см</text>
+          <text x="195" y="21" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7f1d1d">9 см</text>
+        </svg>`,
+      bisector: `
+        <svg viewBox="0 0 264 136" class="w-64 h-auto shrink-0">
+          <!-- Rays from O(34, 114): OA at 0°, OK at 32°, OB at 64° -->
+          <line x1="34" y1="114" x2="236" y2="114" stroke="#22170f" stroke-width="2.4"/>
+          <line x1="34" y1="114" x2="182" y2="21" stroke="#991b1b" stroke-width="2.2" stroke-dasharray="5 3"/>
+          <line x1="34" y1="114" x2="81" y2="19" stroke="#22170f" stroke-width="2.4"/>
+          <circle cx="34" cy="114" r="3.5" fill="#22170f"/>
+          <!-- Equal angle arcs (r = 44) -->
+          <path d="M 78 114 A 44 44 0 0 0 71.3 90.7" fill="none" stroke="#991b1b" stroke-width="2"/>
+          <path d="M 71.3 90.7 A 44 44 0 0 0 53.3 74.4" fill="none" stroke="#991b1b" stroke-width="2"/>
+          <!-- Outer blue arc for whole ∠AOB (r = 98) -->
+          <path d="M 132 114 A 98 98 0 0 0 77 25.9" fill="none" stroke="#1e3a8a" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <!-- Vertex & Ray Labels -->
+          <text x="20" y="122" font-size="13" font-weight="700" fill="#22170f">O</text>
+          <text x="242" y="118" font-size="13" font-weight="700" fill="#22170f">A</text>
+          <text x="190" y="23" font-size="13" font-weight="700" fill="#991b1b">K</text>
+          <text x="72" y="14" font-size="13" font-weight="700" fill="#22170f">B</text>
+          <!-- Angle Measure Labels (clear of all lines and arcs) -->
+          <text x="90" y="103" font-size="12.5" font-weight="700" fill="#991b1b">34°</text>
+          <text x="150" y="80" font-size="12.5" font-weight="700" fill="#1e3a8a">∠AOB = ?</text>
+        </svg>`,
+      midpoint: `
+        <svg viewBox="0 0 260 76" class="w-60 h-auto shrink-0">
+          <!-- Whole segment dimension -->
+          <path d="M 24 26 L 24 19 L 236 19 L 236 26" fill="none" stroke="#7f1d1d" stroke-width="1.5"/>
+          <text x="130" y="14" text-anchor="middle" font-size="12" font-weight="700" fill="#7f1d1d">CD = 38 см</text>
+          <!-- Main segment -->
+          <line x1="24" y1="42" x2="236" y2="42" stroke="#22170f" stroke-width="2.5"/>
+          <circle cx="24" cy="42" r="4" fill="#22170f"/>
+          <circle cx="130" cy="42" r="4" fill="#991b1b"/>
+          <circle cx="236" cy="42" r="4" fill="#22170f"/>
+          <!-- Equal half tick marks -->
+          <line x1="77" y1="36" x2="77" y2="48" stroke="#991b1b" stroke-width="2"/>
+          <line x1="183" y1="36" x2="183" y2="48" stroke="#991b1b" stroke-width="2"/>
+          <text x="24" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#22170f">C</text>
+          <text x="130" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">M</text>
+          <text x="236" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#22170f">D</text>
+          <text x="77" y="67" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">?</text>
+        </svg>`,
+      supplementary: `
+        <svg viewBox="0 0 240 100" class="w-56 h-auto shrink-0">
+          <line x1="20" y1="82" x2="220" y2="82" stroke="#22170f" stroke-width="2.5"/>
+          <line x1="120" y1="82" x2="150.4" y2="16.7" stroke="#22170f" stroke-width="2.5"/>
+          <circle cx="120" cy="82" r="3" fill="#22170f"/>
+          <!-- 65° arc (r = 28) -->
+          <path d="M 148 82 A 28 28 0 0 0 131.8 56.6" fill="none" stroke="#991b1b" stroke-width="2.2"/>
+          <!-- 115° arc (r = 34) -->
+          <path d="M 86 82 A 34 34 0 0 1 134.4 51.2" fill="none" stroke="#1e3a8a" stroke-width="2.2" stroke-dasharray="4 2"/>
+          <text x="158" y="70" font-size="13" font-weight="700" fill="#991b1b">65°</text>
+          <text x="80" y="48" font-size="14" font-weight="700" fill="#1e3a8a">?</text>
+        </svg>`,
+      vertical: `
+        <svg viewBox="0 0 240 106" class="w-56 h-auto shrink-0">
+          <line x1="30" y1="13" x2="210" y2="93" stroke="#22170f" stroke-width="2.4"/>
+          <line x1="30" y1="93" x2="210" y2="13" stroke="#22170f" stroke-width="2.4"/>
+          <circle cx="120" cy="53" r="3" fill="#22170f"/>
+          <!-- Left acute angle (r = 34) -->
+          <path d="M 88.9 39.2 A 34 34 0 0 0 88.9 66.8" fill="none" stroke="#991b1b" stroke-width="2.2"/>
+          <!-- Right opposite vertical angle (r = 34) -->
+          <path d="M 151.1 39.2 A 34 34 0 0 1 151.1 66.8" fill="none" stroke="#1e3a8a" stroke-width="2.2" stroke-dasharray="4 2"/>
+          <text x="62" y="57" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">48°</text>
+          <text x="176" y="58" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">?</text>
+        </svg>`,
+      supplementaryRatio: `
+        <svg viewBox="0 0 240 100" class="w-56 h-auto shrink-0">
+          <line x1="20" y1="82" x2="220" y2="82" stroke="#22170f" stroke-width="2.5"/>
+          <line x1="120" y1="82" x2="174" y2="28" stroke="#22170f" stroke-width="2.5"/>
+          <circle cx="120" cy="82" r="3" fill="#22170f"/>
+          <!-- x arc (45°, r = 30) -->
+          <path d="M 150 82 A 30 30 0 0 0 141.2 60.8" fill="none" stroke="#1e3a8a" stroke-width="2.2"/>
+          <!-- 3x arc (135°, r = 36) -->
+          <path d="M 84 82 A 36 36 0 0 1 145.5 56.5" fill="none" stroke="#991b1b" stroke-width="2.2" stroke-dasharray="4 2"/>
+          <text x="162" y="72" font-size="13" font-weight="700" fill="#1e3a8a">x = ?</text>
+          <text x="76" y="48" font-size="13.5" font-weight="700" fill="#991b1b">3x</text>
+        </svg>`,
+      parallelAlt: `
+        <svg viewBox="0 0 260 130" class="w-64 h-auto shrink-0">
+          <line x1="18" y1="36" x2="232" y2="36" stroke="#22170f" stroke-width="2.3"/>
+          <line x1="18" y1="98" x2="232" y2="98" stroke="#22170f" stroke-width="2.3"/>
+          <line x1="163" y1="13.5" x2="102" y2="118.8" stroke="#7f1d1d" stroke-width="2.1"/>
+          <!-- Alternate interior acute angles (r = 22) -->
+          <path d="M 128 36 A 22 22 0 0 0 139 55" fill="none" stroke="#991b1b" stroke-width="2.2"/>
+          <path d="M 136 98 A 22 22 0 0 0 125 79" fill="none" stroke="#1e3a8a" stroke-width="2.2" stroke-dasharray="4 2"/>
+          <text x="242" y="40" font-size="13" font-weight="700" fill="#22170f">a</text>
+          <text x="242" y="102" font-size="13" font-weight="700" fill="#22170f">b</text>
+          <text x="172" y="18" font-size="13" font-weight="700" fill="#7f1d1d">c</text>
+          <text x="22" y="71" font-size="11.5" font-weight="700" fill="#5c421c">a ∥ b</text>
+          <text x="98" y="56" font-size="13" font-weight="700" fill="#991b1b">72°</text>
+          <text x="148" y="89" font-size="14" font-weight="700" fill="#1e3a8a">?</text>
+        </svg>`,
+      parallelSameSide: `
+        <svg viewBox="0 0 260 130" class="w-64 h-auto shrink-0">
+          <line x1="18" y1="36" x2="232" y2="36" stroke="#22170f" stroke-width="2.3"/>
+          <line x1="18" y1="98" x2="232" y2="98" stroke="#22170f" stroke-width="2.3"/>
+          <line x1="163" y1="13.5" x2="102" y2="118.8" stroke="#7f1d1d" stroke-width="2.1"/>
+          <!-- Same-side interior angles on right of transversal (r = 22) -->
+          <path d="M 139 55 A 22 22 0 0 0 172 36" fill="none" stroke="#991b1b" stroke-width="2.2"/>
+          <path d="M 136 98 A 22 22 0 0 0 125 79" fill="none" stroke="#1e3a8a" stroke-width="2.2" stroke-dasharray="4 2"/>
+          <text x="242" y="40" font-size="13" font-weight="700" fill="#22170f">a</text>
+          <text x="242" y="102" font-size="13" font-weight="700" fill="#22170f">b</text>
+          <text x="172" y="18" font-size="13" font-weight="700" fill="#7f1d1d">c</text>
+          <text x="22" y="71" font-size="11.5" font-weight="700" fill="#5c421c">a ∥ b</text>
+          <text x="172" y="62" font-size="13" font-weight="700" fill="#991b1b">125°</text>
+          <text x="148" y="89" font-size="14" font-weight="700" fill="#1e3a8a">?</text>
+        </svg>`,
+      parallelCorr: `
+        <svg viewBox="0 0 260 130" class="w-64 h-auto shrink-0">
+          <line x1="18" y1="36" x2="232" y2="36" stroke="#22170f" stroke-width="2.3"/>
+          <line x1="18" y1="98" x2="232" y2="98" stroke="#22170f" stroke-width="2.3"/>
+          <line x1="163" y1="13.5" x2="102" y2="118.8" stroke="#7f1d1d" stroke-width="2.1"/>
+          <!-- Corresponding obtuse angles: above lines, left of transversal (r = 22) -->
+          <path d="M 128 36 A 22 22 0 0 1 161 17" fill="none" stroke="#991b1b" stroke-width="2.2"/>
+          <path d="M 92 98 A 22 22 0 0 1 125 79" fill="none" stroke="#1e3a8a" stroke-width="2.2" stroke-dasharray="4 2"/>
+          <text x="242" y="40" font-size="13" font-weight="700" fill="#22170f">a</text>
+          <text x="242" y="102" font-size="13" font-weight="700" fill="#22170f">b</text>
+          <text x="172" y="18" font-size="13" font-weight="700" fill="#7f1d1d">c</text>
+          <text x="20" y="68" font-size="11.5" font-weight="700" fill="#5c421c">a ∥ b</text>
+          <text x="92" y="26" font-size="13" font-weight="700" fill="#991b1b">110°</text>
+          <text x="72" y="88" font-size="14" font-weight="700" fill="#1e3a8a">?</text>
+        </svg>`,
+      triAngles: `
+        <svg viewBox="0 0 240 128" class="w-56 h-auto shrink-0">
+          <polygon points="32,108 120,22 208,108" fill="rgba(212,166,74,0.14)" stroke="#22170f" stroke-width="2.3"/>
+          <!-- Angle arcs -->
+          <path d="M 56 108 A 24 24 0 0 0 49.2 91.2" fill="none" stroke="#991b1b" stroke-width="2"/>
+          <path d="M 104.3 37.4 A 22 22 0 0 0 135.7 37.4" fill="none" stroke="#991b1b" stroke-width="2"/>
+          <path d="M 184 108 A 24 24 0 0 1 190.8 91.2" fill="none" stroke="#1e3a8a" stroke-width="2" stroke-dasharray="4 2"/>
+          <text x="20" y="114" font-size="13" font-weight="700" fill="#22170f">A</text>
+          <text x="120" y="14" text-anchor="middle" font-size="13" font-weight="700" fill="#22170f">B</text>
+          <text x="220" y="114" font-size="13" font-weight="700" fill="#22170f">C</text>
+          <text x="64" y="101" font-size="12" font-weight="700" fill="#991b1b">50°</text>
+          <text x="120" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">65°</text>
+          <text x="166" y="101" font-size="13.5" font-weight="700" fill="#1e3a8a">?</text>
+        </svg>`,
+      triPerimeter: `
+        <svg viewBox="0 0 240 124" class="w-56 h-auto shrink-0">
+          <polygon points="120,16 66,98 174,98" fill="rgba(212,166,74,0.14)" stroke="#22170f" stroke-width="2.3"/>
+          <!-- Equal leg tick marks -->
+          <line x1="86" y1="53" x2="100" y2="61" stroke="#991b1b" stroke-width="2"/>
+          <line x1="154" y1="53" x2="140" y2="61" stroke="#991b1b" stroke-width="2"/>
+          <text x="68" y="57" text-anchor="end" font-size="12.5" font-weight="700" fill="#991b1b">10 см</text>
+          <text x="172" y="57" text-anchor="start" font-size="12.5" font-weight="700" fill="#991b1b">10 см</text>
+          <text x="120" y="116" text-anchor="middle" font-size="12.5" font-weight="700" fill="#22170f">7 см</text>
+          <text x="120" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">P = ?</text>
+        </svg>`,
+      triCongruent: `
+        <svg viewBox="0 0 300 114" class="w-72 h-auto shrink-0">
+          <!-- Triangle ABC -->
+          <polygon points="24,92 66,22 124,92" fill="rgba(212,166,74,0.14)" stroke="#22170f" stroke-width="2.2"/>
+          <line x1="40" y1="53" x2="52" y2="60" stroke="#991b1b" stroke-width="2"/>
+          <line x1="71" y1="86" x2="71" y2="98" stroke="#1e3a8a" stroke-width="1.8"/>
+          <line x1="77" y1="86" x2="77" y2="98" stroke="#1e3a8a" stroke-width="1.8"/>
+          <path d="M 46 92 A 22 22 0 0 0 35.6 73.3" fill="none" stroke="#15803d" stroke-width="2.2"/>
+          <text x="12" y="98" font-size="12.5" font-weight="700" fill="#22170f">A</text>
+          <text x="66" y="14" text-anchor="middle" font-size="12.5" font-weight="700" fill="#22170f">B</text>
+          <text x="133" y="98" font-size="12.5" font-weight="700" fill="#22170f">C</text>
+
+          <!-- Triangle KMN -->
+          <polygon points="174,92 216,22 274,92" fill="rgba(212,166,74,0.14)" stroke="#22170f" stroke-width="2.2"/>
+          <line x1="190" y1="53" x2="202" y2="60" stroke="#991b1b" stroke-width="2"/>
+          <line x1="221" y1="86" x2="221" y2="98" stroke="#1e3a8a" stroke-width="1.8"/>
+          <line x1="227" y1="86" x2="227" y2="98" stroke="#1e3a8a" stroke-width="1.8"/>
+          <path d="M 196 92 A 22 22 0 0 0 185.6 73.3" fill="none" stroke="#15803d" stroke-width="2.2"/>
+          <text x="162" y="98" font-size="12.5" font-weight="700" fill="#22170f">K</text>
+          <text x="216" y="14" text-anchor="middle" font-size="12.5" font-weight="700" fill="#22170f">M</text>
+          <text x="283" y="98" font-size="12.5" font-weight="700" fill="#22170f">N</text>
+        </svg>`,
+      isosceles: `
+        <svg viewBox="0 0 230 130" class="w-56 h-auto mx-auto">
+          <polygon points="115,20 38,112 192,112" fill="rgba(212,166,74,0.16)" stroke="#22170f" stroke-width="2.4"/>
+          <!-- Equal side tick marks -->
+          <line x1="70" y1="62" x2="84" y2="70" stroke="#991b1b" stroke-width="2.2"/>
+          <line x1="160" y1="62" x2="146" y2="70" stroke="#991b1b" stroke-width="2.2"/>
+          <!-- Angle arcs at B and A -->
+          <path d="M 100.9 36.9 A 22 22 0 0 0 129.1 36.9" fill="none" stroke="#991b1b" stroke-width="2"/>
+          <path d="M 62 112 A 24 24 0 0 0 53.4 93.6" fill="none" stroke="#1e3a8a" stroke-width="2" stroke-dasharray="4 2"/>
+          <text x="115" y="13" text-anchor="middle" font-size="13" font-weight="700" fill="#22170f">B</text>
+          <text x="25" y="118" text-anchor="middle" font-size="13" font-weight="700" fill="#22170f">A</text>
+          <text x="205" y="118" text-anchor="middle" font-size="13" font-weight="700" fill="#22170f">C</text>
+          <text x="115" y="58" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991b1b">∠B</text>
+          <text x="92" y="104" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a">∠A = ?</text>
+        </svg>`
+    };
+
+    /* =========================================================================
+       4. DETECTIVE CASE DATA (7th Grade Geometry — 1st Semester)
+       ========================================================================= */
+    const LOCATIONS = {
+      1: {
+        id: 1,
+        name: 'Стара Ратуша',
+        topic: 'Відрізки, кути та бісектриса',
+        notebookTab: 'segments',
+        clueName: 'Лупа Детектива',
+        clueIcon: '🔎',
+        clueKey: 'A',
+        clueVal: 15,
+        requires: [],
+        unlocksText: 'Сліди викрадача розходяться! На карті відкрилися дві нові будівлі: «Старий Вокзал» та «Антикварна Крамниця».',
+        story: 'Біля годинникової вежі Ратуші знайдено уривок креслення з місця злочину. Обчисліть три невідомі величини, щоб розшифрувати перший доказ.',
+        type: 'inputs',
+        tasks: [
+          {
+            label: 'Довжина відрізка (см)',
+            text: 'Точка B лежить на відрізку AC. Відомо, що AB = 14 см, BC = 9 см. Знайдіть довжину відрізка AC.',
+            diagram: DIAGRAMS.segment,
+            answer: 23,
+            unit: 'см'
+          },
+          {
+            label: 'Бісектриса кута (°)',
+            text: 'Промінь OK — бісектриса кута AOB. Якщо ∠AOK = 34°, знайдіть градусну міру ∠AOB.',
+            diagram: DIAGRAMS.bisector,
+            answer: 68,
+            unit: '°'
+          },
+          {
+            label: 'Середина відрізка (см)',
+            text: 'Точка M — середина відрізка CD. Якщо CD = 38 см, знайдіть довжину відрізка CM.',
+            diagram: DIAGRAMS.midpoint,
+            answer: 19,
+            unit: 'см'
+          }
+        ],
+        hints: [
+          'Завдання 1: Якщо точка B лежить між A і C, то AC = AB + BC = 14 + 9 = 23 см.',
+          'Завдання 2: Бісектриса ділить кут навпіл, тому весь кут удвічі більший за половину: 34° · 2 = 68°.',
+          'Завдання 3: Середина ділить відрізок на дві рівні частини: 38 : 2 = 19 см.'
+        ]
+      },
+      2: {
+        id: 2,
+        name: 'Старий Вокзал',
+        topic: 'Суміжні та вертикальні кути',
+        notebookTab: 'angles',
+        clueName: 'Квиток Експреса',
+        clueIcon: '🎫',
+        clueKey: 'B',
+        clueVal: 25,
+        requires: [1],
+        unlocksText: 'Ви знайшли залізничний квиток! Дослідіть також «Антикварну Крамницю», щоб отримати доступ до «Міського Архіву».',
+        story: 'Свідок бачив підозрілу постать на пероні біля перехрестя колій. Визначте невідомі кути, щоб установити напрямок втечі.',
+        type: 'inputs',
+        tasks: [
+          {
+            label: 'Суміжні кути (°)',
+            text: 'Один із двох суміжних кутів дорівнює 65°. Знайдіть величину другого суміжного кута.',
+            diagram: DIAGRAMS.supplementary,
+            answer: 115,
+            unit: '°'
+          },
+          {
+            label: 'Вертикальні кути (°)',
+            text: 'При перетині двох прямих один із кутів дорівнює 48°. Знайдіть вертикальний йому кут.',
+            diagram: DIAGRAMS.vertical,
+            answer: 48,
+            unit: '°'
+          },
+          {
+            label: 'Задача на суміжні кути (°)',
+            text: 'Один із суміжних кутів у 3 рази більший за інший. Знайдіть менший із цих кутів.',
+            diagram: DIAGRAMS.supplementaryRatio,
+            answer: 45,
+            unit: '°'
+          }
+        ],
+        hints: [
+          'Завдання 1: Сума суміжних кутів завжди дорівнює 180°. Отже: 180° − 65° = 115°.',
+          'Завдання 2: Вертикальні кути завжди рівні між собою! Отже, відповідь — 48°.',
+          'Завдання 3: Позначте менший кут через x, тоді більший 3x. Маємо x + 3x = 180° → 4x = 180° → x = 45°.'
+        ]
+      },
+      3: {
+        id: 3,
+        name: 'Антикварна Крамниця',
+        topic: 'Паралельні прямі та січна',
+        notebookTab: 'parallel',
+        clueName: 'Записка Антиквара',
+        clueIcon: '🕯️',
+        clueKey: 'C',
+        clueVal: 40,
+        requires: [1],
+        unlocksText: 'Антиквар передав зашифровану записку! Коли перевірите й «Старий Вокзал», відчиняться двері «Міського Архіву».',
+        story: 'На прилавку старої крамниці лежить мапа двох паралельних проспектів, перетнутих вузьким провулком. Оберіть правильні відповіді.',
+        type: 'choice',
+        tasks: [
+          {
+            label: '1. Прямі a і b паралельні, c — січна. Один із внутрішніх різносторонніх кутів дорівнює 72°. Чому дорівнює інший внутрішній різносторонній кут?',
+            diagram: DIAGRAMS.parallelAlt,
+            options: ['108°', '72°', '18°', '144°'],
+            correct: 1
+          },
+          {
+            label: '2. Прямі a і b паралельні. Один із внутрішніх односторонніх кутів дорівнює 125°. Знайдіть другий внутрішній односторонній кут.',
+            diagram: DIAGRAMS.parallelSameSide,
+            options: ['125°', '65°', '55°', '45°'],
+            correct: 2
+          },
+          {
+            label: '3. При перетині паралельних прямих a і b січною c один із відповідних кутів дорівнює 110°. Чому дорівнює інший відповідний кут?',
+            diagram: DIAGRAMS.parallelCorr,
+            options: ['70°', '90°', '110°', '20°'],
+            correct: 2
+          }
+        ],
+        hints: [
+          'Завдання 1: При паралельних прямих внутрішні різносторонні кути рівні між собою (72°).',
+          'Завдання 2: Сума внутрішніх односторонніх кутів при паралельних прямих дорівнює 180°. Отже, 180° − 125° = 55°.',
+          'Завдання 3: Відповідні кути при паралельних прямих завжди рівні між собою (110°).'
+        ]
+      },
+      4: {
+        id: 4,
+        name: 'Міський Архів',
+        topic: 'Трикутники та ознаки їхньої рівності',
+        notebookTab: 'triangles',
+        clueName: 'Схема Особняка',
+        clueIcon: '📜',
+        clueKey: 'D',
+        clueVal: 10,
+        requires: [2, 3],
+        unlocksText: 'Усі 4 докази зібрано! Ви визначили схованку викрадача — тепер шлях до «Особняка на Пагорбі» відкрито!',
+        story: 'У запилених папках Архіву зберігаються креслення старовинних особняків із трикутними фронтонами. Розв’яжіть три завдання, щоб знайти адресу злочинця.',
+        type: 'choice',
+        tasks: [
+          {
+            label: '1. У трикутнику ABC відомо, що ∠A = 50°, ∠B = 65°. Знайдіть градусну міру кута C.',
+            diagram: DIAGRAMS.triAngles,
+            options: ['55°', '65°', '75°', '85°'],
+            correct: 1
+          },
+          {
+            label: '2. У рівнобедреному трикутнику бічна сторона дорівнює 10 см, а основа — 7 см. Знайдіть його периметр.',
+            diagram: DIAGRAMS.triPerimeter,
+            options: ['17 см', '24 см', '27 см', '30 см'],
+            correct: 2
+          },
+          {
+            label: '3. У трикутниках ABC і KMN відомо: AB = KM, AC = KN, ∠A = ∠K. За якою ознакою рівності вони рівні?',
+            diagram: DIAGRAMS.triCongruent,
+            options: [
+              'За I ознакою (дві сторони і кут між ними)',
+              'За II ознакою (сторона і два прилеглі кути)',
+              'За III ознакою (три сторони)',
+              'Недостатньо даних'
+            ],
+            correct: 0
+          }
+        ],
+        hints: [
+          'Завдання 1: Сума кутів будь-якого трикутника дорівнює 180°. Отже: 180° − (50° + 65°) = 65°.',
+          'Завдання 2: У рівнобедреному трикутнику дві бічні сторони рівні: P = 10 + 10 + 7 = 27 см.',
+          'Завдання 3: Кут A міститься між сторонами AB і AC, а кут K — між KM і KN. Це перша ознака рівності трикутників.'
+        ]
+      },
+      5: {
+        id: 5,
+        name: 'Особняк на Пагорбі',
+        topic: 'Фінальне розслідування • Сейф викрадача',
+        notebookTab: 'triangles',
+        clueName: 'Золотий Секстант',
+        clueIcon: '🧭',
+        clueKey: 'CODE',
+        clueVal: 60,
+        requires: [4],
+        story: 'Ви проникли до кабінету викрадача! «Золотий Секстант» сховано в сейфі, на дверцятах якого викарбувано рівнобедрений трикутник ABC (AB = BC). Застосуйте всі чотири зібрані докази, щоб підібрати код!',
+        type: 'final',
+        hints: [
+          'Крок 1: Знайдіть кут при вершині B: ∠B = A + B + C = 15 + 25 + 40 = 80°.',
+          'Крок 2: У рівнобедреному трикутнику кути при основі рівні, а сума всіх кутів 180°. Отже: ∠A = (180° − 80°) : 2 = 50°.',
+          'Крок 3: Додайте до знайденого кута ∠A значення доказу D: 50 + 10 = 60.'
+        ]
+      }
+    };
+
+    /* =========================================================================
+       5. APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      screen: 'start', // 'start' | 'map' | 'victory'
+      playerName: '',
+      score: 100,
+      hintsUsed: 0,
+      locHintIdx: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+      solvedLocs: [],
+      elapsedSeconds: 0,
+      timerInterval: null,
+      activeLocId: null,
+      choiceSelections: {}
+    };
+
+    function isSolved(id) {
+      return state.solvedLocs.includes(id);
+    }
+
+    function isAvailable(id) {
+      if (isSolved(id)) return true;
+      return LOCATIONS[id].requires.every(r => state.solvedLocs.includes(r));
+    }
+
+    function getStatus(id) {
+      if (isSolved(id)) return 'solved';
+      if (isAvailable(id)) return 'available';
+      return 'locked';
+    }
+
+    /* =========================================================================
+       6. TIMER, HUD & TOAST
+       ========================================================================= */
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.timerInterval = setInterval(() => {
+        state.elapsedSeconds++;
+        const el = document.getElementById('hud-timer');
+        if (el) el.textContent = formatTime(state.elapsedSeconds);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3300);
+    }
+
+    function updateHUD() {
+      const hud = document.getElementById('hud');
+      if (state.screen !== 'map') {
+        hud.classList.add('hidden');
+        return;
+      }
+      hud.classList.remove('hidden');
+      document.getElementById('hud-score').textContent = state.score;
+      document.getElementById('hud-timer').textContent = formatTime(state.elapsedSeconds);
+      document.getElementById('hud-progress-text').textContent = `${state.solvedLocs.length} / 5`;
+
+      const cluesEl = document.getElementById('hud-clues');
+      cluesEl.innerHTML = [1, 2, 3, 4].map(id => {
+        const loc = LOCATIONS[id];
+        const unlocked = isSolved(id);
+        return `
+          <div class="px-2.5 py-1 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-all ${
+            unlocked
+              ? 'bg-emerald-500/15 border-emerald-300/70 text-emerald-200'
+              : 'bg-white/5 border-white/15 text-white/35'
+          }" title="${unlocked ? loc.clueName + ': ' + loc.clueKey + ' = ' + loc.clueVal : 'Доказ ще не знайдено'}">
+            <span>${unlocked ? loc.clueIcon : '◇'}</span>
+            <span>${unlocked ? `${loc.clueKey} = ${loc.clueVal}` : `${loc.clueKey} = ?`}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       7. SCREENS: START, OLD CITY MAP, VICTORY
+       ========================================================================= */
+    function navigateTo(screen) {
+      state.screen = screen;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (screen === 'start') renderStartScreen();
+      else if (screen === 'map') renderMapScreen();
+      else if (screen === 'victory') {
+        stopTimer();
+        renderVictoryScreen();
+      }
+      updateHUD();
+    }
+
+    /* ---------- START SCREEN (Victorian Newspaper / Case Brief) ---------- */
+    function renderStartScreen() {
+      const container = document.getElementById('screen-container');
+      container.innerHTML = `
+        <section class="victorian-panel rounded-2xl max-w-2xl w-full p-6 sm:p-10 text-center fade-in">
+          <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-[#d4a64a]/15 border-2 border-[#d4a64a]/75 mb-5 shadow-lg">
+            <!-- Detective Magnifying Glass SVG -->
+            <svg class="w-11 h-11 text-[#f5d896]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="10.5" cy="10.5" r="6.5"/>
+              <path d="M15.5 15.5L21 21" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M8 9.5a2.5 2.5 0 0 1 3-2" stroke-linecap="round" opacity="0.7"/>
+            </svg>
+          </div>
+          <p class="text-xs sm:text-sm uppercase tracking-[0.26em] text-amber-300/90 font-semibold mb-2">
+            Детективний квест • Геометрія, 7 клас • 1894 рік
+          </p>
+          <h1 class="font-display text-4xl sm:text-5xl font-bold text-[#f5d896] gaslight-glow mb-4 leading-tight">
+            Справа Туманного Міста
+          </h1>
+          <p class="text-sm sm:text-base text-[#e6dac4] leading-relaxed mb-6">
+            Уночі з Міського Музею було викрадено безцінний <strong>«Золотий Секстант»</strong>.
+            Злочинець залишив по собі лише старовинну карту міста із зашифрованими геометричними позначками.
+            Досліджуйте старовинні будівлі, розгадуйте геометричні докази та викрийте схованку в Особняку на Пагорбі!
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left mb-7">
+            <div class="p-3.5 rounded-xl bg-white/5 border border-[#d4a64a]/25">
+              <div class="text-[#f5d896] font-bold text-sm mb-1">🏛 Старе місто</div>
+              <p class="text-xs text-[#d6c9b0]">Інтерактивна карта з 5 вікторіанськими будівлями.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-[#d4a64a]/25">
+              <div class="text-[#f5d896] font-bold text-sm mb-1">📐 Теми І семестру</div>
+              <p class="text-xs text-[#d6c9b0]">Відрізки, кути, паралельні прямі та трикутники.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-[#d4a64a]/25">
+              <div class="text-[#f5d896] font-bold text-sm mb-1">📓 Записник</div>
+              <p class="text-xs text-[#d6c9b0]">Безкоштовний довідник із теоремами та схемами.</p>
+            </div>
+          </div>
+
+          <div class="max-w-sm mx-auto mb-6 text-left">
+            <label for="player-name" class="block text-xs uppercase tracking-wider text-[#d4a64a] font-semibold mb-1.5">
+              Ім’я детектива (необов’язково)
+            </label>
+            <input
+              id="player-name"
+              type="text"
+              maxlength="30"
+              placeholder="Наприклад: Інспектор Артем або 7-А"
+              value="${state.playerName}"
+              class="w-full px-4 py-3 rounded-xl bg-[#140f0b] border border-[#d4a64a]/50 text-[#f5ecd8] placeholder-[#8f806a] focus:outline-none focus:border-[#f5d896]"
+            />
+          </div>
+
+          <button id="start-btn" type="button" class="btn-brass px-8 py-3.5 rounded-xl text-base sm:text-lg tracking-wide w-full sm:w-auto">
+            Розгорнути карту міста →
+          </button>
+        </section>
+      `;
+
+      document.getElementById('start-btn').addEventListener('click', () => {
+        SoundFX.unlock();
+        AmbientMusic.start();
+        state.playerName = document.getElementById('player-name').value.trim();
+        startTimer();
+        navigateTo('map');
+      });
+    }
+
+    /* ---------- INTERACTIVE 19TH CENTURY OLD CITY MAP ---------- */
+    function renderMapScreen() {
+      const container = document.getElementById('screen-container');
+      const s1 = getStatus(1);
+      const s2 = getStatus(2);
+      const s3 = getStatus(3);
+      const s4 = getStatus(4);
+      const s5 = getStatus(5);
+
+      // Hand-drawn ink & watercolor styles per building state
+      function bStyle(status) {
+        if (status === 'solved') {
+          return {
+            ink: '#1e3a28',
+            roof: '#5a7d64',
+            wall: '#f5ebd6',
+            window: '#d1fae5',
+            plaqueBg: '#edf5ec',
+            plaqueBorder: '#2d6a4f',
+            plaqueText: '#1b4332',
+            subText: '#2d6a4f',
+            opacity: 1
+          };
+        }
+        if (status === 'available') {
+          return {
+            ink: '#2a1c12',
+            roof: '#9e4736',
+            wall: '#fbf2dc',
+            window: '#fde68a',
+            plaqueBg: '#fbf3df',
+            plaqueBorder: '#991b1b',
+            plaqueText: '#2a1810',
+            subText: '#991b1b',
+            opacity: 1
+          };
+        }
+        return {
+          ink: '#6d5c49',
+          roof: '#b3a38d',
+          wall: '#e3d5b8',
+          window: '#cbbba0',
+          plaqueBg: '#e6d8bc',
+          plaqueBorder: '#8c7a62',
+          plaqueText: '#5c4d3c',
+          subText: '#786855',
+          opacity: 0.72
+        };
+      }
+
+      const st = { 1: bStyle(s1), 2: bStyle(s2), 3: bStyle(s3), 4: bStyle(s4), 5: bStyle(s5) };
+
+      function routeStyle(unlocked) {
+        return unlocked
+          ? 'stroke="#a3221a" stroke-width="3.2" class="trail-active"'
+          : 'stroke="#8c775c" stroke-width="2" stroke-dasharray="4 6" opacity="0.55"';
+      }
+
+      container.innerHTML = `
+        <div class="max-w-6xl w-full space-y-4 fade-in">
+          <!-- Detective Map Header -->
+          <div class="victorian-panel rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">🗺</span>
+              <div>
+                <h2 class="font-display text-2xl font-bold text-[#f5d896] leading-tight">Мальована карта Туманного Міста (1894)</h2>
+                <p class="text-xs sm:text-sm text-[#d6c9b0]">
+                  Натисніть на будівлю, обведену <span class="text-rose-300 font-semibold">червоним олівцем детектива</span>, щоб дослідити місце події.
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <span class="flex items-center gap-1.5 text-rose-300"><span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span> Слід відкрито</span>
+              <span class="flex items-center gap-1.5 text-emerald-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Досліджено</span>
+              <span class="flex items-center gap-1.5 text-stone-400"><span class="w-2.5 h-2.5 rounded-full bg-stone-500 inline-block"></span> Невідомо</span>
+            </div>
+          </div>
+
+          <!-- Authentic Hand-Drawn Vintage Parchment Street Map -->
+          <div class="parchment-map-wrap rounded-2xl p-2 sm:p-3.5 overflow-hidden">
+            <svg viewBox="0 0 960 560" class="w-full h-auto select-none rounded-xl" role="img" aria-label="Мальована старовинна карта Туманного Міста">
+              <defs>
+                <!-- Aged Paper Base Gradient -->
+                <radialGradient id="paper-base" cx="50%" cy="48%" r="68%">
+                  <stop offset="0%" stop-color="#f5e9cd"/>
+                  <stop offset="65%" stop-color="#e8d5ae"/>
+                  <stop offset="100%" stop-color="#cfb483"/>
+                </radialGradient>
+
+                <!-- Watercolor River Wash -->
+                <linearGradient id="river-wash" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#b5c7c9"/>
+                  <stop offset="50%" stop-color="#9fb6ba"/>
+                  <stop offset="100%" stop-color="#8da6ab"/>
+                </linearGradient>
+
+                <!-- Subtle Hand-Drawn Ink Wobble Filter -->
+                <filter id="ink-sketch" x="-3%" y="-3%" width="106%" height="106%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" result="noise"/>
+                  <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.7" xChannelSelector="R" yChannelSelector="G"/>
+                </filter>
+
+                <!-- Diagonal Engraving Hatching for City Blocks -->
+                <pattern id="block-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+                  <line x1="0" y1="0" x2="0" y2="7" stroke="#9e8560" stroke-width="1" opacity="0.48"/>
+                </pattern>
+
+                <!-- Park Stipple Wash -->
+                <radialGradient id="park-wash" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#bcc79e" stop-opacity="0.72"/>
+                  <stop offset="100%" stop-color="#bcc79e" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+
+              <!-- 1. Aged Parchment Sheet & Subtle Paper Fold Creases -->
+              <rect x="0" y="0" width="960" height="560" fill="url(#paper-base)"/>
+              <!-- Faint vintage tea stains -->
+              <circle cx="140" cy="95" r="78" fill="#c7a56e" opacity="0.14"/>
+              <circle cx="835" cy="465" r="95" fill="#b89358" opacity="0.16"/>
+              <circle cx="490" cy="285" r="120" fill="#fff8e7" opacity="0.22"/>
+              <!-- Paper fold lines -->
+              <line x1="320" y1="0" x2="320" y2="560" stroke="#9e8259" stroke-width="1" opacity="0.18"/>
+              <line x1="640" y1="0" x2="640" y2="560" stroke="#9e8259" stroke-width="1" opacity="0.18"/>
+              <line x1="0" y1="280" x2="960" y2="280" stroke="#9e8259" stroke-width="1" opacity="0.18"/>
+
+              <!-- 2. Hand-Drawn Double Cartographic Border -->
+              <g filter="url(#ink-sketch)">
+                <rect x="12" y="12" width="936" height="536" fill="none" stroke="#4a3520" stroke-width="2.5"/>
+                <rect x="19" y="19" width="922" height="522" fill="none" stroke="#6b4f32" stroke-width="1.2"/>
+              </g>
+
+              <!-- 3. Watercolor Parks & Topographic Hill Contours (East Bank) -->
+              <ellipse cx="385" cy="285" rx="76" ry="52" fill="url(#park-wash)"/>
+              <ellipse cx="835" cy="245" rx="108" ry="125" fill="url(#park-wash)"/>
+
+              <!-- Topographic Contour Lines on the Hill around the Manor -->
+              <g fill="none" stroke="#8c7350" stroke-width="1.1" stroke-dasharray="5 3" opacity="0.65" filter="url(#ink-sketch)">
+                <ellipse cx="835" cy="245" rx="92" ry="110"/>
+                <ellipse cx="835" cy="242" rx="72" ry="86"/>
+                <ellipse cx="835" cy="238" rx="52" ry="62"/>
+              </g>
+
+              <!-- 4. Hand-Drawn City Blocks (Engraved Hatched Polygons) -->
+              <g fill="url(#block-hatch)" stroke="#8c7350" stroke-width="1.1" opacity="0.82" filter="url(#ink-sketch)">
+                <polygon points="40,125 140,120 148,195 45,205"/>
+                <polygon points="42,235 126,232 120,305 38,302"/>
+                <polygon points="235,230 315,222 322,285 242,292"/>
+                <polygon points="248,318 332,315 338,378 255,382"/>
+                <polygon points="365,65 462,62 468,122 372,126"/>
+                <polygon points="370,350 426,348 424,395 365,392"/>
+                <polygon points="565,310 648,302 652,370 572,378"/>
+                <polygon points="568,408 665,402 668,482 574,486"/>
+                <polygon points="44,485 162,482 168,522 46,524"/>
+                <polygon points="230,478 355,475 358,520 232,522"/>
+              </g>
+
+              <!-- 5. Network of Hand-Drawn Old City Streets (White/Cream Inked Lanes) -->
+              <g fill="none" stroke="#6e563a" stroke-width="15" stroke-linecap="round" opacity="0.45" filter="url(#ink-sketch)">
+                <path d="M 30 218 Q 220 212, 370 202 T 690 212"/>
+                <path d="M 30 330 Q 210 318, 360 332 T 695 355"/>
+                <path d="M 190 40 Q 210 230, 175 535"/>
+                <path d="M 345 45 Q 352 260, 342 530"/>
+                <path d="M 520 45 Q 508 265, 518 530"/>
+              </g>
+              <g fill="none" stroke="#f7eed8" stroke-width="11" stroke-linecap="round" filter="url(#ink-sketch)">
+                <path d="M 30 218 Q 220 212, 370 202 T 690 212"/>
+                <path d="M 30 330 Q 210 318, 360 332 T 695 355"/>
+                <path d="M 190 40 Q 210 230, 175 535"/>
+                <path d="M 345 45 Q 352 260, 342 530"/>
+                <path d="M 520 45 Q 508 265, 518 530"/>
+              </g>
+
+              <!-- Curved Railway Line entering Old Station from North-West -->
+              <g filter="url(#ink-sketch)" opacity="0.8">
+                <path d="M 22 48 Q 130 62, 225 112" fill="none" stroke="#4a3723" stroke-width="4.5"/>
+                <path d="M 22 48 Q 130 62, 225 112" fill="none" stroke="#f3e6cc" stroke-width="2" stroke-dasharray="4 4"/>
+              </g>
+
+              <!-- 6. Winding Watercolor River (р. Імлиста) on East Side -->
+              <g filter="url(#ink-sketch)">
+                <path d="M 672 19 C 724 115, 652 210, 696 300 C 738 386, 668 465, 712 541 L 764 541 C 720 465, 790 386, 748 300 C 704 210, 776 115, 724 19 Z"
+                  fill="url(#river-wash)" stroke="#5c6e70" stroke-width="2"/>
+                <!-- Hand-drawn river ripples -->
+                <path d="M 704 95 Q 714 115 702 136 M 724 345 Q 736 370 722 396 M 716 458 Q 724 476 714 494"
+                  fill="none" stroke="#f5efe0" stroke-width="1.3" stroke-linecap="round" opacity="0.7"/>
+              </g>
+
+              <!-- Hand-Drawn Stone Arch Bridge across River -->
+              <g transform="translate(684, 194) rotate(12)" filter="url(#ink-sketch)">
+                <rect x="0" y="0" width="76" height="24" rx="2" fill="#d9c29c" stroke="#3d2b1a" stroke-width="2"/>
+                <line x1="4" y1="5" x2="72" y2="5" stroke="#5c4228" stroke-width="1" stroke-dasharray="6 3"/>
+                <line x1="4" y1="19" x2="72" y2="19" stroke="#5c4228" stroke-width="1" stroke-dasharray="6 3"/>
+              </g>
+
+              <!-- 7. Hand-Drawn Sketched Trees in Park & on the Hill -->
+              <g stroke="#3d4f32" stroke-width="1.2" fill="#9eb080" opacity="0.85" filter="url(#ink-sketch)">
+                ${[
+                  [372,268,9],[388,262,11],[403,275,8],[380,285,10],[396,292,9],
+                  [776,128,10],[895,128,11],[906,154,9],[784,364,10],[812,380,12],[884,358,11]
+                ].map(([tx, ty, tr]) => `
+                  <circle cx="${tx}" cy="${ty}" r="${tr}"/>
+                  <path d="M ${tx} ${ty + tr - 2} L ${tx} ${ty + tr + 5}" stroke="#4a3723" stroke-width="1.4"/>
+                `).join('')}
+              </g>
+
+              <!-- 8. Vintage Hand-Lettered Street & District Labels -->
+              <g fill="#5c462e" font-family="'Cormorant Garamond', Georgia, serif" font-style="italic" font-weight="700" opacity="0.82">
+                <text x="58" y="214" font-size="12.5">вул. Ліхтарна</text>
+                <text x="364" y="198" font-size="12.5">Туманний проспект</text>
+                <text x="358" y="308" font-size="12" fill="#465938">Міський сквер</text>
+                <text x="726" y="425" font-size="13.5" fill="#435a5e" transform="rotate(-78 726 425)">р. Імлиста</text>
+                <text x="838" y="96" text-anchor="middle" font-size="12.5">Старий Пагорб</text>
+                <text x="72" y="88" font-size="11.5" transform="rotate(14 72 88)">Залізниця</text>
+              </g>
+
+              <!-- 9. Ornate Vintage Title Banner (Top Right) & Compass Rose + Scale (Bottom Right) -->
+              <g transform="translate(738, 28)" filter="url(#ink-sketch)">
+                <rect x="0" y="0" width="194" height="44" fill="#f3e6c8" stroke="#4a3520" stroke-width="1.8"/>
+                <rect x="4" y="4" width="186" height="36" fill="none" stroke="#8c6d3f" stroke-width="0.9"/>
+                <text x="97" y="20" text-anchor="middle" fill="#2a1b0e" font-family="'Cormorant Garamond', serif" font-size="13" font-weight="700" letter-spacing="1">ПЛАНЪ МІСТА</text>
+                <text x="97" y="34" text-anchor="middle" fill="#7a5426" font-size="9" font-weight="600" letter-spacing="1.2">1894 Р. • СПРАВА №7</text>
+              </g>
+
+              <!-- Antique Ink Compass Rose & Scale Bar (Bottom Right) -->
+              <g transform="translate(866, 486)" opacity="0.82">
+                <circle r="26" fill="none" stroke="#5c4228" stroke-width="1" stroke-dasharray="3 2"/>
+                <polygon points="0,-28 4,-4 28,0 4,4 0,28 -4,4 -28,0 -4,-4" fill="#5c4228" opacity="0.22" stroke="#3d2b1a" stroke-width="1.1"/>
+                <polygon points="0,-28 4,-4 0,0" fill="#7f1d1d"/>
+                <text x="0" y="-32" text-anchor="middle" fill="#3d2b1a" font-family="'Cormorant Garamond', serif" font-size="11" font-weight="700">Пн</text>
+                <!-- Scale Bar -->
+                <g transform="translate(-108, 22)">
+                  <line x1="0" y1="0" x2="64" y2="0" stroke="#3d2b1a" stroke-width="1.5"/>
+                  <line x1="0" y1="-4" x2="0" y2="4" stroke="#3d2b1a" stroke-width="1.5"/>
+                  <line x1="32" y1="-3" x2="32" y2="3" stroke="#3d2b1a" stroke-width="1.2"/>
+                  <line x1="64" y1="-4" x2="64" y2="4" stroke="#3d2b1a" stroke-width="1.5"/>
+                  <text x="32" y="-6" text-anchor="middle" fill="#4a3520" font-size="8.5" font-weight="600">100 сажнів</text>
+                </g>
+              </g>
+
+              <!-- ============================================================
+                   10. DETECTIVE'S RED INK / THREAD INVESTIGATION ROUTES
+                   (Organic layout: 1 BL -> 2 TL & 3 BC -> 4 CN -> 5 East Hill)
+                   ============================================================ -->
+              <!-- Trail 1 -> 2 (Town Hall to Old Station) -->
+              <path d="M 155 342 C 165 268, 200 225, 240 186" fill="none" stroke-linecap="round" ${routeStyle(isSolved(1))}/>
+              <!-- Trail 1 -> 3 (Town Hall to Antique Shop) -->
+              <path d="M 218 418 C 300 434, 345 438, 412 426" fill="none" stroke-linecap="round" ${routeStyle(isSolved(1))}/>
+              <!-- Trail 2 -> 4 (Old Station to City Archive) -->
+              <path d="M 326 146 C 405 142, 445 154, 494 166" fill="none" stroke-linecap="round" ${routeStyle(isSolved(2))}/>
+              <!-- Trail 3 -> 4 (Antique Shop to City Archive) -->
+              <path d="M 498 370 C 520 312, 534 270, 554 228" fill="none" stroke-linecap="round" ${routeStyle(isSolved(3))}/>
+              <!-- Trail 4 -> 5 (City Archive across Stone Bridge to Hill Manor) -->
+              <path d="M 628 184 C 685 194, 725 208, 774 228" fill="none" stroke-linecap="round" ${routeStyle(isSolved(4))}/>
+
+              <!-- ============================================================
+                   BUILDING 1: СТАРА РАТУША (Bottom-Left — Engraved Clock Tower)
+                   ============================================================ -->
+              <g class="city-building state-${s1}" data-loc="1" transform="translate(148, 396)" opacity="${st[1].opacity}">
+                ${s1 === 'available' ? `
+                  <ellipse cx="0" cy="-6" rx="64" ry="52" fill="none" stroke="#b91c1c" stroke-width="2.4" stroke-dasharray="10 4" class="pulse-pencil"/>
+                  <ellipse cx="0" cy="-6" rx="60" ry="48" fill="none" stroke="#991b1b" stroke-width="2" filter="url(#ink-sketch)"/>
+                ` : ''}
+                <!-- Hand-drawn Ink Building -->
+                <g filter="url(#ink-sketch)">
+                  <ellipse cx="0" cy="24" rx="52" ry="12" fill="#8c7350" opacity="0.28"/>
+                  <rect x="-44" y="-22" width="88" height="44" fill="${st[1].wall}" stroke="${st[1].ink}" stroke-width="2"/>
+                  <polygon points="-50,-22 -28,-40 28,-40 50,-22" fill="${st[1].roof}" stroke="${st[1].ink}" stroke-width="1.8"/>
+                  <!-- Clock Tower -->
+                  <rect x="-15" y="-68" width="30" height="90" fill="${st[1].wall}" stroke="${st[1].ink}" stroke-width="2"/>
+                  <polygon points="-19,-68 0,-94 19,-68" fill="${st[1].roof}" stroke="${st[1].ink}" stroke-width="1.8"/>
+                  <circle cx="0" cy="-48" r="9.5" fill="#fffdf5" stroke="${st[1].ink}" stroke-width="1.5"/>
+                  <path d="M 0 -48 L 0 -54 M 0 -48 L 5 -46" stroke="${st[1].ink}" stroke-width="1.5" stroke-linecap="round"/>
+                  <!-- Windows & Arch Door -->
+                  <rect x="-35" y="-12" width="10" height="16" rx="5" fill="${st[1].window}" stroke="${st[1].ink}" stroke-width="1.2"/>
+                  <rect x="25" y="-12" width="10" height="16" rx="5" fill="${st[1].window}" stroke="${st[1].ink}" stroke-width="1.2"/>
+                  <path d="M -7 22 V 2 A 7 7 0 0 1 7 2 V 22 Z" fill="#4a3520" stroke="${st[1].ink}" stroke-width="1.4"/>
+                </g>
+                <!-- Vintage Ribbon Label -->
+                <rect x="-66" y="30" width="132" height="34" rx="4" fill="${st[1].plaqueBg}" stroke="${st[1].plaqueBorder}" stroke-width="1.6"/>
+                <text x="0" y="45" text-anchor="middle" fill="${st[1].plaqueText}" font-family="'Cormorant Garamond', serif" font-size="13.5" font-weight="700">1. Стара Ратуша</text>
+                <text x="0" y="58" text-anchor="middle" fill="${st[1].subText}" font-size="9.5" font-weight="700">${s1 === 'solved' ? '✓ Доказ A = 15' : '🔎 Оглянути'}</text>
+              </g>
+
+              <!-- ============================================================
+                   BUILDING 2: СТАРИЙ ВОКЗАЛ (Top-Left — Engraved Train Shed)
+                   ============================================================ -->
+              <g class="city-building state-${s2}" data-loc="2" transform="translate(262, 134)" opacity="${st[2].opacity}">
+                ${s2 === 'available' ? `
+                  <ellipse cx="0" cy="-4" rx="66" ry="48" fill="none" stroke="#b91c1c" stroke-width="2.4" stroke-dasharray="10 4" class="pulse-pencil"/>
+                  <ellipse cx="0" cy="-4" rx="62" ry="44" fill="none" stroke="#991b1b" stroke-width="2" filter="url(#ink-sketch)"/>
+                ` : ''}
+                <g filter="url(#ink-sketch)">
+                  <ellipse cx="0" cy="24" rx="56" ry="11" fill="#8c7350" opacity="0.26"/>
+                  <!-- Steam puff -->
+                  <path d="M 38 -42 Q 44 -52 54 -50 Q 60 -56 68 -52" fill="none" stroke="#8c7a62" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+                  <rect x="31" y="-42" width="10" height="26" fill="${st[2].wall}" stroke="${st[2].ink}" stroke-width="1.6"/>
+                  <!-- Arched Station Roof -->
+                  <path d="M -48 22 V -14 A 48 28 0 0 1 48 -14 V 22 Z" fill="${st[2].wall}" stroke="${st[2].ink}" stroke-width="2"/>
+                  <path d="M -48 -14 A 48 28 0 0 1 48 -14" fill="none" stroke="${st[2].roof}" stroke-width="5"/>
+                  <path d="M -32 -8 A 32 18 0 0 1 32 -8 Z" fill="${st[2].window}" stroke="${st[2].ink}" stroke-width="1.4"/>
+                  <line x1="0" y1="-26" x2="0" y2="-8" stroke="${st[2].ink}" stroke-width="1.2"/>
+                  <line x1="-18" y1="-22" x2="0" y2="-8" stroke="${st[2].ink}" stroke-width="1.1"/>
+                  <line x1="18" y1="-22" x2="0" y2="-8" stroke="${st[2].ink}" stroke-width="1.1"/>
+                  <!-- Entrance Arches -->
+                  <rect x="-32" y="2" width="14" height="20" rx="7" fill="${st[2].window}" stroke="${st[2].ink}" stroke-width="1.2"/>
+                  <rect x="-8" y="0" width="16" height="22" rx="8" fill="#4a3520" stroke="${st[2].ink}" stroke-width="1.3"/>
+                  <rect x="18" y="2" width="14" height="20" rx="7" fill="${st[2].window}" stroke="${st[2].ink}" stroke-width="1.2"/>
+                </g>
+                <rect x="-66" y="28" width="132" height="34" rx="4" fill="${st[2].plaqueBg}" stroke="${st[2].plaqueBorder}" stroke-width="1.6"/>
+                <text x="0" y="43" text-anchor="middle" fill="${st[2].plaqueText}" font-family="'Cormorant Garamond', serif" font-size="13.5" font-weight="700">2. Старий Вокзал</text>
+                <text x="0" y="56" text-anchor="middle" fill="${st[2].subText}" font-size="9.5" font-weight="700">${s2 === 'solved' ? '✓ Доказ B = 25' : (s2 === 'available' ? '🔎 Досліджувати' : '🔒 Зачинено')}</text>
+              </g>
+
+              <!-- ============================================================
+                   BUILDING 3: АНТИКВАРНА КРАМНИЦЯ (Bottom-Center — Victorian Shop)
+                   ============================================================ -->
+              <g class="city-building state-${s3}" data-loc="3" transform="translate(476, 412)" opacity="${st[3].opacity}">
+                ${s3 === 'available' ? `
+                  <ellipse cx="0" cy="-6" rx="66" ry="50" fill="none" stroke="#b91c1c" stroke-width="2.4" stroke-dasharray="10 4" class="pulse-pencil"/>
+                  <ellipse cx="0" cy="-6" rx="62" ry="46" fill="none" stroke="#991b1b" stroke-width="2" filter="url(#ink-sketch)"/>
+                ` : ''}
+                <g filter="url(#ink-sketch)">
+                  <ellipse cx="0" cy="24" rx="52" ry="11" fill="#8c7350" opacity="0.26"/>
+                  <rect x="-44" y="-26" width="88" height="48" fill="${st[3].wall}" stroke="${st[3].ink}" stroke-width="2"/>
+                  <!-- Mansard Roof -->
+                  <polygon points="-50,-26 -36,-50 36,-50 50,-26" fill="${st[3].roof}" stroke="${st[3].ink}" stroke-width="1.8"/>
+                  <rect x="-10" y="-44" width="20" height="14" fill="${st[3].window}" stroke="${st[3].ink}" stroke-width="1.3"/>
+                  <!-- Striped Awning -->
+                  <polygon points="-48,-2 48,-2 43,-12 -43,-12" fill="#8c2d23" stroke="${st[3].ink}" stroke-width="1.3"/>
+                  <!-- Upper Windows -->
+                  <rect x="-32" y="-22" width="13" height="10" fill="${st[3].window}" stroke="${st[3].ink}" stroke-width="1.1"/>
+                  <rect x="-6" y="-22" width="13" height="10" fill="${st[3].window}" stroke="${st[3].ink}" stroke-width="1.1"/>
+                  <rect x="20" y="-22" width="13" height="10" fill="${st[3].window}" stroke="${st[3].ink}" stroke-width="1.1"/>
+                  <!-- Display Window & Door -->
+                  <rect x="-36" y="4" width="38" height="14" fill="${st[3].window}" stroke="${st[3].ink}" stroke-width="1.3"/>
+                  <rect x="14" y="2" width="18" height="20" fill="#4a3520" stroke="${st[3].ink}" stroke-width="1.3"/>
+                </g>
+                <rect x="-78" y="28" width="156" height="34" rx="4" fill="${st[3].plaqueBg}" stroke="${st[3].plaqueBorder}" stroke-width="1.6"/>
+                <text x="0" y="43" text-anchor="middle" fill="${st[3].plaqueText}" font-family="'Cormorant Garamond', serif" font-size="13" font-weight="700">3. Антикварна Крамниця</text>
+                <text x="0" y="56" text-anchor="middle" fill="${st[3].subText}" font-size="9.5" font-weight="700">${s3 === 'solved' ? '✓ Доказ C = 40' : (s3 === 'available' ? '🔎 Досліджувати' : '🔒 Зачинено')}</text>
+              </g>
+
+              <!-- ============================================================
+                   BUILDING 4: МІСЬКИЙ АРХІВ (Center-North — Columned Facade)
+                   ============================================================ -->
+              <g class="city-building state-${s4}" data-loc="4" transform="translate(566, 168)" opacity="${st[4].opacity}">
+                ${s4 === 'available' ? `
+                  <ellipse cx="0" cy="-6" rx="68" ry="50" fill="none" stroke="#b91c1c" stroke-width="2.4" stroke-dasharray="10 4" class="pulse-pencil"/>
+                  <ellipse cx="0" cy="-6" rx="64" ry="46" fill="none" stroke="#991b1b" stroke-width="2" filter="url(#ink-sketch)"/>
+                ` : ''}
+                <g filter="url(#ink-sketch)">
+                  <ellipse cx="0" cy="24" rx="58" ry="11" fill="#8c7350" opacity="0.26"/>
+                  <rect x="-52" y="14" width="104" height="8" fill="#d9c6a3" stroke="${st[4].ink}" stroke-width="1.5"/>
+                  <rect x="-46" y="-24" width="92" height="38" fill="${st[4].wall}" stroke="${st[4].ink}" stroke-width="2"/>
+                  <polygon points="-54,-24 0,-56 54,-24" fill="${st[4].roof}" stroke="${st[4].ink}" stroke-width="1.9"/>
+                  <circle cx="0" cy="-35" r="5" fill="${st[4].window}" stroke="${st[4].ink}" stroke-width="1.2"/>
+                  ${[-36, -16, 10, 30].map(cx => `
+                    <rect x="${cx}" y="-22" width="6" height="36" fill="#f7eed8" stroke="${st[4].ink}" stroke-width="1.2"/>
+                  `).join('')}
+                  <rect x="-7" y="-6" width="14" height="20" fill="#4a3520" stroke="${st[4].ink}" stroke-width="1.2"/>
+                </g>
+                <rect x="-68" y="28" width="136" height="34" rx="4" fill="${st[4].plaqueBg}" stroke="${st[4].plaqueBorder}" stroke-width="1.6"/>
+                <text x="0" y="43" text-anchor="middle" fill="${st[4].plaqueText}" font-family="'Cormorant Garamond', serif" font-size="13.5" font-weight="700">4. Міський Архів</text>
+                <text x="0" y="56" text-anchor="middle" fill="${st[4].subText}" font-size="9.5" font-weight="700">${s4 === 'solved' ? '✓ Доказ D = 10' : (s4 === 'available' ? '🔎 Досліджувати' : '🔒 Потрібні 2 і 3')}</text>
+              </g>
+
+              <!-- ============================================================
+                   BUILDING 5: ОСОБНЯК НА ПАГОРБІ (East Hill — Gothic Manor)
+                   ============================================================ -->
+              <g class="city-building state-${s5}" data-loc="5" transform="translate(838, 244)" opacity="${st[5].opacity}">
+                ${s5 === 'available' ? `
+                  <ellipse cx="0" cy="-12" rx="68" ry="56" fill="none" stroke="#b91c1c" stroke-width="2.6" stroke-dasharray="10 4" class="pulse-pencil"/>
+                  <ellipse cx="0" cy="-12" rx="64" ry="52" fill="none" stroke="#991b1b" stroke-width="2.2" filter="url(#ink-sketch)"/>
+                ` : ''}
+                <g filter="url(#ink-sketch)">
+                  <ellipse cx="0" cy="24" rx="58" ry="12" fill="#8c7350" opacity="0.3"/>
+                  <rect x="-46" y="-22" width="92" height="44" fill="${st[5].wall}" stroke="${st[5].ink}" stroke-width="2"/>
+                  <polygon points="-50,-22 -30,-46 -10,-22" fill="${st[5].roof}" stroke="${st[5].ink}" stroke-width="1.7"/>
+                  <polygon points="10,-22 30,-46 50,-22" fill="${st[5].roof}" stroke="${st[5].ink}" stroke-width="1.7"/>
+                  <!-- Central Gothic Turret -->
+                  <rect x="-14" y="-56" width="28" height="78" fill="${st[5].wall}" stroke="${st[5].ink}" stroke-width="2"/>
+                  <polygon points="-18,-56 0,-90 18,-56" fill="${st[5].roof}" stroke="${st[5].ink}" stroke-width="1.9"/>
+                  <!-- Gothic Arched Windows -->
+                  <rect x="-36" y="-12" width="10" height="18" rx="5" fill="${st[5].window}" stroke="${st[5].ink}" stroke-width="1.2"/>
+                  <rect x="26" y="-12" width="10" height="18" rx="5" fill="${st[5].window}" stroke="${st[5].ink}" stroke-width="1.2"/>
+                  <rect x="-5" y="-42" width="10" height="16" rx="5" fill="${st[5].window}" stroke="${st[5].ink}" stroke-width="1.2"/>
+                  <path d="M -8 22 V 0 A 8 8 0 0 1 8 0 V 22 Z" fill="#3a2818" stroke="${st[5].ink}" stroke-width="1.4"/>
+                </g>
+                <rect x="-74" y="28" width="148" height="34" rx="4" fill="${st[5].plaqueBg}" stroke="${s5 === 'available' ? '#991b1b' : st[5].plaqueBorder}" stroke-width="1.8"/>
+                <text x="0" y="43" text-anchor="middle" fill="${st[5].plaqueText}" font-family="'Cormorant Garamond', serif" font-size="13" font-weight="700">5. Особняк (ФІНАЛ)</text>
+                <text x="0" y="56" text-anchor="middle" fill="${st[5].subText}" font-size="9.5" font-weight="700">${s5 === 'available' ? '✦ ВІДКРИТИ СЕЙФ' : '🔒 Зачинено'}</text>
+              </g>
+
+              <!-- ============================================================
+                   RED WAX SEALS ON LOCKED ROUTES
+                   ============================================================ -->
+              ${!isSolved(1) ? `
+                <g transform="translate(194, 260)"><circle r="11" fill="#8c1d18" stroke="#f5e9cd" stroke-width="1.6"/><text y="4" text-anchor="middle" font-size="10">🔒</text></g>
+                <g transform="translate(312, 433)"><circle r="11" fill="#8c1d18" stroke="#f5e9cd" stroke-width="1.6"/><text y="4" text-anchor="middle" font-size="10">🔒</text></g>
+              ` : ''}
+              ${!isSolved(2) ? `
+                <g transform="translate(414, 152)"><circle r="11" fill="#8c1d18" stroke="#f5e9cd" stroke-width="1.6"/><text y="4" text-anchor="middle" font-size="10">🔒</text></g>
+              ` : ''}
+              ${!isSolved(3) ? `
+                <g transform="translate(528, 298)"><circle r="11" fill="#8c1d18" stroke="#f5e9cd" stroke-width="1.6"/><text y="4" text-anchor="middle" font-size="10">🔒</text></g>
+              ` : ''}
+              ${!isSolved(4) ? `
+                <g transform="translate(718, 206)"><circle r="12" fill="#8c1d18" stroke="#f5e9cd" stroke-width="1.6"/><text y="4" text-anchor="middle" font-size="11">🔒</text></g>
+              ` : ''}
+            </svg>
+          </div>
+
+          <!-- Accessible Building Cards below Map (Mobile & Quick Access) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            ${[1, 2, 3, 4, 5].map(id => {
+              const loc = LOCATIONS[id];
+              const status = getStatus(id);
+              const cardCls = status === 'solved'
+                ? 'border-emerald-400/60 bg-emerald-500/10'
+                : status === 'available'
+                  ? 'border-amber-400/80 bg-amber-500/15 hover:bg-amber-500/25 cursor-pointer shadow-md'
+                  : 'border-white/10 bg-white/5 opacity-60 cursor-not-allowed';
+              const badgeText = status === 'solved'
+                ? '✓ Досліджено'
+                : status === 'available'
+                  ? '🔎 Доступно'
+                  : '🔒 Зачинено';
+              const badgeCls = status === 'solved'
+                ? 'text-emerald-300'
+                : status === 'available'
+                  ? 'text-amber-300'
+                  : 'text-stone-400';
+
+              return `
+                <button type="button" data-loc-card="${id}" class="loc-card text-left p-3.5 rounded-xl border transition-all ${cardCls}">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xl">${status === 'locked' ? '🔒' : loc.clueIcon}</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider ${badgeCls}">${badgeText}</span>
+                  </div>
+                  <div class="font-display text-lg font-bold text-[#f5d896] leading-snug">${loc.name}</div>
+                  <div class="text-[11px] text-[#d6c9b0] mt-0.5 line-clamp-1">${loc.topic}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      function handleLocClick(id) {
+        const status = getStatus(id);
+        if (status === 'locked') {
+          SoundFX.locked();
+          const reqNames = LOCATIONS[id].requires.map(r => `«${LOCATIONS[r].name}»`).join(' та ');
+          showToast(`🔒 Шлях запечатано! Спочатку дослідіть ${reqNames}.`);
+          return;
+        }
+        SoundFX.click();
+        openCaseModal(id);
+      }
+
+      document.querySelectorAll('.city-building').forEach(node => {
+        node.addEventListener('click', () => handleLocClick(parseInt(node.dataset.loc, 10)));
+      });
+      document.querySelectorAll('.loc-card').forEach(card => {
+        card.addEventListener('click', () => handleLocClick(parseInt(card.dataset.locCard, 10)));
+      });
+    }
+
+    /* =========================================================================
+       8. BUILDING INVESTIGATION MODAL
+       ========================================================================= */
+    function openCaseModal(locId) {
+      state.activeLocId = locId;
+      state.choiceSelections = {};
+      const loc = LOCATIONS[locId];
+      const alreadySolved = isSolved(locId);
+
+      document.getElementById('case-modal-icon').textContent = loc.clueIcon;
+      document.getElementById('case-modal-topic').textContent = loc.topic;
+      document.getElementById('case-modal-title').textContent = loc.name;
+
+      const body = document.getElementById('case-modal-body');
+
+      if (alreadySolved && locId !== 5) {
+        body.innerHTML = `
+          <div class="p-5 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-center space-y-2">
+            <div class="text-3xl">${loc.clueIcon}</div>
+            <h4 class="font-display text-2xl font-bold text-emerald-200">Цю локацію вже досліджено!</h4>
+            <p class="text-sm text-[#e6dac4]">Ви вже здобули доказ <strong>«${loc.clueName}»</strong>.</p>
+            <div class="inline-block mt-2 px-4 py-2 rounded-lg bg-[#d4a64a]/20 border border-[#f5d896]/60 text-[#f5d896] font-bold">
+              Число-доказ: ${loc.clueKey} = ${loc.clueVal}
+            </div>
+          </div>
+          <button type="button" id="close-solved-btn" class="btn-brass w-full py-3 rounded-xl text-base">Повернутися на карту</button>
+        `;
+        document.getElementById('close-solved-btn').addEventListener('click', closeCaseModal);
+        document.getElementById('case-modal').classList.remove('hidden');
+        return;
+      }
+
+      let challengeHTML = '';
+
+      if (loc.type === 'inputs') {
+        challengeHTML = `
+          <div class="dossier-paper rounded-xl p-4 sm:p-5 space-y-3.5">
+            ${loc.tasks.map((t, i) => `
+              <div class="p-3.5 rounded-xl bg-white/55 border border-[#a88038]/45 space-y-2.5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex items-start gap-3">
+                    <span class="w-7 h-7 rounded-full bg-[#2b1d12] text-[#f5d896] font-bold flex items-center justify-center shrink-0 text-sm mt-0.5">${i + 1}</span>
+                    <div>
+                      <div class="text-xs uppercase tracking-wider text-[#7a5216] font-bold mb-1">${t.label}</div>
+                      <div class="text-sm sm:text-base text-[#1f160d] font-medium leading-snug">${t.text}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+                    <input
+                      id="loc-input-${i}"
+                      type="number"
+                      placeholder="?"
+                      class="case-input w-24 h-11 rounded-lg text-center text-lg font-bold font-mono"
+                    />
+                    <span class="text-sm font-bold text-[#3d2511] w-6">${t.unit || ''}</span>
+                  </div>
+                </div>
+                ${t.diagram ? `<div class="flex justify-center pt-1">${t.diagram}</div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (loc.type === 'choice') {
+        challengeHTML = `
+          <div class="dossier-paper rounded-xl p-4 sm:p-5 space-y-4">
+            ${loc.tasks.map((t, i) => `
+              <div class="p-3.5 rounded-xl bg-white/55 border border-[#a88038]/45 space-y-3">
+                <div class="text-sm sm:text-base font-semibold text-[#22170f] leading-snug">${t.label}</div>
+                ${t.diagram ? `<div class="flex justify-center py-1">${t.diagram}</div>` : ''}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${t.options.map((opt, oi) => `
+                    <button
+                      type="button"
+                      data-task="${i}"
+                      data-opt="${oi}"
+                      class="choice-opt py-2.5 px-3 rounded-lg border-2 border-[#a88038]/45 bg-[#fcf8ec] text-[#22170f] text-sm font-semibold hover:border-[#2b1d12] transition-all text-left sm:text-center"
+                    >
+                      ${opt}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (loc.type === 'final') {
+        challengeHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            ${[1, 2, 3, 4].map(id => {
+              const az = LOCATIONS[id];
+              return `
+                <div class="p-3 rounded-xl bg-white/5 border border-[#d4a64a]/45 text-center">
+                  <div class="text-xl mb-1">${az.clueIcon}</div>
+                  <div class="text-[11px] text-[#d4a64a] font-semibold">${az.clueName}</div>
+                  <div class="text-base font-bold text-[#f5d896] mt-0.5">${az.clueKey} = ${az.clueVal}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="dossier-paper rounded-xl p-4 sm:p-6 space-y-4">
+            ${DIAGRAMS.isosceles}
+            <div class="space-y-2 text-sm sm:text-base text-[#22170f]">
+              <div class="p-3 rounded-lg bg-white/60 border border-[#a88038]/45">
+                <strong>Крок 1.</strong> Знайдіть кут при вершині рівнобедреного трикутника: <strong>∠B = A + B + C</strong> (у градусах).
+              </div>
+              <div class="p-3 rounded-lg bg-white/60 border border-[#a88038]/45">
+                <strong>Крок 2.</strong> Обчисліть кут при основі <strong>∠A</strong> цього рівнобедреного трикутника (AB = BC).
+              </div>
+              <div class="p-3 rounded-lg bg-white/60 border border-[#a88038]/45">
+                <strong>Крок 3.</strong> Код сейфа обчислюється за формулою: <strong>КОД = ∠A + D</strong>.
+              </div>
+            </div>
+            <div class="flex justify-center pt-1">
+              <input
+                id="final-vault-input"
+                type="number"
+                placeholder="Код сейфа..."
+                class="case-input w-52 py-2.5 px-4 rounded-xl text-center text-2xl font-bold font-mono"
+              />
+            </div>
+          </div>
+        `;
+      }
+
+      body.innerHTML = `
+        <p class="text-sm text-[#e6dac4] leading-relaxed">${loc.story}</p>
+        ${challengeHTML}
+        <div class="space-y-2.5">
+          <button id="case-check-btn" type="button" class="btn-brass w-full py-3.5 rounded-xl text-base tracking-wide">
+            ${locId === 5 ? 'Відкрити сейф і повернути Секстант!' : 'Перевірити докази та відкрити шлях'}
+          </button>
+          <div id="case-feedback" class="text-sm font-semibold text-center min-h-[1.25rem]"></div>
+        </div>
+        <div class="pt-2 border-t border-[#d4a64a]/25 space-y-2.5">
+          <div class="flex flex-wrap gap-2">
+            <button id="case-hint-btn" type="button" class="btn-dark-brass flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold"></button>
+            <button id="case-nb-btn" type="button" class="btn-dark-brass py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold">📓 Записник</button>
+          </div>
+          <div id="case-hints-list" class="space-y-2"></div>
+        </div>
+      `;
+
+      if (loc.type === 'choice') {
+        body.querySelectorAll('.choice-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            SoundFX.click();
+            const ti = parseInt(btn.dataset.task, 10);
+            const oi = parseInt(btn.dataset.opt, 10);
+            state.choiceSelections[ti] = oi;
+
+            body.querySelectorAll(`.choice-opt[data-task="${ti}"]`).forEach(b => {
+              const selected = parseInt(b.dataset.opt, 10) === oi;
+              b.className = `choice-opt py-2.5 px-3 rounded-lg border-2 text-sm font-semibold transition-all text-left sm:text-center ${
+                selected
+                  ? 'border-[#2b1d12] bg-[#2b1d12] text-[#f5d896] shadow-md scale-[1.01]'
+                  : 'border-[#a88038]/45 bg-[#fcf8ec] text-[#22170f] hover:border-[#2b1d12]'
+              }`;
+            });
+          });
+        });
+      }
+
+      document.getElementById('case-check-btn').addEventListener('click', () => verifyAnswer(locId));
+      document.getElementById('case-hint-btn').addEventListener('click', () => useHint(locId));
+      document.getElementById('case-nb-btn').addEventListener('click', () => openNotebook(loc.notebookTab));
+      renderHints(locId);
+
+      document.getElementById('case-modal').classList.remove('hidden');
+    }
+
+    function closeCaseModal() {
+      SoundFX.click();
+      document.getElementById('case-modal').classList.add('hidden');
+      state.activeLocId = null;
+    }
+
+    function verifyAnswer(locId) {
+      const loc = LOCATIONS[locId];
+      let isCorrect = false;
+
+      if (loc.type === 'inputs') {
+        isCorrect = loc.tasks.every((t, i) => {
+          const val = parseFloat(document.getElementById(`loc-input-${i}`).value);
+          return val === t.answer;
+        });
+      } else if (loc.type === 'choice') {
+        if (Object.keys(state.choiceSelections).length < loc.tasks.length) {
+          showCaseError('Оберіть варіант відповіді для кожного завдання!');
+          return;
+        }
+        isCorrect = loc.tasks.every((t, i) => state.choiceSelections[i] === t.correct);
+      } else if (loc.type === 'final') {
+        const val = parseFloat(document.getElementById('final-vault-input').value);
+        isCorrect = val === loc.clueVal;
+      }
+
+      if (isCorrect) {
+        if (!state.solvedLocs.includes(locId)) {
+          state.solvedLocs.push(locId);
+        }
+        document.getElementById('case-modal').classList.add('hidden');
+
+        if (locId === 5) {
+          SoundFX.victory();
+          FogCanvas.burst(window.innerWidth / 2, window.innerHeight / 3, 120);
+          navigateTo('victory');
+        } else {
+          SoundFX.unlock();
+          FogCanvas.burst();
+          openClueModal(locId);
+        }
+      } else {
+        showCaseError('Слід обірвався! Перевірте обчислення або зазирніть у «Записник Детектива».');
+      }
+    }
+
+    function showCaseError(msg) {
+      SoundFX.error();
+      const fb = document.getElementById('case-feedback');
+      const box = document.getElementById('case-modal-box');
+      if (fb) {
+        fb.textContent = msg;
+        fb.className = 'text-sm font-semibold text-center text-rose-300 min-h-[1.25rem]';
+      }
+      if (box) {
+        box.classList.remove('animate-shake');
+        void box.offsetWidth;
+        box.classList.add('animate-shake');
+      }
+    }
+
+    function useHint(locId) {
+      const hints = LOCATIONS[locId].hints;
+      if (state.locHintIdx[locId] >= hints.length) return;
+      SoundFX.hint();
+      state.locHintIdx[locId]++;
+      state.hintsUsed++;
+      state.score = Math.max(0, state.score - 5);
+      updateHUD();
+      renderHints(locId);
+    }
+
+    function renderHints(locId) {
+      const hints = LOCATIONS[locId].hints;
+      const shown = state.locHintIdx[locId];
+      const list = document.getElementById('case-hints-list');
+      const btn = document.getElementById('case-hint-btn');
+      if (!list || !btn) return;
+
+      list.innerHTML = hints.slice(0, shown).map(h => `
+        <div class="p-3 rounded-xl bg-[#d4a64a]/12 border border-[#d4a64a]/40 text-xs sm:text-sm text-[#f7ebd0] fade-in">
+          🕯️ ${h}
+        </div>
+      `).join('');
+
+      if (shown >= hints.length) {
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+        btn.textContent = 'Усі підказки відкрито';
+      } else {
+        btn.textContent = `💡 Підказка (-5 балів) [${shown}/${hints.length}]`;
+      }
+    }
+
+    function openClueModal(locId) {
+      const loc = LOCATIONS[locId];
+      document.getElementById('clue-icon').textContent = loc.clueIcon;
+      document.getElementById('clue-title').textContent = loc.clueName;
+      document.getElementById('clue-desc').textContent = loc.unlocksText;
+      document.getElementById('clue-badge').textContent = `Доказ для фіналу: ${loc.clueKey} = ${loc.clueVal}`;
+      document.getElementById('clue-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('clue-continue').addEventListener('click', () => {
+      SoundFX.click();
+      document.getElementById('clue-modal').classList.add('hidden');
+      renderMapScreen();
+      updateHUD();
+    });
+
+    /* ---------- VICTORY SCREEN (Vintage Gazette Front Page) ---------- */
+    function renderVictoryScreen() {
+      const container = document.getElementById('screen-container');
+      const nameDisplay = state.playerName ? state.playerName : 'Головний Детектив';
+
+      container.innerHTML = `
+        <section class="victorian-panel rounded-2xl max-w-2xl w-full p-6 sm:p-10 text-center fade-in">
+          <!-- Golden Sextant SVG Emblem -->
+          <div class="inline-flex items-center justify-center w-28 h-28 rounded-full bg-[#d4a64a]/15 border-2 border-[#f5d896] mb-5 shadow-2xl">
+            <svg class="w-20 h-20 text-[#f5d896]" viewBox="0 0 80 80" fill="none">
+              <path d="M40 16 L18 58 A44 44 0 0 0 62 58 Z" stroke="currentColor" stroke-width="2.4" fill="rgba(245,216,150,0.12)"/>
+              <circle cx="40" cy="16" r="4" fill="#fde68a"/>
+              <line x1="40" y1="16" x2="46" y2="62" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M24 55 A36 36 0 0 0 56 55" stroke="#d4a64a" stroke-width="1.6" stroke-dasharray="3 3"/>
+            </svg>
+          </div>
+          <p class="text-xs sm:text-sm uppercase tracking-[0.26em] text-amber-300 font-semibold mb-2">
+            Екстрений випуск міської газети!
+          </p>
+          <h1 class="font-display text-4xl sm:text-5xl font-bold text-[#f5d896] gaslight-glow mb-3">
+            Справу розкрито!
+          </h1>
+
+          <div class="dossier-paper rounded-2xl p-6 my-6 border-4 border-double border-[#8f6417]">
+            <p class="text-xs uppercase tracking-[0.22em] text-[#7a5216] font-bold mb-1">Подяка Міської Управи • 1894</p>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-[#22170f] mb-2">
+              Майстер Геометричної Дедукції
+            </h2>
+            <p class="text-sm text-[#4a3520] mb-2">Нагороджується</p>
+            <div class="font-display text-3xl font-bold text-[#7f1d1d] italic border-b border-[#a88038]/60 inline-block px-6 pb-1 mb-3">
+              ${nameDisplay}
+            </div>
+            <p class="text-xs sm:text-sm text-[#3d2511]">
+              за блискуче розкриття таємниці Туманного Міста, бездоганне знання відрізків, кутів, паралельних прямих і трикутників та повернення «Золотого Секстанта»!
+            </p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 mb-7">
+            <div class="p-3.5 rounded-xl bg-white/5 border border-[#d4a64a]/30">
+              <div class="text-xs text-[#d4a64a] uppercase font-semibold">Репутація</div>
+              <div class="text-2xl font-bold text-[#f5d896] mt-1">★ ${state.score}</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-[#d4a64a]/30">
+              <div class="text-xs text-[#d4a64a] uppercase font-semibold">Час</div>
+              <div class="text-2xl font-bold text-[#f5d896] font-mono mt-1">${formatTime(state.elapsedSeconds)}</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-[#d4a64a]/30">
+              <div class="text-xs text-[#d4a64a] uppercase font-semibold">Підказки</div>
+              <div class="text-2xl font-bold text-[#f5d896] mt-1">${state.hintsUsed}</div>
+            </div>
+          </div>
+
+          <button id="restart-btn" type="button" class="btn-brass px-8 py-3.5 rounded-xl text-base sm:text-lg">
+            Розслідувати ще раз
+          </button>
+        </section>
+      `;
+
+      document.getElementById('restart-btn').addEventListener('click', () => {
+        SoundFX.click();
+        state.score = 100;
+        state.hintsUsed = 0;
+        state.locHintIdx = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+        state.solvedLocs = [];
+        state.elapsedSeconds = 0;
+        navigateTo('start');
+      });
+    }
+
+    /* =========================================================================
+       9. DETECTIVE'S GEOMETRY NOTEBOOK (FREE REFERENCE)
+       ========================================================================= */
+    const NOTEBOOK_DATA = {
+      segments: `
+        <h4 class="font-display text-2xl font-bold text-[#3d2511] border-b border-[#a88038]/50 pb-1.5">Відрізки, кути та бісектриса</h4>
+        <ul class="space-y-2 list-disc pl-5">
+          <li><strong>Основна властивість довжини відрізка:</strong> якщо точка B лежить на відрізку AC, то <strong>AC = AB + BC</strong>.</li>
+          <li><strong>Середина відрізка:</strong> точка, яка ділить відрізок на дві рівні частини (CM = MD = CD : 2).</li>
+          <li><strong>Бісектриса кута:</strong> промінь, що виходить із вершини кута та ділить його на два рівні кути.</li>
+        </ul>
+      `,
+      angles: `
+        <h4 class="font-display text-2xl font-bold text-[#3d2511] border-b border-[#a88038]/50 pb-1.5">Суміжні та вертикальні кути</h4>
+        <ul class="space-y-2 list-disc pl-5">
+          <li><strong>Суміжні кути</strong> мають спільну сторону, а дві інші сторони є доповняльними променями. <strong>Сума суміжних кутів дорівнює 180°.</strong></li>
+          <li><strong>Вертикальні кути</strong> утворюються при перетині двох прямих (лежать один навпроти одного). <strong>Вертикальні кути рівні.</strong></li>
+          <li><strong>Перпендикулярні прямі</strong> перетинаються під прямим кутом <strong>90°</strong>.</li>
+        </ul>
+      `,
+      parallel: `
+        <h4 class="font-display text-2xl font-bold text-[#3d2511] border-b border-[#a88038]/50 pb-1.5">Паралельні прямі та січна</h4>
+        <p>Якщо дві паралельні прямі <strong>a ∥ b</strong> перетнути січною <strong>c</strong>, то:</p>
+        <ul class="space-y-2 list-disc pl-5">
+          <li><strong>Внутрішні різносторонні кути рівні.</strong></li>
+          <li><strong>Відповідні кути рівні.</strong></li>
+          <li><strong>Сума внутрішніх односторонніх кутів дорівнює 180°.</strong></li>
+        </ul>
+      `,
+      triangles: `
+        <h4 class="font-display text-2xl font-bold text-[#3d2511] border-b border-[#a88038]/50 pb-1.5">Трикутники</h4>
+        <ul class="space-y-2 list-disc pl-5">
+          <li><strong>Сума кутів трикутника</strong> завжди дорівнює <strong>180°</strong>.</li>
+          <li><strong>Рівнобедрений трикутник:</strong> дві бічні сторони рівні, а <strong>кути при основі рівні</strong>.</li>
+          <li><strong>Ознаки рівності трикутників:</strong>
+            <br/>• <strong>I ознака:</strong> за двома сторонами і кутом між ними.
+            <br/>• <strong>II ознака:</strong> за стороною і двома прилеглими до неї кутами.
+            <br/>• <strong>III ознака:</strong> за трьома сторонами.
+          </li>
+        </ul>
+      `
+    };
+
+    function openNotebook(tabKey = 'segments') {
+      SoundFX.click();
+      selectNotebookTab(tabKey);
+      document.getElementById('notebook-modal').classList.remove('hidden');
+    }
+
+    function selectNotebookTab(tabKey) {
+      document.getElementById('notebook-content').innerHTML = NOTEBOOK_DATA[tabKey] || NOTEBOOK_DATA.segments;
+      document.querySelectorAll('.nb-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabKey;
+        btn.className = `nb-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
+          active
+            ? 'bg-[#d4a64a] text-[#1a1106] shadow-sm'
+            : 'bg-white/5 text-[#e6dac4] hover:bg-[#d4a64a]/20 border border-[#d4a64a]/30'
+        }`;
+      });
+    }
+
+    /* =========================================================================
+       10. GLOBAL LISTENERS & INIT
+       ========================================================================= */
+    document.getElementById('music-toggle').addEventListener('click', e => {
+      const on = AmbientMusic.toggle();
+      e.currentTarget.querySelector('span').textContent = on ? '🎵' : '🔇';
+      e.currentTarget.classList.toggle('opacity-55', !on);
+    });
+
+    document.getElementById('sound-toggle').addEventListener('click', e => {
+      const on = SoundFX.toggle();
+      e.currentTarget.querySelector('span').textContent = on ? '🔊' : '🔇';
+      e.currentTarget.classList.toggle('opacity-55', !on);
+    });
+
+    document.getElementById('case-modal-close').addEventListener('click', closeCaseModal);
+    document.getElementById('case-modal').addEventListener('click', e => {
+      if (e.target.id === 'case-modal') closeCaseModal();
+    });
+
+    document.getElementById('notebook-btn').addEventListener('click', () => openNotebook('segments'));
+    document.getElementById('notebook-close').addEventListener('click', () => {
+      SoundFX.click();
+      document.getElementById('notebook-modal').classList.add('hidden');
+    });
+    document.getElementById('notebook-modal').addEventListener('click', e => {
+      if (e.target.id === 'notebook-modal') {
+        SoundFX.click();
+        document.getElementById('notebook-modal').classList.add('hidden');
+      }
+    });
+    document.querySelectorAll('.nb-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SoundFX.click();
+        selectNotebookTab(btn.dataset.tab);
+      });
+    });
+
+    window.addEventListener('load', () => {
+      FogCanvas.init();
+      navigateTo('start');
+    });
+  </script>
+</body>
+</html>
