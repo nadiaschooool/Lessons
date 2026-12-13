@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Майстерня Механічного Руху — Квест з фізики (7 клас)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Cyrillic Serif + Clean Sans + Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-workshop: #0b121b;
+      --bg-card: #121d2b;
+      --copper: #d9823b;
+      --copper-light: #fbd38d;
+      --cyan-lab: #38bdf8;
+      --emerald-lab: #34d399;
+      --parchment: #f4ead4;
+      --ink: #1d1610;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Montserrat', sans-serif;
+      background: radial-gradient(circle at 50% 15%, #182a3e 0%, #0d1622 58%, #060a11 100%);
+      color: #eef4fa;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Subtle Lab Grid Overlay */
+    .lab-grid {
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Floating Sparks & Dust Canvas */
+    #lab-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Copper & Slate Workshop Panel */
+    .workshop-panel {
+      background: linear-gradient(160deg, rgba(19, 31, 46, 0.95), rgba(10, 17, 26, 0.98));
+      border: 1px solid rgba(217, 130, 59, 0.45);
+      box-shadow:
+        0 18px 45px rgba(0, 0, 0, 0.72),
+        inset 0 0 28px rgba(217, 130, 59, 0.07);
+      position: relative;
+    }
+
+    .workshop-panel::before,
+    .workshop-panel::after {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-color: var(--copper);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .workshop-panel::before {
+      top: 8px;
+      left: 8px;
+      border-width: 2px 0 0 2px;
+    }
+    .workshop-panel::after {
+      bottom: 8px;
+      right: 8px;
+      border-width: 0 2px 2px 0;
+    }
+
+    /* Aged Research Log Parchment */
+    .log-paper {
+      background:
+        radial-gradient(circle at top left, rgba(255, 251, 238, 0.75), transparent 60%),
+        linear-gradient(180deg, #f6eee0 0%, #e7d8bc 100%);
+      color: var(--ink);
+      border: 2px solid #b88246;
+      box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.45),
+        inset 0 0 32px rgba(133, 82, 34, 0.2);
+    }
+
+    /* Vertical Physics Fractions */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0.12em 0.2em;
+      line-height: 1.25;
+      font-weight: 700;
+      font-size: 0.96em;
+    }
+    .frac .num {
+      padding: 0.2em 0.32em 0.14em;
+      border-bottom: 1.8px solid currentColor;
+    }
+    .frac .den {
+      padding: 0.28em 0.32em 0.08em;
+    }
+
+    /* Buttons */
+    .btn-copper {
+      background: linear-gradient(180deg, #f6ad55 0%, #d97724 55%, #9c4d12 100%);
+      color: #160e07;
+      border: 1px solid #fbd38d;
+      box-shadow: 0 6px 18px rgba(217, 130, 59, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      font-weight: 700;
+    }
+    .btn-copper:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(217, 130, 59, 0.5);
+    }
+    .btn-copper:active {
+      transform: translateY(1px);
+    }
+
+    .btn-dark-copper {
+      background: rgba(217, 130, 59, 0.12);
+      color: var(--copper-light);
+      border: 1px solid rgba(217, 130, 59, 0.45);
+      transition: all 0.2s ease;
+    }
+    .btn-dark-copper:hover {
+      background: rgba(217, 130, 59, 0.24);
+      border-color: var(--copper-light);
+    }
+
+    .lab-input {
+      background: linear-gradient(180deg, #0c1521 0%, #162436 50%, #0a121c 100%);
+      border: 2px solid rgba(217, 130, 59, 0.75);
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.7);
+      color: var(--copper-light);
+    }
+    .lab-input:focus {
+      outline: none;
+      border-color: var(--copper-light);
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.7), 0 0 12px rgba(251, 211, 141, 0.35);
+    }
+
+    .copper-glow {
+      text-shadow: 0 0 18px rgba(246, 173, 85, 0.42);
+    }
+
+    /* Interactive Workshop Stations in 3D Room */
+    .workshop-station {
+      transition: filter 0.28s ease;
+    }
+    .workshop-station.state-available {
+      cursor: pointer;
+    }
+    .workshop-station.state-available:hover {
+      filter: drop-shadow(0 0 16px rgba(56, 189, 248, 0.85));
+    }
+    .workshop-station.state-solved {
+      cursor: pointer;
+    }
+    .workshop-station.state-solved:hover {
+      filter: drop-shadow(0 0 13px rgba(52, 211, 153, 0.72));
+    }
+    .workshop-station.state-locked {
+      cursor: not-allowed;
+    }
+
+    @keyframes pulseBeacon {
+      0% { transform: scale(0.9); opacity: 0.92; }
+      75% { transform: scale(1.28); opacity: 0; }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+    .pulse-beacon {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseBeacon 2.3s infinite ease-out;
+    }
+
+    @keyframes gearSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .gear-spin {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: gearSpin 18s linear infinite;
+    }
+    .gear-spin-rev {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: gearSpin 13s linear infinite reverse;
+    }
+
+    @keyframes pendulumSwing {
+      0%, 100% { transform: rotate(-16deg); }
+      50% { transform: rotate(16deg); }
+    }
+    .pendulum-swing {
+      transform-box: fill-box;
+      transform-origin: top center;
+      animation: pendulumSwing 2.6s ease-in-out infinite;
+    }
+
+    @keyframes cartSlide {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(16px); }
+    }
+    .cart-slide {
+      animation: cartSlide 3.2s ease-in-out infinite;
+    }
+
+    @keyframes wireFlow {
+      to { stroke-dashoffset: -24; }
+    }
+    .wire-active {
+      stroke-dasharray: 7 5;
+      animation: wireFlow 1.4s linear infinite;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeInUp 0.4s ease forwards;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body>
+  <!-- Floating Lab Sparks Canvas -->
+  <canvas id="lab-canvas"></canvas>
+
+  <!-- Main App Wrapper -->
+  <div id="app" class="relative z-10 min-h-screen flex flex-col">
+
+    <!-- Top HUD -->
+    <header id="hud" class="hidden sticky top-0 z-30 backdrop-blur-md bg-[#0b121b]/90 border-b border-[#d9823b]/35 shadow-lg">
+      <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Title & Progress -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-[#d9823b]/15 border border-[#d9823b]/65 flex items-center justify-center text-[#fbd38d] shrink-0 text-lg">
+            ⚙️
+          </div>
+          <div>
+            <div class="font-display text-lg sm:text-xl font-bold text-[#fbd38d] leading-none">
+              Майстерня Механічного Руху
+            </div>
+            <div class="text-[11px] text-sky-300/90 mt-0.5">
+              Випробувано стендів: <strong id="hud-progress-text">0 / 5</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collected Keys Bar -->
+        <div id="hud-keys" class="flex items-center gap-1.5 order-3 lg:order-2 flex-wrap justify-center"></div>
+
+        <!-- Controls: Handbook, Score, Timer, Audio -->
+        <div class="flex items-center gap-2 order-2 lg:order-3">
+          <button id="handbook-btn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#d9823b]/20 hover:bg-[#d9823b]/35 border border-[#fbd38d]/70 text-xs sm:text-sm font-semibold text-[#fbd38d] transition-all" title="Безкоштовний довідник з фізики">
+            <span>📘</span>
+            <span class="hidden sm:inline">Довідник</span>
+          </button>
+          <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#d9823b]/15 border border-[#d9823b]/40 text-xs sm:text-sm font-semibold text-[#fbd38d]" title="Бали дослідника">
+            <span>★</span>
+            <span id="hud-score">100</span>
+          </div>
+          <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/15 text-xs sm:text-sm font-mono text-slate-200" title="Час роботи в майстерні">
+            <span>⏱</span>
+            <span id="hud-timer">00:00</span>
+          </div>
+          <button id="music-toggle" type="button" class="px-2.5 py-1.5 rounded-lg btn-dark-copper text-xs sm:text-sm flex items-center gap-1" title="Фонова музика">
+            <span>🎵</span>
+          </button>
+          <button id="sound-toggle" type="button" class="px-2.5 py-1.5 rounded-lg btn-dark-copper text-xs sm:text-sm flex items-center gap-1" title="Звукові ефекти">
+            <span>🔊</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Screen -->
+    <main id="screen-container" class="flex-1 flex items-center justify-center p-3 sm:p-6">
+      <!-- Rendered by JS -->
+    </main>
+
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-[#162334] border border-[#fbd38d]/70 text-sm text-[#fbd38d] shadow-2xl fade-in text-center max-w-md"></div>
+
+  <!-- Station Challenge Modal -->
+  <div id="station-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-black/82 backdrop-blur-sm">
+    <div id="station-modal-box" class="workshop-panel rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden fade-in">
+      <!-- Header -->
+      <div class="px-5 py-4 border-b border-[#d9823b]/35 bg-[#0e1723]/95 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="station-modal-icon" class="w-11 h-11 rounded-xl bg-[#d9823b]/15 border border-[#d9823b]/60 flex items-center justify-center text-2xl shrink-0"></div>
+          <div>
+            <p id="station-modal-topic" class="text-[11px] uppercase tracking-[0.2em] text-sky-300 font-semibold"></p>
+            <h3 id="station-modal-title" class="font-display text-2xl sm:text-3xl font-bold text-[#fbd38d] leading-tight"></h3>
+          </div>
+        </div>
+        <button id="station-modal-close" type="button" class="w-9 h-9 rounded-lg btn-dark-copper text-lg font-bold flex items-center justify-center shrink-0" aria-label="Закрити стенд">
+          ✕
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div id="station-modal-body" class="p-4 sm:p-6 overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- Key Unlocked Modal -->
+  <div id="key-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/82 backdrop-blur-sm">
+    <div class="workshop-panel rounded-2xl max-w-md w-full p-6 sm:p-8 text-center fade-in">
+      <div id="key-icon" class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-emerald-500/15 border-2 border-emerald-300 text-4xl mb-4 shadow-lg"></div>
+      <p class="text-xs uppercase tracking-[0.22em] text-emerald-300 font-semibold mb-1">Стенд налаштовано!</p>
+      <h3 id="key-title" class="font-display text-3xl font-bold text-[#fbd38d] copper-glow mb-2"></h3>
+      <p id="key-desc" class="text-sm text-slate-200 mb-4"></p>
+      <div id="key-badge" class="inline-block px-5 py-2.5 rounded-xl bg-[#d9823b]/18 border border-[#fbd38d]/70 text-lg font-bold text-[#fbd38d] mb-6"></div>
+      <button id="key-continue" type="button" class="btn-copper w-full py-3 px-6 rounded-xl text-base">
+        Повернутися до плану майстерні →
+      </button>
+    </div>
+  </div>
+
+  <!-- Physics Handbook (Free Reference Book) Modal -->
+  <div id="handbook-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/82 backdrop-blur-sm">
+    <div class="workshop-panel rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-[#d9823b]/35 flex items-center justify-between gap-3 bg-[#0e1723]/95">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#d9823b]/20 border border-[#fbd38d]/60 flex items-center justify-center text-xl">📘</div>
+          <div>
+            <h3 class="font-display text-2xl sm:text-3xl font-bold text-[#fbd38d] leading-none">Довідник Дослідника (Фізика, 7 клас)</h3>
+            <p class="text-xs text-emerald-300/90 mt-1">✦ Безкоштовний довідник — бали не знімаються</p>
+          </div>
+        </div>
+        <button id="handbook-close" type="button" class="w-9 h-9 rounded-lg btn-dark-copper text-lg font-bold flex items-center justify-center shrink-0" aria-label="Закрити довідник">✕</button>
+      </div>
+
+      <div class="px-4 py-2.5 bg-[#091019] border-b border-[#d9823b]/25 flex flex-wrap gap-2">
+        <button type="button" data-tab="relativity" class="hb-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">Відносність руху</button>
+        <button type="button" data-tab="path" class="hb-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">Траєкторія і шлях</button>
+        <button type="button" data-tab="types" class="hb-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">Види руху</button>
+        <button type="button" data-tab="speed" class="hb-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">Швидкість руху</button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto">
+        <div id="handbook-content" class="log-paper rounded-xl p-4 sm:p-6 text-sm sm:text-base space-y-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!--
+    ЯК ПІДКЛЮЧИТИ ВЛАСНИЙ MP3-ФАЙЛ ПРИ ПУБЛІКАЦІЇ НА GITHUB PAGES:
+    1. Завантажте аудіофайл (наприклад, workshop_theme.mp3) у ту саму папку, що й цей файл.
+    2. Розкоментуйте рядок нижче:
+    <audio id="custom-bg-music" src="workshop_theme.mp3" loop preload="auto"></audio>
+    3. У скрипті нижче змініть USE_CUSTOM_MP3 = false на USE_CUSTOM_MP3 = true.
+  -->
+
+  <script>
+    /* =========================================================================
+       1. SOUND EFFECTS & MECHANICAL WORKSHOP AMBIENT MUSIC (Web Audio API)
+       ========================================================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function getCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+
+      function playTone(freq, duration, type = 'sine', volume = 0.075, delay = 0) {
+        if (!enabled) return;
+        const c = getCtx();
+        if (!c) return;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+        gain.gain.setValueAtTime(0.0001, c.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(volume, c.currentTime + delay + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(c.currentTime + delay);
+        osc.stop(c.currentTime + delay + duration + 0.02);
+      }
+
+      return {
+        toggle: () => {
+          enabled = !enabled;
+          if (enabled) playTone(520, 0.08, 'triangle', 0.05);
+          return enabled;
+        },
+        click: () => playTone(350, 0.055, 'triangle', 0.05),
+        locked: () => playTone(155, 0.13, 'square', 0.03),
+        error: () => {
+          playTone(190, 0.16, 'sawtooth', 0.045, 0);
+          playTone(145, 0.22, 'sawtooth', 0.045, 0.1);
+        },
+        hint: () => {
+          playTone(440, 0.14, 'sine', 0.06, 0);
+          playTone(587.33, 0.18, 'sine', 0.06, 0.08);
+        },
+        unlock: () => {
+          [392.0, 523.25, 659.25, 783.99].forEach((n, i) => playTone(n, 0.35, 'triangle', 0.075, i * 0.085));
+        },
+        victory: () => {
+          [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5, 1318.5].forEach((n, i) => playTone(n, 0.42, 'triangle', 0.08, i * 0.11));
+        }
+      };
+    })();
+
+    const WorkshopMusic = (() => {
+      const USE_CUSTOM_MP3 = false;
+      let ctx = null;
+      let masterGain = null;
+      let timer = null;
+      let step = 0;
+      let isPlaying = false;
+      let enabled = true;
+
+      const BELL_NOTES = [
+        220.00, null, 261.63, null, 329.63, null, 293.66, null,
+        246.94, null, 293.66, null, 392.00, null, 329.63, null
+      ];
+
+      function playGearTick(heavy) {
+        if (!ctx || !masterGain) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(heavy ? 180 : 120, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.04);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(heavy ? 0.14 : 0.07, now + 0.005);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      }
+
+      function playBell(freq) {
+        if (!ctx || !masterGain || !freq) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.16, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 1.45);
+      }
+
+      function tick() {
+        if (!isPlaying || !enabled) return;
+        const idx = step % 16;
+        playGearTick(idx % 4 === 0);
+        if (BELL_NOTES[idx]) playBell(BELL_NOTES[idx]);
+        step++;
+      }
+
+      function start() {
+        if (!enabled || isPlaying) return;
+        if (USE_CUSTOM_MP3) {
+          const el = document.getElementById('custom-bg-music');
+          if (el) {
+            el.volume = 0.25;
+            el.play().catch(() => {});
+            isPlaying = true;
+          }
+          return;
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!ctx) ctx = new AudioCtx();
+        if (ctx.state === 'suspended') ctx.resume();
+
+        masterGain = ctx.createGain();
+        masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        masterGain.gain.linearRampToValueAtTime(0.12, ctx.currentTime + 1.5);
+        masterGain.connect(ctx.destination);
+
+        isPlaying = true;
+        step = 0;
+        tick();
+        timer = setInterval(tick, 380);
+      }
+
+      function stop() {
+        if (!isPlaying) return;
+        isPlaying = false;
+        if (USE_CUSTOM_MP3) {
+          const el = document.getElementById('custom-bg-music');
+          if (el) el.pause();
+          return;
+        }
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+        if (masterGain && ctx) {
+          const now = ctx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+          masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.35);
+        }
+      }
+
+      function toggle() {
+        enabled = !enabled;
+        if (enabled) start(); else stop();
+        return enabled;
+      }
+
+      return { start, stop, toggle };
+    })();
+
+    /* =========================================================================
+       2. FLOATING WORKSHOP SPARKS CANVAS
+       ========================================================================= */
+    const LabCanvas = (() => {
+      const canvas = document.getElementById('lab-canvas');
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      let sparks = [];
+      let bursts = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+
+      function init() {
+        resize();
+        window.addEventListener('resize', resize);
+        sparks = Array.from({ length: 48 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.9 + 0.6,
+          vy: -(Math.random() * 0.25 + 0.06),
+          vx: (Math.random() - 0.5) * 0.2,
+          phase: Math.random() * Math.PI * 2,
+          tint: Math.random() > 0.45 ? '251, 211, 141' : '56, 189, 248'
+        }));
+        loop();
+      }
+
+      function burst(x = w / 2, y = h / 2, count = 55) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = Math.random() * 4.4 + 1.2;
+          bursts.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.2,
+            r: Math.random() * 3 + 1.2,
+            life: 1,
+            decay: Math.random() * 0.02 + 0.012
+          });
+        }
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, w, h);
+        for (const s of sparks) {
+          s.x += s.vx;
+          s.y += s.vy;
+          s.phase += 0.02;
+          if (s.y < -8) { s.y = h + 8; s.x = Math.random() * w; }
+          if (s.x < -8) s.x = w + 8;
+          if (s.x > w + 8) s.x = -8;
+          const a = 0.22 + 0.42 * (0.5 + 0.5 * Math.sin(s.phase));
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${s.tint}, ${a.toFixed(3)})`;
+          ctx.fill();
+        }
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const b = bursts[i];
+          b.x += b.vx;
+          b.y += b.vy;
+          b.vy += 0.06;
+          b.life -= b.decay;
+          if (b.life <= 0) { bursts.splice(i, 1); continue; }
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(251, 211, 141, ${b.life.toFixed(3)})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      return { init, burst };
+    })();
+
+    /* =========================================================================
+       3. PHYSICS QUEST DATA (7th Grade — Mechanical Motion)
+       ========================================================================= */
+    function frac(n, d) {
+      return `<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+    }
+
+    const STATIONS = {
+      1: {
+        id: 1,
+        name: 'Стенд Відносності',
+        topic: 'Механічний рух та відносність руху',
+        handbookTab: 'relativity',
+        keyName: 'Калібрувальний Гвинт',
+        keyIcon: '🔩',
+        keyKey: 'A',
+        keyVal: 12,
+        requires: [],
+        unlocksText: 'Стенд відносності налаштовано! У майстерні відкрилися два нові стенди: «Траєкторія й Шлях» та «Класифікація Руху».',
+        story: 'На першому столі майстерні встановлено візок із пасажиром та спостерігач на платформі. Перевірте розуміння теорії відносності руху — оберіть правильні відповіді на теоретичні запитання.',
+        type: 'mcq',
+        questions: [
+          {
+            q: '1. Що називають механічним рухом тіла?',
+            options: [
+              'Зміну температури тіла з часом',
+              'Зміну положення тіла в просторі відносно інших тіл з плином часу',
+              'Зміну форми тіла під дією нагрівання',
+              'Будь-яку зміну об’єму тіла'
+            ],
+            correct: 1
+          },
+          {
+            q: '2. Пасажир сидить у вагоні потяга, що рівномірно їде по прямій колії. Відносно якого тіла пасажир перебуває в стані спокою?',
+            options: [
+              'Відносно дерев біля колії',
+              'Відносно перону вокзалу',
+              'Відносно крісла, у якому він сидить',
+              'Відносно зустрічного потяга'
+            ],
+            correct: 2
+          },
+          {
+            q: '3. У якій задачі тіло доцільно вважати матеріальною точкою?',
+            options: [
+              'Коли обчислюють довжину вагона під час проходження мосту',
+              'Коли визначають відстань, яку пролетів літак між двома містами',
+              'Коли вивчають обертання дзиґи навколо своєї осі',
+              'Коли вимірюють товщину олівця'
+            ],
+            correct: 1
+          }
+        ],
+        hints: [
+          'Питання 1: Механічний рух пов’язаний саме зі зміною положення тіла відносно інших тіл із часом.',
+          'Питання 2: Пасажир не змінює свого положення відносно того, що рухається разом із ним (крісла чи стіни вагона).',
+          'Питання 3: Матеріальною точкою тіло вважають тоді, коли його розмірами можна знехтувати в умовах даної задачі (наприклад, на великій відстані польоту).'
+        ]
+      },
+      2: {
+        id: 2,
+        name: 'Стенд Траєкторії й Шляху',
+        topic: 'Траєкторія, шлях і переміщення',
+        handbookTab: 'path',
+        keyName: 'Лінійка Вимірювань',
+        keyIcon: '📏',
+        keyKey: 'B',
+        keyVal: 18,
+        requires: [1],
+        unlocksText: 'Лінійку вимірювань отримано! Завершіть також «Класифікацію Руху», щоб відкрити «Швидкісний Хронограф».',
+        story: 'На дослідницькому планшеті записано сліди руху приладів. Спочатку з’єднайте початок і кінець кожного фізичного твердження, а потім виконайте короткий розрахунок.',
+        type: 'match_and_calc',
+        pairs: [
+          {
+            id: 'p1',
+            left: 'Траєкторія руху — це...',
+            right: '...уявна лінія, уздовж якої рухається тіло.'
+          },
+          {
+            id: 'p2',
+            left: 'Шлях (l) — це...',
+            right: '...довжина траєкторії, яку описує тіло за певний час.'
+          },
+          {
+            id: 'p3',
+            left: 'Переміщення — це...',
+            right: '...напрямлений відрізок, що сполучає початкове і кінцеве положення тіла.'
+          }
+        ],
+        calcQuestion: {
+          label: 'Дослідницький розрахунок шляху:',
+          text: 'Модель автомобіля проїхала по прямій 120 м, повернула під прямим кутом і проїхала ще 60 м. Який загальний шлях (у метрах) подолала модель?',
+          answer: 180,
+          unit: 'м'
+        },
+        hints: [
+          'З’єднання 1–2: Траєкторія — це лінія руху, шлях — довжина цієї лінії, а переміщення сполучає початок і кінець руху.',
+          'З’єднання 3: Переміщення показує, куди саме змістилося тіло від початкової точки до кінцевої.',
+          'Розрахункова задача: Шлях — це скалярна величина, тому довжини окремих ділянок просто додаються: 120 + 60 = 180 м.'
+        ]
+      },
+      3: {
+        id: 3,
+        name: 'Класифікація Руху',
+        topic: 'Види механічного руху',
+        handbookTab: 'types',
+        keyName: 'Маятниковий Регулятор',
+        keyIcon: '⏳',
+        keyKey: 'C',
+        keyVal: 6,
+        requires: [1],
+        unlocksText: 'Маятниковий регулятор налаштовано! Коли буде перевірено і «Стенд Траєкторії й Шляху», відкриється «Швидкісний Хронограф».',
+        story: 'У цій частині майстерні випробовують маятники, колеса та потяги. З’єднайте початок і кінець тверджень про види руху та дайте відповідь на тестове запитання.',
+        type: 'match_and_mcq',
+        pairs: [
+          {
+            id: 'm1',
+            left: 'Прямолінійний рух — це рух, при якому...',
+            right: '...траєкторією є пряма лінія.'
+          },
+          {
+            id: 'm2',
+            left: 'Рівномірний рух — це рух, при якому...',
+            right: '...тіло за однакові інтервали часу долає однаковий шлях.'
+          },
+          {
+            id: 'm3',
+            left: 'Коливальний рух — це рух, при якому...',
+            right: '...рух тіла точно або приблизно повторюється через однакові інтервали часу.'
+          }
+        ],
+        mcqQuestion: {
+          q: 'Який приклад найкраще ілюструє рух по колу?',
+          options: [
+            'Падіння краплі дощу в безвітряну погоду',
+            'Рух кінця хвилинної стрілки годинника',
+            'Спуск санчат прямою льодяною гіркою',
+            'Хід пішохода рівним тротуаром'
+          ],
+          correct: 1
+        },
+        hints: [
+          'З’єднання 1: Якщо траєкторія — пряма, рух прямолінійний; якщо коло або дуга — криволінійний.',
+          'З’єднання 2–3: Рівномірний рух характеризується однаковим шляхом за рівні проміжки часу, а коливальний — повторюваністю.',
+          'Тестове запитання: Кінець стрілки годинника рухається по колу навколо осі циферблата.'
+        ]
+      },
+      4: {
+        id: 4,
+        name: 'Швидкісний Хронограф',
+        topic: 'Швидкість рівномірного руху та середня швидкість',
+        handbookTab: 'speed',
+        keyName: 'Хронографічний Диск',
+        keyIcon: '⏱️',
+        keyKey: 'D',
+        keyVal: 15,
+        requires: [2, 3],
+        unlocksText: 'Усі 4 ключі-деталі зібрано! Головний «Випробувальний Генератор (ФІНАЛ)» готовий до запуску!',
+        story: 'Хронограф зафіксував показання приладів. Розв’яжіть дві розрахункові задачі та оберіть правильну одиницю швидкості в системі СІ.',
+        type: 'speed_lab',
+        calc1: {
+          label: '1. Швидкість рівномірного руху:',
+          text: `Велосипедист рухався рівномірно і за 3 год подолав шлях 54 км. Якою була його швидкість (у км/год)? Формула: v = ${frac('l', 't')}.`,
+          answer: 18,
+          unit: 'км/год'
+        },
+        calc2: {
+          label: '2. Середня швидкість:',
+          text: `Автомобіль першу годину їхав зі швидкістю 50 км/год, а другу — 70 км/год. Знайдіть його середню швидкість за весь час руху (у км/год): v<sub>сер</sub> = ${frac('l<sub>заг</sub>', 't<sub>заг</sub>')}.`,
+          answer: 60,
+          unit: 'км/год'
+        },
+        mcq: {
+          q: '3. Яка одиниця швидкості є основною в Міжнародній системі одиниць (СІ)?',
+          options: ['км/год', 'м/с', 'см/хв', 'м/хв'],
+          correct: 1
+        },
+        hints: [
+          'Завдання 1: Поділіть пройдений шлях на час: 54 : 3 = 18 км/год.',
+          'Завдання 2: За 1-шу годину пройдено 50 км, за 2-гу — 70 км. Загальний шлях 120 км, загальний час 2 год → 120 : 2 = 60 км/год.',
+          'Завдання 3: У системі СІ шлях вимірюють у метрах (м), а час — у секундах (с), тому основна одиниця — м/с.'
+        ]
+      },
+      5: {
+        id: 5,
+        name: 'Випробувальний Генератор (Фінал)',
+        topic: 'Підсумковий дослід із механічного руху',
+        handbookTab: 'speed',
+        keyName: 'Головний Ключ Майстерні',
+        keyIcon: '🔑',
+        keyKey: 'CODE',
+        keyVal: 27,
+        requires: [4],
+        story: 'Щоб запустити вихідний підйомник майстерні, обчисліть підсумкове значення за показаннями всіх чотирьох стендів і введіть код на пульті.',
+        type: 'final',
+        hints: [
+          'Крок 1: Спочатку знайдіть значення дробу: (A + B) : C = (12 + 18) : 6 = 30 : 6 = 5.',
+          'Крок 2: Обчисліть доданок D = 15 і додайте 7: 5 + 15 + 7 = 27.',
+          'Перевірка: (12 + 18) : 6 + 15 + 7 = 5 + 15 + 7 = 27.'
+        ]
+      }
+    };
+
+    /* =========================================================================
+       4. APPLICATION STATE & HELPERS
+       ========================================================================= */
+    const state = {
+      screen: 'start', // 'start' | 'plan' | 'victory'
+      playerName: '',
+      score: 100,
+      hintsUsed: 0,
+      stHintIdx: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+      solvedStations: [],
+      elapsedSeconds: 0,
+      timerInterval: null,
+      activeStationId: null,
+      mcqAnswers: {},
+      matchSelectedLeft: null,
+      matchPairs: {}
+    };
+
+    function isSolved(id) {
+      return state.solvedStations.includes(id);
+    }
+
+    function isAvailable(id) {
+      if (isSolved(id)) return true;
+      return STATIONS[id].requires.every(r => state.solvedStations.includes(r));
+    }
+
+    function getStatus(id) {
+      if (isSolved(id)) return 'solved';
+      if (isAvailable(id)) return 'available';
+      return 'locked';
+    }
+
+    /* =========================================================================
+       5. TIMER, HUD & TOAST
+       ========================================================================= */
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.timerInterval = setInterval(() => {
+        state.elapsedSeconds++;
+        const el = document.getElementById('hud-timer');
+        if (el) el.textContent = formatTime(state.elapsedSeconds);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3300);
+    }
+
+    function updateHUD() {
+      const hud = document.getElementById('hud');
+      if (state.screen !== 'plan') {
+        hud.classList.add('hidden');
+        return;
+      }
+      hud.classList.remove('hidden');
+      document.getElementById('hud-score').textContent = state.score;
+      document.getElementById('hud-timer').textContent = formatTime(state.elapsedSeconds);
+      document.getElementById('hud-progress-text').textContent = `${state.solvedStations.length} / 5`;
+
+      const keysEl = document.getElementById('hud-keys');
+      keysEl.innerHTML = [1, 2, 3, 4].map(id => {
+        const st = STATIONS[id];
+        const unlocked = isSolved(id);
+        return `
+          <div class="px-2.5 py-1 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-all ${
+            unlocked
+              ? 'bg-emerald-500/15 border-emerald-300/70 text-emerald-200'
+              : 'bg-white/5 border-white/15 text-white/35'
+          }" title="${unlocked ? st.keyName + ': ' + st.keyKey + ' = ' + st.keyVal : 'Ключ ще не отримано'}">
+            <span>${unlocked ? st.keyIcon : '◇'}</span>
+            <span>${unlocked ? `${st.keyKey} = ${st.keyVal}` : `${st.keyKey} = ?`}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       6. SCREENS: START, 3D WORKSHOP, VICTORY
+       ========================================================================= */
+    function navigateTo(screen) {
+      state.screen = screen;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (screen === 'start') renderStartScreen();
+      else if (screen === 'plan') renderPlanScreen();
+      else if (screen === 'victory') {
+        stopTimer();
+        renderVictoryScreen();
+      }
+      updateHUD();
+    }
+
+    function renderStartScreen() {
+      const container = document.getElementById('screen-container');
+      container.innerHTML = `
+        <section class="workshop-panel rounded-2xl max-w-2xl w-full p-6 sm:p-10 text-center fade-in">
+          <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-[#d9823b]/15 border-2 border-[#fbd38d]/75 mb-5 shadow-lg">
+            <svg class="w-11 h-11 text-[#fbd38d]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p class="text-xs sm:text-sm uppercase tracking-[0.26em] text-sky-300 font-semibold mb-2">
+            Дослідницький квест • Фізика, 7 клас
+          </p>
+          <h1 class="font-display text-4xl sm:text-5xl font-bold text-[#fbd38d] copper-glow mb-4 leading-tight">
+            Майстерня Механічного Руху
+          </h1>
+          <p class="text-sm sm:text-base text-slate-200 leading-relaxed mb-6">
+            Ласкаво просимо до старовинної фізичної майстерні! Щоб запустити вихідний генератор,
+            досліджуйте 3D-залу з полицями та робочими столами, натискайте на підсвічені прилади-артефакти,
+            поєднуйте твердження, відповідайте на запитання й розв’язуйте задачі на рух.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left mb-7">
+            <div class="p-3.5 rounded-xl bg-white/5 border border-[#d9823b]/25">
+              <div class="text-[#fbd38d] font-bold text-sm mb-1">🛠️ 3D-майстерня</div>
+              <p class="text-xs text-slate-300">5 приладів-артефактів серед полиць і робочих столів.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-[#d9823b]/25">
+              <div class="text-[#fbd38d] font-bold text-sm mb-1">⚙️ Теорія і практика</div>
+              <p class="text-xs text-slate-300">Тести, з’єднання тверджень та задачі на шлях і швидкість.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-[#d9823b]/25">
+              <div class="text-[#fbd38d] font-bold text-sm mb-1">📘 Довідник</div>
+              <p class="text-xs text-slate-300">Безкоштовний довідник формул і понять завжди під рукою.</p>
+            </div>
+          </div>
+
+          <div class="max-w-sm mx-auto mb-6 text-left">
+            <label for="player-name" class="block text-xs uppercase tracking-wider text-[#fbd38d] font-semibold mb-1.5">
+              Ім’я дослідника (необов’язково)
+            </label>
+            <input
+              id="player-name"
+              type="text"
+              maxlength="30"
+              placeholder="Наприклад: Марк або Команда 7-В"
+              value="${state.playerName}"
+              class="w-full px-4 py-3 rounded-xl bg-[#0b131e] border border-[#d9823b]/50 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#fbd38d]"
+            />
+          </div>
+
+          <button id="start-btn" type="button" class="btn-copper px-8 py-3.5 rounded-xl text-base sm:text-lg tracking-wide w-full sm:w-auto">
+            Увійти до майстерні →
+          </button>
+        </section>
+      `;
+
+      document.getElementById('start-btn').addEventListener('click', () => {
+        SoundFX.click();
+        WorkshopMusic.start();
+        state.playerName = document.getElementById('player-name').value.trim();
+        startTimer();
+        navigateTo('plan');
+      });
+    }
+
+    /* ---------- INTERACTIVE 3D RESEARCH WORKSHOP SCENE ---------- */
+    function renderPlanScreen() {
+      const container = document.getElementById('screen-container');
+      const s1 = getStatus(1);
+      const s2 = getStatus(2);
+      const s3 = getStatus(3);
+      const s4 = getStatus(4);
+      const s5 = getStatus(5);
+
+      function stStyle(status) {
+        if (status === 'solved') {
+          return {
+            aura: 'url(#aura-solved)',
+            ring: '#34d399',
+            tagBg: 'rgba(6, 36, 31, 0.92)',
+            tagText: '#a7f3d0',
+            subText: '#6ee7b7',
+            fog: '0'
+          };
+        }
+        if (status === 'available') {
+          return {
+            aura: 'url(#aura-cyan)',
+            ring: '#38bdf8',
+            tagBg: 'rgba(10, 22, 38, 0.92)',
+            tagText: '#fbd38d',
+            subText: '#7dd3fc',
+            fog: '0'
+          };
+        }
+        return {
+          aura: 'none',
+          ring: '#475569',
+          tagBg: 'rgba(11, 16, 24, 0.88)',
+          tagText: '#94a3b8',
+          subText: '#64748b',
+          fog: '0.45'
+        };
+      }
+
+      const sty = { 1: stStyle(s1), 2: stStyle(s2), 3: stStyle(s3), 4: stStyle(s4), 5: stStyle(s5) };
+
+      function lineCls(unlocked) {
+        return unlocked ? 'stroke-[#fbd38d] wire-active' : 'stroke-slate-500/35';
+      }
+
+      container.innerHTML = `
+        <div class="max-w-6xl w-full space-y-4 fade-in">
+          <!-- Workshop Banner -->
+          <div class="workshop-panel rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">🛠️</span>
+              <div>
+                <h2 class="font-display text-2xl font-bold text-[#fbd38d] leading-tight">Майстерня Механічного Руху (3D-зала)</h2>
+                <p class="text-xs sm:text-sm text-slate-300">
+                  Огляньте майстерню з полицями та робочими столами: натискайте на <span class="text-sky-300 font-semibold">підсвічені прилади-артефакти</span> в різних куточках зали, щоб налаштувати механізми.
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <span class="flex items-center gap-1.5 text-sky-300"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span> Доступно</span>
+              <span class="flex items-center gap-1.5 text-emerald-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Готово</span>
+              <span class="flex items-center gap-1.5 text-slate-400"><span class="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block"></span> Зачинено</span>
+            </div>
+          </div>
+
+          <!-- Deep 3D Perspective Workshop Room with Shelves, Workbenches & Glowing Artifacts -->
+          <div class="workshop-panel rounded-2xl p-2 sm:p-3 overflow-hidden">
+            <svg viewBox="0 0 960 560" class="w-full h-auto select-none rounded-xl" role="img" aria-label="Об'ємна 3D майстерня з полицями, столом і приладами механічного руху">
+              <defs>
+                <!-- 3D Perspective Room Gradients -->
+                <linearGradient id="room-back-wall" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#1b2c40"/>
+                  <stop offset="55%" stop-color="#263c54"/>
+                  <stop offset="100%" stop-color="#152232"/>
+                </linearGradient>
+                <linearGradient id="room-left-wall" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#0d1724"/>
+                  <stop offset="100%" stop-color="#1e3147"/>
+                </linearGradient>
+                <linearGradient id="room-right-wall" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#1e3147"/>
+                  <stop offset="100%" stop-color="#0c1521"/>
+                </linearGradient>
+                <linearGradient id="room-ceiling" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#070c14"/>
+                  <stop offset="100%" stop-color="#19283b"/>
+                </linearGradient>
+                <linearGradient id="room-floor" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#222d3d"/>
+                  <stop offset="55%" stop-color="#17202e"/>
+                  <stop offset="100%" stop-color="#0b1018"/>
+                </linearGradient>
+
+                <!-- Wood Workbench & Shelf Gradients -->
+                <linearGradient id="wood-top" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#9c5a2b"/>
+                  <stop offset="55%" stop-color="#78411c"/>
+                  <stop offset="100%" stop-color="#522a10"/>
+                </linearGradient>
+                <linearGradient id="wood-front" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#693818"/>
+                  <stop offset="100%" stop-color="#381c0a"/>
+                </linearGradient>
+                <linearGradient id="wood-dark" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#3b200e"/>
+                  <stop offset="100%" stop-color="#5c3317"/>
+                </linearGradient>
+
+                <!-- Overhead Workshop Lamp Glow -->
+                <radialGradient id="overhead-lamp" cx="50%" cy="20%" r="55%">
+                  <stop offset="0%" stop-color="#fef08a" stop-opacity="0.45"/>
+                  <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.14"/>
+                  <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                </radialGradient>
+
+                <!-- Artifact Glowing Auras -->
+                <radialGradient id="aura-cyan" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.72"/>
+                  <stop offset="45%" stop-color="#0284c7" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="aura-amber" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fef08a" stop-opacity="0.78"/>
+                  <stop offset="45%" stop-color="#d97706" stop-opacity="0.32"/>
+                  <stop offset="100%" stop-color="#d97706" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="aura-solved" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#6ee7b7" stop-opacity="0.62"/>
+                  <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+                </radialGradient>
+
+                <!-- Room Depth Vignette -->
+                <radialGradient id="room-vignette" cx="50%" cy="48%" r="64%">
+                  <stop offset="56%" stop-color="#05080f" stop-opacity="0"/>
+                  <stop offset="100%" stop-color="#04070d" stop-opacity="0.72"/>
+                </radialGradient>
+              </defs>
+
+              <!-- ============================================================
+                   1. 3D PERSPECTIVE WORKSHOP SHELL (Ceiling, Walls, Floor)
+                   ============================================================ -->
+              <rect x="195" y="82" width="570" height="296" fill="url(#room-back-wall)"/>
+              <polygon points="0,0 195,82 195,378 0,560" fill="url(#room-left-wall)"/>
+              <polygon points="960,0 765,82 765,378 960,560" fill="url(#room-right-wall)"/>
+              <polygon points="0,0 960,0 765,82 195,82" fill="url(#room-ceiling)"/>
+              <g fill="#23150c" stroke="#080d14" stroke-width="1.8" opacity="0.88">
+                <polygon points="155,0 185,0 265,82 242,82"/>
+                <polygon points="465,0 495,0 495,82 465,82"/>
+                <polygon points="775,0 805,0 718,82 695,82"/>
+              </g>
+
+              <polygon points="0,560 195,378 765,378 960,560" fill="url(#room-floor)"/>
+              <g stroke="#080c12" stroke-width="1.6" opacity="0.7">
+                <line x1="275" y1="378" x2="155" y2="560"/>
+                <line x1="375" y1="378" x2="310" y2="560"/>
+                <line x1="480" y1="378" x2="480" y2="560"/>
+                <line x1="585" y1="378" x2="650" y2="560"/>
+                <line x1="685" y1="378" x2="805" y2="560"/>
+                <line x1="125" y1="426" x2="835" y2="426" opacity="0.45"/>
+                <line x1="62" y1="486" x2="898" y2="486" opacity="0.45"/>
+              </g>
+
+              <rect x="184" y="76" width="16" height="308" fill="#131e2c" stroke="#080d14" stroke-width="1.5"/>
+              <rect x="760" y="76" width="16" height="308" fill="#131e2c" stroke="#080d14" stroke-width="1.5"/>
+              <line x1="0" y1="0" x2="195" y2="82" stroke="#38bdf8" stroke-width="1" opacity="0.22"/>
+              <line x1="960" y1="0" x2="765" y2="82" stroke="#38bdf8" stroke-width="1" opacity="0.22"/>
+              <line x1="195" y1="378" x2="765" y2="378" stroke="#d9823b" stroke-width="2" opacity="0.45"/>
+
+              <!-- Overhead Pendant Lamp -->
+              <ellipse cx="480" cy="210" rx="280" ry="185" fill="url(#overhead-lamp)" pointer-events="none"/>
+              <line x1="480" y1="0" x2="480" y2="66" stroke="#475569" stroke-width="2.5"/>
+              <path d="M 454 84 L 506 84 L 494 66 L 466 66 Z" fill="#d97706" stroke="#0f172a" stroke-width="1.5"/>
+              <ellipse cx="480" cy="85" rx="20" ry="4" fill="#fef08a"/>
+
+              <!-- ============================================================
+                   2. WALL SHELVES WITH TOOLS, JARS & GEARS
+                   ============================================================ -->
+              <g opacity="0.92">
+                <polygon points="24,132 154,174 154,185 24,145" fill="url(#wood-top)" stroke="#1a0e06" stroke-width="1.5"/>
+                <polygon points="28,146 36,149 36,174 28,171" fill="url(#wood-dark)"/>
+                <polygon points="138,180 146,183 146,208 138,205" fill="url(#wood-dark)"/>
+                <rect x="46" y="122" width="14" height="22" rx="3" fill="#38bdf8" opacity="0.65" stroke="#0f172a" stroke-width="1.2"/>
+                <rect x="68" y="131" width="12" height="20" rx="2" fill="#f59e0b" opacity="0.7" stroke="#0f172a" stroke-width="1.2"/>
+                <circle cx="102" cy="148" r="11" fill="none" stroke="#d9823b" stroke-width="3" stroke-dasharray="4 3" class="gear-spin"/>
+                <circle cx="128" cy="158" r="8" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="3 2" class="gear-spin-rev"/>
+              </g>
+
+              <g transform="translate(230, 102)">
+                <rect x="0" y="54" width="166" height="10" rx="2" fill="url(#wood-top)" stroke="#1a0e06" stroke-width="1.5"/>
+                <polygon points="14,64 24,64 14,78" fill="url(#wood-dark)"/>
+                <polygon points="142,64 152,64 152,78" fill="url(#wood-dark)"/>
+                <rect x="18" y="24" width="18" height="30" rx="4" fill="#38bdf8" fill-opacity="0.22" stroke="#7dd3fc" stroke-width="1.3"/>
+                <rect x="21" y="19" width="12" height="5" rx="1" fill="#b45309"/>
+                <rect x="46" y="29" width="16" height="25" rx="4" fill="#34d399" fill-opacity="0.22" stroke="#6ee7b7" stroke-width="1.3"/>
+                <rect x="49" y="24" width="10" height="5" rx="1" fill="#b45309"/>
+                <line x1="88" y1="64" x2="88" y2="92" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="88" cy="94" r="4.5" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+                <line x1="112" y1="64" x2="112" y2="86" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="136" cy="36" r="14" fill="none" stroke="#d9823b" stroke-width="3.2" stroke-dasharray="5 3" class="gear-spin"/>
+              </g>
+
+              <g transform="translate(564, 102)">
+                <rect x="0" y="54" width="166" height="10" rx="2" fill="url(#wood-top)" stroke="#1a0e06" stroke-width="1.5"/>
+                <polygon points="14,64 24,64 24,78" fill="url(#wood-dark)"/>
+                <polygon points="142,64 152,64 162,78" fill="url(#wood-dark)"/>
+                <rect x="20" y="34" width="44" height="10" rx="5" fill="#93c5fd" opacity="0.65" stroke="#1e293b" stroke-width="1.2" transform="rotate(-8 42 39)"/>
+                <rect x="24" y="44" width="46" height="10" rx="5" fill="#fde68a" opacity="0.72" stroke="#1e293b" stroke-width="1.2" transform="rotate(4 47 49)"/>
+                <circle cx="118" cy="36" r="14" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="5 3" class="gear-spin-rev"/>
+                <rect x="138" y="22" width="14" height="32" rx="2" fill="#d97706" opacity="0.75" stroke="#0f172a" stroke-width="1.2"/>
+              </g>
+
+              <g opacity="0.92">
+                <polygon points="806,174 936,132 936,145 806,185" fill="url(#wood-top)" stroke="#1a0e06" stroke-width="1.5"/>
+                <polygon points="814,183 822,180 822,205 814,208" fill="url(#wood-dark)"/>
+                <polygon points="924,149 932,146 932,171 924,174" fill="url(#wood-dark)"/>
+                <circle cx="848" cy="154" r="10" fill="none" stroke="#f59e0b" stroke-width="2.8" stroke-dasharray="4 3" class="gear-spin"/>
+                <rect x="876" y="128" width="13" height="22" rx="3" fill="#34d399" opacity="0.65" stroke="#0f172a" stroke-width="1.2"/>
+                <rect x="898" y="120" width="14" height="22" rx="3" fill="#38bdf8" opacity="0.65" stroke="#0f172a" stroke-width="1.2"/>
+              </g>
+
+              <!-- ============================================================
+                   3. 3D WORKBENCHES & TABLES IN THE WORKSHOP
+                   ============================================================ -->
+              <g transform="translate(350, 294)">
+                <polygon points="-12,72 272,72 292,96 -30,96" fill="#05080f" opacity="0.68"/>
+                <rect x="8" y="16" width="16" height="58" fill="url(#wood-front)" stroke="#1a0e06" stroke-width="1.5"/>
+                <rect x="236" y="16" width="16" height="58" fill="url(#wood-front)" stroke="#1a0e06" stroke-width="1.5"/>
+                <rect x="24" y="46" width="212" height="7" fill="url(#wood-dark)"/>
+                <rect x="0" y="12" width="260" height="12" fill="url(#wood-front)" stroke="#1a0e06" stroke-width="1.5"/>
+                <polygon points="14,0 246,0 268,14 -8,14" fill="url(#wood-top)" stroke="#1a0e06" stroke-width="1.8"/>
+              </g>
+
+              <g transform="translate(56, 368)">
+                <polygon points="-10,82 178,82 194,106 -24,106" fill="#05080f" opacity="0.68"/>
+                <rect x="10" y="16" width="15" height="68" fill="url(#wood-front)" stroke="#1a0e06" stroke-width="1.5"/>
+                <rect x="148" y="16" width="15" height="68" fill="url(#wood-front)" stroke="#1a0e06" stroke-width="1.5"/>
+                <rect x="0" y="12" width="174" height="11" fill="url(#wood-front)" stroke="#1a0e06" stroke-width="1.5"/>
+                <polygon points="12,0 162,0 180,14 -6,14" fill="url(#wood-top)" stroke="#1a0e06" stroke-width="1.8"/>
+              </g>
+
+              <g transform="translate(724, 376)">
+                <polygon points="-10,82 186,82 204,106 -26,106" fill="#05080f" opacity="0.68"/>
+                <rect x="12" y="16" width="15" height="68" fill="url(#wood-front)" stroke="#1a0e06" stroke-width="1.5"/>
+                <rect x="156" y="16" width="15" height="68" fill="url(#wood-front)" stroke="#1a0e06" stroke-width="1.5"/>
+                <rect x="0" y="12" width="184" height="11" fill="url(#wood-front)" stroke="#1a0e06" stroke-width="1.5"/>
+                <polygon points="12,0 172,0 190,14 -6,14" fill="url(#wood-top)" stroke="#1a0e06" stroke-width="1.8"/>
+              </g>
+
+              <!-- ============================================================
+                   4. TRANSMISSION LINES CONNECTING THE 5 WORKSHOP STATIONS
+                   ============================================================ -->
+              <path d="M 152 356 C 188 260, 225 225, 286 222" fill="none" stroke-width="3" class="${lineCls(isSolved(1))}"/>
+              <path d="M 188 416 C 250 456, 315 478, 384 476" fill="none" stroke-width="3" class="${lineCls(isSolved(1))}"/>
+              <path d="M 358 222 C 445 212, 525 212, 608 222" fill="none" stroke-width="3" class="${lineCls(isSolved(2))}"/>
+              <path d="M 468 474 C 545 456, 600 345, 654 246" fill="none" stroke-width="3" class="${lineCls(isSolved(3))}"/>
+              <path d="M 702 238 C 775 268, 818 326, 822 396" fill="none" stroke-width="3.5" class="${lineCls(isSolved(4))}"/>
+
+              <!-- ============================================================
+                   STATION 1: СТЕНД ВІДНОСНОСТІ
+                   ============================================================ -->
+              <g class="workshop-station state-${s1}" data-st="1" transform="translate(142, 352)">
+                <circle cx="0" cy="-24" r="46" fill="${sty[1].aura}" pointer-events="none"/>
+                ${s1 === 'available' ? `<circle cx="0" cy="-24" r="34" fill="none" stroke="#38bdf8" stroke-width="2" class="pulse-beacon"/>` : ''}
+                <line x1="-42" y1="-8" x2="42" y2="-8" stroke="#cbd5e1" stroke-width="3"/>
+                <line x1="-42" y1="-8" x2="-42" y2="-2" stroke="#94a3b8" stroke-width="2.5"/>
+                <line x1="42" y1="-8" x2="42" y2="-2" stroke="#94a3b8" stroke-width="2.5"/>
+                <g class="${s1 === 'available' ? 'cart-slide' : ''}">
+                  <rect x="-24" y="-32" width="36" height="17" rx="3.5" fill="#d9823b" stroke="#0f172a" stroke-width="1.8"/>
+                  <circle cx="-16" cy="-12" r="4.5" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                  <circle cx="4" cy="-12" r="4.5" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                </g>
+                <rect x="-66" y="14" width="132" height="32" rx="8" fill="${sty[1].tagBg}" stroke="${sty[1].ring}" stroke-width="1.5"/>
+                <text x="0" y="28" text-anchor="middle" fill="${sty[1].tagText}" font-size="10.5" font-weight="700">1. Відносність руху</text>
+                <text x="0" y="41" text-anchor="middle" fill="${sty[1].subText}" font-size="9" font-weight="600">${s1 === 'solved' ? '✓ Ключ A = 12' : '✦ Натисніть стенд'}</text>
+              </g>
+
+              <!-- ============================================================
+                   STATION 2: СТЕНД ТРАЄКТОРІЇ Й ШЛЯХУ
+                   ============================================================ -->
+              <g class="workshop-station state-${s2}" data-st="2" transform="translate(312, 220)">
+                <circle cx="0" cy="-14" r="46" fill="${s2 === 'locked' ? 'none' : sty[2].aura}" pointer-events="none"/>
+                ${s2 === 'locked' ? `<circle cx="0" cy="-14" r="36" fill="#060a12" opacity="${sty[2].fog}"/>` : ''}
+                ${s2 === 'available' ? `<circle cx="0" cy="-14" r="34" fill="none" stroke="#38bdf8" stroke-width="2" class="pulse-beacon"/>` : ''}
+                <rect x="-38" y="-36" width="76" height="44" rx="8" fill="#0f1b2b" stroke="${sty[2].ring}" stroke-width="2"/>
+                <path d="M -26 -14 Q -8 -32 6 -14 T 26 -18" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-dasharray="4 2.5"/>
+                <circle cx="-26" cy="-14" r="3.5" fill="#fbd38d"/>
+                <circle cx="26" cy="-18" r="3.5" fill="#34d399"/>
+                ${s2 === 'locked' ? `<text x="0" y="-8" text-anchor="middle" font-size="18">🔒</text>` : ''}
+                <rect x="-68" y="14" width="136" height="32" rx="8" fill="${sty[2].tagBg}" stroke="${sty[2].ring}" stroke-width="1.5"/>
+                <text x="0" y="28" text-anchor="middle" fill="${sty[2].tagText}" font-size="10.5" font-weight="700">2. Траєкторія й шлях</text>
+                <text x="0" y="41" text-anchor="middle" fill="${sty[2].subText}" font-size="9" font-weight="600">${s2 === 'solved' ? '✓ Ключ B = 18' : (s2 === 'available' ? '✦ Натисніть стенд' : 'Зачинено')}</text>
+              </g>
+
+              <!-- ============================================================
+                   STATION 3: КЛАСИФІКАЦІЯ РУХУ
+                   ============================================================ -->
+              <g class="workshop-station state-${s3}" data-st="3" transform="translate(426, 464)">
+                <circle cx="0" cy="-34" r="48" fill="${s3 === 'locked' ? 'none' : sty[3].aura}" pointer-events="none"/>
+                ${s3 === 'locked' ? `<circle cx="0" cy="-34" r="36" fill="#060a12" opacity="${sty[3].fog}"/>` : ''}
+                ${s3 === 'available' ? `<circle cx="0" cy="-34" r="34" fill="none" stroke="#38bdf8" stroke-width="2" class="pulse-beacon"/>` : ''}
+                <path d="M -20 -12 L -20 -62 L 20 -62 L 20 -12" fill="none" stroke="${sty[3].ring}" stroke-width="2.2" stroke-linecap="round"/>
+                <g class="${s3 === 'available' ? 'pendulum-swing' : ''}">
+                  <line x1="0" y1="-62" x2="0" y2="-28" stroke="#e2e8f0" stroke-width="2"/>
+                  <circle cx="0" cy="-24" r="8.5" fill="#d9823b" stroke="#0f172a" stroke-width="1.8"/>
+                </g>
+                ${s3 === 'locked' ? `<text x="0" y="-28" text-anchor="middle" font-size="18">🔒</text>` : ''}
+                <rect x="-64" y="14" width="128" height="32" rx="8" fill="${sty[3].tagBg}" stroke="${sty[3].ring}" stroke-width="1.5"/>
+                <text x="0" y="28" text-anchor="middle" fill="${sty[3].tagText}" font-size="10.5" font-weight="700">3. Види руху</text>
+                <text x="0" y="41" text-anchor="middle" fill="${sty[3].subText}" font-size="9" font-weight="600">${s3 === 'solved' ? '✓ Ключ C = 6' : (s3 === 'available' ? '✦ Натисніть стенд' : 'Зачинено')}</text>
+              </g>
+
+              <!-- ============================================================
+                   STATION 4: ШВИДКІСНИЙ ХРОНОГРАФ
+                   ============================================================ -->
+              <g class="workshop-station state-${s4}" data-st="4" transform="translate(658, 220)">
+                <circle cx="0" cy="-16" r="46" fill="${s4 === 'locked' ? 'none' : sty[4].aura}" pointer-events="none"/>
+                ${s4 === 'locked' ? `<circle cx="0" cy="-16" r="36" fill="#060a12" opacity="${sty[4].fog}"/>` : ''}
+                ${s4 === 'available' ? `<circle cx="0" cy="-16" r="34" fill="none" stroke="#38bdf8" stroke-width="2" class="pulse-beacon"/>` : ''}
+                <circle cx="0" cy="-16" r="24" fill="#0c1522" stroke="${sty[4].ring}" stroke-width="2.4"/>
+                <circle cx="0" cy="-16" r="19" fill="none" stroke="#fbd38d" stroke-width="1" stroke-dasharray="2 4"/>
+                <line x1="0" y1="-16" x2="12" y2="-28" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+                <circle cx="0" cy="-16" r="3" fill="#fbd38d"/>
+                ${s4 === 'locked' ? `<text x="0" y="-10" text-anchor="middle" font-size="18">🔒</text>` : ''}
+                <rect x="-66" y="14" width="132" height="32" rx="8" fill="${sty[4].tagBg}" stroke="${sty[4].ring}" stroke-width="1.5"/>
+                <text x="0" y="28" text-anchor="middle" fill="${sty[4].tagText}" font-size="10.5" font-weight="700">4. Хронограф</text>
+                <text x="0" y="41" text-anchor="middle" fill="${sty[4].subText}" font-size="9" font-weight="600">${s4 === 'solved' ? '✓ Ключ D = 15' : (s4 === 'available' ? '✦ Натисніть стенд' : 'Потрібні 2 і 3')}</text>
+              </g>
+
+              <!-- ============================================================
+                   STATION 5: ВИПРОБУВАЛЬНИЙ ГЕНЕРАТОР — ФІНАЛ
+                   ============================================================ -->
+              <g class="workshop-station state-${s5}" data-st="5" transform="translate(818, 412)">
+                <circle cx="0" cy="-34" r="54" fill="${s5 === 'available' ? 'url(#aura-amber)' : 'none'}" pointer-events="none"/>
+                ${s5 === 'locked' ? `<circle cx="0" cy="-34" r="40" fill="#060a12" opacity="${sty[5].fog}"/>` : ''}
+                ${s5 === 'available' ? `<circle cx="0" cy="-34" r="38" fill="none" stroke="#fbd38d" stroke-width="2.4" class="pulse-beacon"/>` : ''}
+                <circle cx="0" cy="-34" r="26" fill="#131e2c" stroke="${s5 === 'available' ? '#fbd38d' : sty[5].ring}" stroke-width="2.5"/>
+                <circle cx="0" cy="-34" r="20" fill="none" stroke="${s5 === 'available' ? '#fbd38d' : '#64748b'}" stroke-width="1.6" stroke-dasharray="6 4" class="gear-spin"/>
+                <text x="0" y="-27" text-anchor="middle" font-size="18">${s5 === 'locked' ? '🔒' : '🔑'}</text>
+                <rect x="-66" y="6" width="132" height="32" rx="8" fill="${sty[5].tagBg}" stroke="${s5 === 'available' ? '#fbd38d' : sty[5].ring}" stroke-width="1.6"/>
+                <text x="0" y="20" text-anchor="middle" fill="${s5 === 'available' ? '#fbd38d' : sty[5].tagText}" font-size="10.5" font-weight="700">5. ГЕНЕРАТОР</text>
+                <text x="0" y="33" text-anchor="middle" fill="${s5 === 'available' ? '#86efac' : sty[5].subText}" font-size="9" font-weight="600">${s5 === 'available' ? '✦ ФІНАЛ' : 'Зачинено'}</text>
+              </g>
+
+              <rect x="0" y="0" width="960" height="560" fill="url(#room-vignette)" pointer-events="none"/>
+            </svg>
+          </div>
+
+          <!-- Quick Accessible Cards Below 3D Room -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            ${[1, 2, 3, 4, 5].map(id => {
+              const st = STATIONS[id];
+              const status = getStatus(id);
+              const cls = status === 'solved'
+                ? 'border-emerald-400/60 bg-emerald-500/10'
+                : status === 'available'
+                  ? 'border-sky-400/80 bg-sky-500/15 hover:bg-sky-500/25 cursor-pointer shadow-md'
+                  : 'border-white/10 bg-white/5 opacity-60 cursor-not-allowed';
+              const badge = status === 'solved'
+                ? '✓ Готово'
+                : status === 'available'
+                  ? '✦ Доступно'
+                  : '🔒 Зачинено';
+              const badgeCls = status === 'solved'
+                ? 'text-emerald-300'
+                : status === 'available'
+                  ? 'text-sky-300'
+                  : 'text-slate-400';
+
+              return `
+                <button type="button" data-st-card="${id}" class="st-card text-left p-3.5 rounded-xl border transition-all ${cls}">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xl">${status === 'locked' ? '🔒' : st.keyIcon}</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider ${badgeCls}">${badge}</span>
+                  </div>
+                  <div class="font-display text-lg font-bold text-[#fbd38d] leading-snug">${st.name}</div>
+                  <div class="text-[11px] text-slate-300 mt-0.5 line-clamp-1">${st.topic}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      function handleStClick(id) {
+        const status = getStatus(id);
+        if (status === 'locked') {
+          SoundFX.locked();
+          const reqNames = STATIONS[id].requires.map(r => `«${STATIONS[r].name}»`).join(' та ');
+          showToast(`🔒 Цей стенд ще заблоковано! Спочатку налаштуйте ${reqNames}.`);
+          return;
+        }
+        SoundFX.click();
+        openStationModal(id);
+      }
+
+      document.querySelectorAll('.workshop-station').forEach(el => {
+        el.addEventListener('click', () => handleStClick(parseInt(el.dataset.st, 10)));
+      });
+      document.querySelectorAll('.st-card').forEach(el => {
+        el.addEventListener('click', () => handleStClick(parseInt(el.dataset.stCard, 10)));
+      });
+    }
+
+    /* =========================================================================
+       7. STATION CHALLENGE MODAL (MCQ, Matching Pairs, Physics Calculations)
+       ========================================================================= */
+    function renderMatchingBlock(pairs) {
+      const order = [2, 0, 1];
+      const badgeColors = ['bg-[#13293d] text-[#fbd38d]', 'bg-[#2b1d12] text-[#fbd38d]', 'bg-[#11362c] text-[#a7f3d0]'];
+
+      return `
+        <div class="p-4 rounded-xl bg-white/60 border border-[#b88246]/50 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs uppercase tracking-wider text-[#854d0e] font-bold">
+              Завдання на відповідність: з’єднайте початок і кінець твердження
+            </div>
+            <span class="text-[11px] text-[#5c3d1e]">Натисніть ліворуч, потім — праворуч</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#5c3d1e]">Початок твердження</div>
+              ${pairs.map((p) => {
+                const isSel = state.matchSelectedLeft === p.id;
+                const pairedRightIdx = state.matchPairs[p.id];
+                const isPaired = pairedRightIdx !== undefined;
+                const pairNum = isPaired ? order.indexOf(pairedRightIdx) + 1 : null;
+
+                return `
+                  <button
+                    type="button"
+                    data-left-id="${p.id}"
+                    class="match-left w-full text-left p-3 rounded-xl border-2 transition-all flex items-start justify-between gap-2 ${
+                      isSel
+                        ? 'border-[#0284c7] bg-[#e0f2fe] text-[#0c2d48] shadow-md'
+                        : isPaired
+                          ? 'border-[#b88246] bg-[#fffaf0] text-[#1d1610]'
+                          : 'border-[#b88246]/45 bg-[#fcf8ec] text-[#1d1610] hover:border-[#854d0e]'
+                    }"
+                  >
+                    <span class="text-xs sm:text-sm font-semibold leading-snug">${p.left}</span>
+                    ${isPaired
+                      ? `<span class="w-6 h-6 rounded-full ${badgeColors[pairNum - 1]} text-xs font-bold flex items-center justify-center shrink-0">${pairNum}</span>`
+                      : `<span class="text-xs text-[#854d0e] font-bold shrink-0">→</span>`
+                    }
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#5c3d1e]">Кінець твердження</div>
+              ${order.map((origIdx, slotIdx) => {
+                const rightText = pairs[origIdx].right;
+                const matchedLeftId = Object.keys(state.matchPairs).find(k => state.matchPairs[k] === origIdx);
+                const badgeNum = matchedLeftId ? slotIdx + 1 : null;
+
+                return `
+                  <button
+                    type="button"
+                    data-right-orig="${origIdx}"
+                    class="match-right w-full text-left p-3 rounded-xl border-2 transition-all flex items-start justify-between gap-2 ${
+                      matchedLeftId
+                        ? 'border-[#b88246] bg-[#fffaf0] text-[#1d1610]'
+                        : state.matchSelectedLeft
+                          ? 'border-[#0284c7]/70 bg-[#f0f9ff] text-[#1d1610] hover:border-[#0284c7]'
+                          : 'border-[#b88246]/45 bg-[#fcf8ec] text-[#1d1610] hover:border-[#854d0e]'
+                    }"
+                  >
+                    <span class="text-xs sm:text-sm leading-snug">${rightText}</span>
+                    ${badgeNum
+                      ? `<span class="w-6 h-6 rounded-full ${badgeColors[badgeNum - 1]} text-xs font-bold flex items-center justify-center shrink-0">${badgeNum}</span>`
+                      : `<span class="text-xs text-slate-400 font-bold shrink-0">○</span>`
+                    }
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindMatchingEvents(containerEl, pairs, onUpdate) {
+      containerEl.querySelectorAll('.match-left').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          const lid = btn.dataset.leftId;
+          state.matchSelectedLeft = (state.matchSelectedLeft === lid) ? null : lid;
+          onUpdate();
+        });
+      });
+
+      containerEl.querySelectorAll('.match-right').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          const origIdx = parseInt(btn.dataset.rightOrig, 10);
+          if (!state.matchSelectedLeft) {
+            const existingKey = Object.keys(state.matchPairs).find(k => state.matchPairs[k] === origIdx);
+            if (existingKey) {
+              delete state.matchPairs[existingKey];
+              onUpdate();
+            } else {
+              showToast('Спочатку оберіть початок твердження ліворуч!');
+            }
+            return;
+          }
+
+          Object.keys(state.matchPairs).forEach(k => {
+            if (state.matchPairs[k] === origIdx) delete state.matchPairs[k];
+          });
+
+          state.matchPairs[state.matchSelectedLeft] = origIdx;
+          state.matchSelectedLeft = null;
+          onUpdate();
+        });
+      });
+    }
+
+    function isMatchingCorrect(pairs) {
+      return pairs.every((p, idx) => state.matchPairs[p.id] === idx);
+    }
+
+    function openStationModal(stId) {
+      state.activeStationId = stId;
+      state.mcqAnswers = {};
+      state.matchSelectedLeft = null;
+      state.matchPairs = {};
+
+      const st = STATIONS[stId];
+      const alreadySolved = isSolved(stId);
+
+      document.getElementById('station-modal-icon').textContent = st.keyIcon;
+      document.getElementById('station-modal-topic').textContent = st.topic;
+      document.getElementById('station-modal-title').textContent = st.name;
+
+      const body = document.getElementById('station-modal-body');
+
+      if (alreadySolved && stId !== 5) {
+        body.innerHTML = `
+          <div class="p-5 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-center space-y-2">
+            <div class="text-3xl">${st.keyIcon}</div>
+            <h4 class="font-display text-2xl font-bold text-emerald-200">Цей стенд уже налаштовано!</h4>
+            <p class="text-sm text-slate-200">Ви отримали деталь <strong>«${st.keyName}»</strong>.</p>
+            <div class="inline-block mt-2 px-4 py-2 rounded-lg bg-[#d9823b]/20 border border-[#fbd38d]/60 text-[#fbd38d] font-bold">
+              Значення ключа: ${st.keyKey} = ${st.keyVal}
+            </div>
+          </div>
+          <button type="button" id="close-solved-btn" class="btn-copper w-full py-3 rounded-xl text-base">Повернутися до плану майстерні</button>
+        `;
+        document.getElementById('close-solved-btn').addEventListener('click', closeStationModal);
+        document.getElementById('station-modal').classList.remove('hidden');
+        return;
+      }
+
+      let challengeHTML = '';
+
+      if (st.type === 'mcq') {
+        challengeHTML = `
+          <div class="log-paper rounded-xl p-4 sm:p-5 space-y-4">
+            ${st.questions.map((item, qi) => `
+              <div class="p-3.5 rounded-xl bg-white/60 border border-[#b88246]/45 space-y-2.5">
+                <div class="text-sm sm:text-base font-bold text-[#1d1610]">${item.q}</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${item.options.map((opt, oi) => `
+                    <button
+                      type="button"
+                      data-q="${qi}"
+                      data-opt="${oi}"
+                      class="mcq-opt py-2.5 px-3 rounded-lg border-2 border-[#b88246]/45 bg-[#fcf8ec] text-[#1d1610] text-xs sm:text-sm font-semibold hover:border-[#13293d] transition-all text-left"
+                    >
+                      ${opt}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (st.type === 'match_and_calc') {
+        challengeHTML = `
+          <div class="log-paper rounded-xl p-4 sm:p-5 space-y-4">
+            <div id="match-slot"></div>
+            <div class="p-3.5 rounded-xl bg-white/60 border border-[#b88246]/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="text-xs uppercase tracking-wider text-[#854d0e] font-bold">${st.calcQuestion.label}</div>
+                <div class="text-sm sm:text-base font-medium text-[#1d1610]">${st.calcQuestion.text}</div>
+              </div>
+              <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+                <input id="calc-ans-input" type="number" placeholder="?" class="lab-input w-24 h-11 rounded-lg text-center text-lg font-bold font-mono"/>
+                <span class="text-sm font-bold text-[#3d2511] w-7">${st.calcQuestion.unit}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (st.type === 'match_and_mcq') {
+        challengeHTML = `
+          <div class="log-paper rounded-xl p-4 sm:p-5 space-y-4">
+            <div id="match-slot"></div>
+            <div class="p-3.5 rounded-xl bg-white/60 border border-[#b88246]/45 space-y-2.5">
+              <div class="text-sm sm:text-base font-bold text-[#1d1610]">${st.mcqQuestion.q}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${st.mcqQuestion.options.map((opt, oi) => `
+                  <button
+                    type="button"
+                    data-q="0"
+                    data-opt="${oi}"
+                    class="mcq-opt py-2.5 px-3 rounded-lg border-2 border-[#b88246]/45 bg-[#fcf8ec] text-[#1d1610] text-xs sm:text-sm font-semibold hover:border-[#13293d] transition-all text-left"
+                  >
+                    ${opt}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (st.type === 'speed_lab') {
+        challengeHTML = `
+          <div class="log-paper rounded-xl p-4 sm:p-5 space-y-4">
+            <div class="p-3.5 rounded-xl bg-white/60 border border-[#b88246]/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="text-xs uppercase tracking-wider text-[#854d0e] font-bold">${st.calc1.label}</div>
+                <div class="text-sm sm:text-base font-medium text-[#1d1610]">${st.calc1.text}</div>
+              </div>
+              <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+                <input id="speed-c1" type="number" placeholder="?" class="lab-input w-24 h-11 rounded-lg text-center text-lg font-bold font-mono"/>
+                <span class="text-xs font-bold text-[#3d2511] w-14">${st.calc1.unit}</span>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-white/60 border border-[#b88246]/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="text-xs uppercase tracking-wider text-[#854d0e] font-bold">${st.calc2.label}</div>
+                <div class="text-sm sm:text-base font-medium text-[#1d1610]">${st.calc2.text}</div>
+              </div>
+              <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+                <input id="speed-c2" type="number" placeholder="?" class="lab-input w-24 h-11 rounded-lg text-center text-lg font-bold font-mono"/>
+                <span class="text-xs font-bold text-[#3d2511] w-14">${st.calc2.unit}</span>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-white/60 border border-[#b88246]/45 space-y-2.5">
+              <div class="text-sm sm:text-base font-bold text-[#1d1610]">${st.mcq.q}</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${st.mcq.options.map((opt, oi) => `
+                  <button
+                    type="button"
+                    data-q="0"
+                    data-opt="${oi}"
+                    class="mcq-opt py-2 px-3 rounded-lg border-2 border-[#b88246]/45 bg-[#fcf8ec] text-[#1d1610] text-xs sm:text-sm font-semibold hover:border-[#13293d] transition-all text-center"
+                  >
+                    ${opt}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (st.type === 'final') {
+        challengeHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            ${[1, 2, 3, 4].map(id => {
+              const s = STATIONS[id];
+              return `
+                <div class="p-3 rounded-xl bg-white/5 border border-[#d9823b]/45 text-center">
+                  <div class="text-xl mb-1">${s.keyIcon}</div>
+                  <div class="text-[11px] text-[#fbd38d] font-semibold">${s.keyName}</div>
+                  <div class="text-base font-bold text-slate-100 mt-0.5">${s.keyKey} = ${s.keyVal}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="log-paper rounded-xl p-5 sm:p-6 space-y-4 text-center">
+            <div class="text-xs uppercase tracking-wider text-[#854d0e] font-bold">
+              Підсумкова формула запуску генератора:
+            </div>
+            <div class="text-xl sm:text-2xl font-bold text-[#1d1610] p-3.5 rounded-xl bg-white/65 border border-[#b88246]/45">
+              ( A + B ) : C + D + 7 = ?
+            </div>
+            <div class="flex justify-center pt-1">
+              <input
+                id="final-gen-input"
+                type="number"
+                placeholder="Код пульта..."
+                class="lab-input w-52 py-2.5 px-4 rounded-xl text-center text-2xl font-bold font-mono"
+              />
+            </div>
+          </div>
+        `;
+      }
+
+      body.innerHTML = `
+        <p class="text-sm text-slate-200 leading-relaxed">${st.story}</p>
+        ${challengeHTML}
+        <div class="space-y-2.5">
+          <button id="st-check-btn" type="button" class="btn-copper w-full py-3.5 rounded-xl text-base tracking-wide">
+            ${stId === 5 ? 'Запустити Генератор і завершити дослід!' : 'Перевірити та отримати ключ'}
+          </button>
+          <div id="st-feedback" class="text-sm font-semibold text-center min-h-[1.25rem]"></div>
+        </div>
+        <div class="pt-2 border-t border-[#d9823b]/25 space-y-2.5">
+          <div class="flex flex-wrap gap-2">
+            <button id="st-hint-btn" type="button" class="btn-dark-copper flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold"></button>
+            <button id="st-hb-btn" type="button" class="btn-dark-copper py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold">📘 Довідник</button>
+          </div>
+          <div id="st-hints-list" class="space-y-2"></div>
+        </div>
+      `;
+
+      body.querySelectorAll('.mcq-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          const qi = parseInt(btn.dataset.q, 10);
+          const oi = parseInt(btn.dataset.opt, 10);
+          state.mcqAnswers[qi] = oi;
+
+          body.querySelectorAll(`.mcq-opt[data-q="${qi}"]`).forEach(b => {
+            const selected = parseInt(b.dataset.opt, 10) === oi;
+            b.className = `${b.className.includes('text-center') ? 'text-center' : 'text-left'} mcq-opt py-2.5 px-3 rounded-lg border-2 text-xs sm:text-sm font-semibold transition-all ${
+              selected
+                ? 'border-[#0e2236] bg-[#0e2236] text-[#fbd38d] shadow-md'
+                : 'border-[#b88246]/45 bg-[#fcf8ec] text-[#1d1610] hover:border-[#0e2236]'
+            }`;
+          });
+        });
+      });
+
+      const matchSlot = document.getElementById('match-slot');
+      if (matchSlot && st.pairs) {
+        const refreshMatch = () => {
+          matchSlot.innerHTML = renderMatchingBlock(st.pairs);
+          bindMatchingEvents(matchSlot, st.pairs, refreshMatch);
+        };
+        refreshMatch();
+      }
+
+      document.getElementById('st-check-btn').addEventListener('click', () => verifyStationAnswer(stId));
+      document.getElementById('st-hint-btn').addEventListener('click', () => useHint(stId));
+      document.getElementById('st-hb-btn').addEventListener('click', () => openHandbook(st.handbookTab));
+      renderHints(stId);
+
+      document.getElementById('station-modal').classList.remove('hidden');
+    }
+
+    function closeStationModal() {
+      SoundFX.click();
+      document.getElementById('station-modal').classList.add('hidden');
+      state.activeStationId = null;
+    }
+
+    function verifyStationAnswer(stId) {
+      const st = STATIONS[stId];
+      let ok = false;
+
+      if (st.type === 'mcq') {
+        if (Object.keys(state.mcqAnswers).length < st.questions.length) {
+          showStError('Дайте відповідь на кожне теоретичне запитання!');
+          return;
+        }
+        ok = st.questions.every((q, i) => state.mcqAnswers[i] === q.correct);
+      } else if (st.type === 'match_and_calc') {
+        if (Object.keys(state.matchPairs).length < st.pairs.length) {
+          showStError('З’єднайте всі початки тверджень із їхнім продовженням!');
+          return;
+        }
+        const calcVal = parseFloat(document.getElementById('calc-ans-input').value);
+        ok = isMatchingCorrect(st.pairs) && calcVal === st.calcQuestion.answer;
+      } else if (st.type === 'match_and_mcq') {
+        if (Object.keys(state.matchPairs).length < st.pairs.length || state.mcqAnswers[0] === undefined) {
+          showStError('Виконайте з’єднання тверджень та оберіть варіант у тестовому запитанні!');
+          return;
+        }
+        ok = isMatchingCorrect(st.pairs) && state.mcqAnswers[0] === st.mcqQuestion.correct;
+      } else if (st.type === 'speed_lab') {
+        const v1 = parseFloat(document.getElementById('speed-c1').value);
+        const v2 = parseFloat(document.getElementById('speed-c2').value);
+        if (state.mcqAnswers[0] === undefined) {
+          showStError('Оберіть одиницю швидкості в третьому завданні!');
+          return;
+        }
+        ok = v1 === st.calc1.answer && v2 === st.calc2.answer && state.mcqAnswers[0] === st.mcq.correct;
+      } else if (st.type === 'final') {
+        const val = parseFloat(document.getElementById('final-gen-input').value);
+        ok = val === st.keyVal;
+      }
+
+      if (ok) {
+        if (!state.solvedStations.includes(stId)) {
+          state.solvedStations.push(stId);
+        }
+        document.getElementById('station-modal').classList.add('hidden');
+
+        if (stId === 5) {
+          SoundFX.victory();
+          LabCanvas.burst(window.innerWidth / 2, window.innerHeight / 3, 125);
+          navigateTo('victory');
+        } else {
+          SoundFX.unlock();
+          LabCanvas.burst();
+          openKeyModal(stId);
+        }
+      } else {
+        showStError('Прилад не запускається! Перевірте відповіді або зазирніть у «Довідник».');
+      }
+    }
+
+    function showStError(msg) {
+      SoundFX.error();
+      const fb = document.getElementById('st-feedback');
+      const box = document.getElementById('station-modal-box');
+      if (fb) {
+        fb.textContent = msg;
+        fb.className = 'text-sm font-semibold text-center text-rose-300 min-h-[1.25rem]';
+      }
+      if (box) {
+        box.classList.remove('animate-shake');
+        void box.offsetWidth;
+        box.classList.add('animate-shake');
+      }
+    }
+
+    function useHint(stId) {
+      const hints = STATIONS[stId].hints;
+      if (state.stHintIdx[stId] >= hints.length) return;
+      SoundFX.hint();
+      state.stHintIdx[stId]++;
+      state.hintsUsed++;
+      state.score = Math.max(0, state.score - 5);
+      updateHUD();
+      renderHints(stId);
+    }
+
+    function renderHints(stId) {
+      const hints = STATIONS[stId].hints;
+      const shown = state.stHintIdx[stId];
+      const list = document.getElementById('st-hints-list');
+      const btn = document.getElementById('st-hint-btn');
+      if (!list || !btn) return;
+
+      list.innerHTML = hints.slice(0, shown).map(h => `
+        <div class="p-3 rounded-xl bg-[#d9823b]/12 border border-[#d9823b]/40 text-xs sm:text-sm text-amber-100 fade-in">
+          💡 ${h}
+        </div>
+      `).join('');
+
+      if (shown >= hints.length) {
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+        btn.textContent = 'Усі підказки відкрито';
+      } else {
+        btn.textContent = `💡 Підказка (-5 балів) [${shown}/${hints.length}]`;
+      }
+    }
+
+    function openKeyModal(stId) {
+      const st = STATIONS[stId];
+      document.getElementById('key-icon').textContent = st.keyIcon;
+      document.getElementById('key-title').textContent = st.keyName;
+      document.getElementById('key-desc').textContent = st.unlocksText;
+      document.getElementById('key-badge').textContent = `Ключ для фіналу: ${st.keyKey} = ${st.keyVal}`;
+      document.getElementById('key-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('key-continue').addEventListener('click', () => {
+      SoundFX.click();
+      document.getElementById('key-modal').classList.add('hidden');
+      renderPlanScreen();
+      updateHUD();
+    });
+
+    /* ---------- VICTORY SCREEN ---------- */
+    function renderVictoryScreen() {
+      const container = document.getElementById('screen-container');
+      const nameDisplay = state.playerName ? state.playerName : 'Дослідник Руху';
+
+      container.innerHTML = `
+        <section class="workshop-panel rounded-2xl max-w-2xl w-full p-6 sm:p-10 text-center fade-in">
+          <div class="inline-flex items-center justify-center w-28 h-28 rounded-full bg-[#d9823b]/15 border-2 border-[#fbd38d] mb-5 shadow-2xl">
+            <svg class="w-20 h-20 text-[#fbd38d]" viewBox="0 0 80 80" fill="none">
+              <circle cx="40" cy="40" r="30" stroke="currentColor" stroke-width="2.2"/>
+              <ellipse cx="40" cy="40" rx="28" ry="12" stroke="#7dd3fc" stroke-width="1.5" transform="rotate(-30 40 40)"/>
+              <ellipse cx="40" cy="40" rx="28" ry="12" stroke="#fbd38d" stroke-width="1.5" transform="rotate(30 40 40)"/>
+              <circle cx="40" cy="40" r="6" fill="#fef08a"/>
+            </svg>
+          </div>
+          <p class="text-xs sm:text-sm uppercase tracking-[0.26em] text-sky-300 font-semibold mb-2">
+            Генератор запущено!
+          </p>
+          <h1 class="font-display text-4xl sm:text-5xl font-bold text-[#fbd38d] copper-glow mb-3">
+            Дослідження завершено!
+          </h1>
+
+          <div class="log-paper rounded-2xl p-6 my-6 border-4 border-double border-[#9c4d12]">
+            <p class="text-xs uppercase tracking-[0.22em] text-[#854d0e] font-bold mb-1">Посвідчення Майстерні Фізики</p>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-[#1d1610] mb-2">
+              Головний Механік-Дослідник
+            </h2>
+            <p class="text-sm text-[#4a3520] mb-2">Нагороджується</p>
+            <div class="font-display text-3xl font-bold text-[#13293d] italic border-b border-[#b88246]/60 inline-block px-6 pb-1 mb-3">
+              ${nameDisplay}
+            </div>
+            <p class="text-xs sm:text-sm text-[#3d2511]">
+              за впевнене розуміння відносності руху, траєкторії, шляху, видів руху та швидкості і успішне налаштування всіх стендів майстерні!
+            </p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 mb-7">
+            <div class="p-3.5 rounded-xl bg-white/5 border border-[#d9823b]/30">
+              <div class="text-xs text-[#fbd38d] uppercase font-semibold">Бали</div>
+              <div class="text-2xl font-bold text-slate-100 mt-1">★ ${state.score}</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-[#d9823b]/30">
+              <div class="text-xs text-[#fbd38d] uppercase font-semibold">Час</div>
+              <div class="text-2xl font-bold text-slate-100 font-mono mt-1">${formatTime(state.elapsedSeconds)}</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-[#d9823b]/30">
+              <div class="text-xs text-[#fbd38d] uppercase font-semibold">Підказки</div>
+              <div class="text-2xl font-bold text-slate-100 mt-1">${state.hintsUsed}</div>
+            </div>
+          </div>
+
+          <button id="restart-btn" type="button" class="btn-copper px-8 py-3.5 rounded-xl text-base sm:text-lg">
+            Пройти дослід ще раз
+          </button>
+        </section>
+      `;
+
+      document.getElementById('restart-btn').addEventListener('click', () => {
+        SoundFX.click();
+        state.score = 100;
+        state.hintsUsed = 0;
+        state.stHintIdx = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+        state.solvedStations = [];
+        state.elapsedSeconds = 0;
+        navigateTo('start');
+      });
+    }
+
+    /* =========================================================================
+       8. PHYSICS HANDBOOK (FREE REFERENCE BOOK)
+       ========================================================================= */
+    const HANDBOOK_DATA = {
+      relativity: `
+        <h4 class="font-display text-2xl font-bold text-[#3d2511] border-b border-[#b88246]/50 pb-1.5">Механічний рух та відносність руху</h4>
+        <ul class="space-y-2 list-disc pl-5">
+          <li><strong>Механічний рух</strong> — зміна з плином часу положення тіла в просторі відносно інших тіл.</li>
+          <li><strong>Відносність руху:</strong> одне й те саме тіло відносно одного тіла відліку може рухатися, а відносно іншого — перебувати в стані спокою.</li>
+          <li><strong>Матеріальна точка</strong> — фізична модель тіла, розмірами якого в умовах задачі можна знехтувати.</li>
+        </ul>
+      `,
+      path: `
+        <h4 class="font-display text-2xl font-bold text-[#3d2511] border-b border-[#b88246]/50 pb-1.5">Траєкторія, шлях і переміщення</h4>
+        <ul class="space-y-2 list-disc pl-5">
+          <li><strong>Траєкторія</strong> — уявна лінія, уздовж якої рухається тіло.</li>
+          <li><strong>Шлях (l)</strong> — довжина траєкторії. Одиниця в СІ — <strong>метр (м)</strong>.</li>
+          <li><strong>Переміщення</strong> — напрямлений відрізок, що сполучає початкове положення тіла з кінцевим.</li>
+        </ul>
+      `,
+      types: `
+        <h4 class="font-display text-2xl font-bold text-[#3d2511] border-b border-[#b88246]/50 pb-1.5">Види механічного руху</h4>
+        <ul class="space-y-2 list-disc pl-5">
+          <li><strong>За формою траєкторії:</strong> прямолінійний (траєкторія — пряма) і криволінійний (наприклад, рух по колу).</li>
+          <li><strong>За зміною швидкості:</strong> рівномірний (за однакові інтервали часу долається однаковий шлях) і нерівномірний.</li>
+          <li><strong>Коливальний рух</strong> — рух, який точно або приблизно повторюється через однакові інтервали часу (наприклад, маятник).</li>
+        </ul>
+      `,
+      speed: `
+        <h4 class="font-display text-2xl font-bold text-[#3d2511] border-b border-[#b88246]/50 pb-1.5">Швидкість руху</h4>
+        <ul class="space-y-2 list-disc pl-5">
+          <li><strong>Швидкість рівномірного руху:</strong> v = ${frac('l', 't')}. Основна одиниця в СІ — <strong>м/с</strong>.</li>
+          <li><strong>Середня швидкість нерівномірного руху:</strong> v<sub>сер</sub> = ${frac('l<sub>заг</sub>', 't<sub>заг</sub>')} (увесь пройдений шлях ділимо на весь час руху).</li>
+        </ul>
+      `
+    };
+
+    function openHandbook(tabKey = 'relativity') {
+      SoundFX.click();
+      selectHandbookTab(tabKey);
+      document.getElementById('handbook-modal').classList.remove('hidden');
+    }
+
+    function selectHandbookTab(tabKey) {
+      document.getElementById('handbook-content').innerHTML = HANDBOOK_DATA[tabKey] || HANDBOOK_DATA.relativity;
+      document.querySelectorAll('.hb-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabKey;
+        btn.className = `hb-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
+          active
+            ? 'bg-[#d9823b] text-[#160e07] shadow-sm'
+            : 'bg-white/5 text-slate-200 hover:bg-[#d9823b]/20 border border-[#d9823b]/30'
+        }`;
+      });
+    }
+
+    /* =========================================================================
+       9. GLOBAL LISTENERS & INIT
+       ========================================================================= */
+    document.getElementById('music-toggle').addEventListener('click', e => {
+      const on = WorkshopMusic.toggle();
+      e.currentTarget.querySelector('span').textContent = on ? '🎵' : '🔇';
+      e.currentTarget.classList.toggle('opacity-55', !on);
+    });
+
+    document.getElementById('sound-toggle').addEventListener('click', e => {
+      const on = SoundFX.toggle();
+      e.currentTarget.querySelector('span').textContent = on ? '🔊' : '🔇';
+      e.currentTarget.classList.toggle('opacity-55', !on);
+    });
+
+    document.getElementById('station-modal-close').addEventListener('click', closeStationModal);
+    document.getElementById('station-modal').addEventListener('click', e => {
+      if (e.target.id === 'station-modal') closeStationModal();
+    });
+
+    document.getElementById('handbook-btn').addEventListener('click', () => openHandbook('relativity'));
+    document.getElementById('handbook-close').addEventListener('click', () => {
+      SoundFX.click();
+      document.getElementById('handbook-modal').classList.add('hidden');
+    });
+    document.getElementById('handbook-modal').addEventListener('click', e => {
+      if (e.target.id === 'handbook-modal') {
+        SoundFX.click();
+        document.getElementById('handbook-modal').classList.add('hidden');
+      }
+    });
+    document.querySelectorAll('.hb-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SoundFX.click();
+        selectHandbookTab(btn.dataset.tab);
+      });
+    });
+
+    window.addEventListener('load', () => {
+      LabCanvas.init();
+      navigateTo('start');
+    });
+  </script>
+</body>
+</html>
