@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nadia School — Квести та Escape Rooms</title>
+  <style>
+    :root {
+      --bg-main: #141713;
+      --bg-card: rgba(36, 42, 33, 0.85);
+      --bg-card-hover: rgba(48, 56, 44, 0.95);
+      --border-color: rgba(255, 255, 255, 0.15);
+      --accent: #b7e4c7;
+      --text-main: #f4f6f0;
+      --text-sub: #b2bdae;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text-main);
+      background-color: #1a1e18;
+      background: linear-gradient(rgba(18, 20, 16, 0.85), rgba(18, 20, 16, 0.9)),
+                  url('./bg_videos.jpg') no-repeat center center / cover;
+      background-attachment: fixed;
+    }
+    .container { width: 100%; max-width: 600px; }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 25px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 8px 16px;
+      border-radius: 20px;
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-color);
+      transition: all 0.2s ease;
+    }
+    .back-link:hover { background: rgba(0, 0, 0, 0.6); color: var(--accent); }
+    .page-title { font-size: 30px; font-weight: 800; margin-bottom: 6px; color: #fff; }
+    .page-desc { color: var(--text-sub); font-size: 15px; margin-bottom: 28px; }
+    .sub-grid { display: flex; flex-direction: column; gap: 12px; }
+    .sub-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px 20px;
+      text-decoration: none;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(12px);
+      transition: all 0.2s ease;
+    }
+    .sub-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent);
+      transform: translateX(4px);
+    }
+    .sub-title { font-size: 16px; font-weight: 500; color: #fff; }
+    .card-arrow { color: var(--accent); font-size: 18px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="math.html" class="back-link">&larr; Назад до Математики</a>
+    <h1 class="page-title">🔐 Квести та Escape Rooms</h1>
+    <p class="page-desc">Оберіть квест для проходження:</p>
+
+    <div class="sub-grid">
+      <a href="nazva-failu.html" class="sub-card">
+        <span class="sub-title"><strong>Квест 1:</strong> Назва вашого квесту</span>
+        <span class="card-arrow">&rarr;</span>
+      </a>
+    </div>
+  </div>
+</body>
+</html>
