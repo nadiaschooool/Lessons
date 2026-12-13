@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Таємнича Кімната Чарівника — Escape Room (5 клас)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts with Cyrillic support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-castle: #0c0912;
+      --burgundy: #5c121e;
+      --gold: #eab308;
+      --gold-light: #fef08a;
+      --parchment: #f6ebd1;
+      --ink: #24170c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Montserrat', sans-serif;
+      background: radial-gradient(circle at 50% 15%, #23142e 0%, #100a19 55%, #07050c 100%);
+      color: #f4ebd6;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Magic Sparkles Canvas */
+    #magic-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Castle Wood & Gold Panel */
+    .wizard-panel {
+      background: linear-gradient(160deg, rgba(28, 18, 38, 0.94), rgba(14, 9, 22, 0.97));
+      border: 1px solid rgba(234, 179, 8, 0.42);
+      box-shadow:
+        0 18px 46px rgba(0, 0, 0, 0.72),
+        inset 0 0 28px rgba(234, 179, 8, 0.08);
+      position: relative;
+    }
+
+    .wizard-panel::before,
+    .wizard-panel::after {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-color: var(--gold);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .wizard-panel::before {
+      top: 8px;
+      left: 8px;
+      border-width: 2px 0 0 2px;
+    }
+    .wizard-panel::after {
+      bottom: 8px;
+      right: 8px;
+      border-width: 0 2px 2px 0;
+    }
+
+    /* Aged Spell Parchment */
+    .parchment {
+      background:
+        radial-gradient(circle at top left, rgba(255, 251, 236, 0.78), transparent 60%),
+        linear-gradient(180deg, #f7eed6 0%, #e5d2ab 100%);
+      color: var(--ink);
+      border: 2px solid #b4842c;
+      box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.45),
+        inset 0 0 32px rgba(128, 86, 28, 0.22);
+    }
+
+    .math-expr sup {
+      font-size: 0.72em;
+      font-weight: 700;
+      position: relative;
+      top: -0.35em;
+      vertical-align: baseline;
+      line-height: 0;
+    }
+
+    /* Buttons */
+    .btn-magic {
+      background: linear-gradient(180deg, #fde047 0%, #ca8a04 55%, #854d0e 100%);
+      color: #1c1205;
+      border: 1px solid #fef9c3;
+      box-shadow: 0 6px 20px rgba(234, 179, 8, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      font-weight: 700;
+    }
+    .btn-magic:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(234, 179, 8, 0.55);
+    }
+    .btn-magic:active {
+      transform: translateY(1px);
+    }
+
+    .btn-dark-magic {
+      background: rgba(234, 179, 8, 0.12);
+      color: var(--gold-light);
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      transition: all 0.2s ease;
+    }
+    .btn-dark-magic:hover {
+      background: rgba(234, 179, 8, 0.24);
+      border-color: var(--gold-light);
+    }
+
+    .spell-input {
+      background: linear-gradient(180deg, #170f24 0%, #271a3b 50%, #140d1f 100%);
+      border: 2px solid rgba(234, 179, 8, 0.75);
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.72);
+      color: var(--gold-light);
+    }
+    .spell-input:focus {
+      outline: none;
+      border-color: var(--gold-light);
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.72), 0 0 14px rgba(254, 240, 138, 0.4);
+    }
+
+    .magic-glow {
+      text-shadow: 0 0 20px rgba(253, 224, 71, 0.48);
+    }
+
+    /* Interactive 3D Room Artifacts */
+    .room-artifact {
+      transition: filter 0.28s ease;
+    }
+    .room-artifact.state-available {
+      cursor: pointer;
+    }
+    .room-artifact.state-available:hover {
+      filter: drop-shadow(0 0 18px rgba(253, 224, 71, 0.95));
+    }
+    .room-artifact.state-solved {
+      cursor: pointer;
+    }
+    .room-artifact.state-solved:hover {
+      filter: drop-shadow(0 0 14px rgba(52, 211, 153, 0.8));
+    }
+    .room-artifact.state-locked {
+      cursor: not-allowed;
+    }
+
+    /* Ambient Room Animations */
+    @keyframes candleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .candle-float-1 { animation: candleFloat 4.2s ease-in-out infinite; }
+    .candle-float-2 { animation: candleFloat 5.1s ease-in-out infinite 0.9s; }
+    .candle-float-3 { animation: candleFloat 4.6s ease-in-out infinite 1.7s; }
+
+    @keyframes snitchHover {
+      0%, 100% { transform: translate(0px, 0px); }
+      33% { transform: translate(4px, -7px); }
+      66% { transform: translate(-4px, -3px); }
+    }
+    .snitch-hover { animation: snitchHover 3.2s ease-in-out infinite; }
+
+    @keyframes wingFlap {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(0.35); }
+    }
+    .wing-flap {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: wingFlap 0.28s ease-in-out infinite;
+    }
+
+    @keyframes fireFlicker {
+      0%, 100% { transform: scaleY(1) scaleX(1); opacity: 0.92; }
+      40% { transform: scaleY(1.09) scaleX(0.95); opacity: 1; }
+      75% { transform: scaleY(0.93) scaleX(1.04); opacity: 0.86; }
+    }
+    .fire-flicker {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      animation: fireFlicker 1.4s ease-in-out infinite;
+    }
+
+    @keyframes auraPulse {
+      0%, 100% { opacity: 0.48; transform: scale(0.95); }
+      50% { opacity: 0.95; transform: scale(1.1); }
+    }
+    .aura-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: auraPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes bubbleRise {
+      0% { transform: translateY(0px); opacity: 0.9; }
+      100% { transform: translateY(-22px); opacity: 0; }
+    }
+    .bubble-1 { animation: bubbleRise 2.2s ease-in infinite; }
+    .bubble-2 { animation: bubbleRise 2.6s ease-in infinite 0.8s; }
+    .bubble-3 { animation: bubbleRise 2.0s ease-in infinite 1.4s; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake { animation: shake 0.4s ease-in-out; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeInUp 0.4s ease forwards; }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body>
+  <!-- Magic Dust & Fireflies Canvas -->
+  <canvas id="magic-canvas"></canvas>
+
+  <!-- Main App Wrapper -->
+  <div id="app" class="relative z-10 min-h-screen flex flex-col">
+
+    <!-- Top Wizard HUD -->
+    <header id="hud" class="hidden sticky top-0 z-30 backdrop-blur-md bg-[#0e0918]/90 border-b border-amber-400/35 shadow-lg">
+      <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Brand & Progress -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-amber-400/15 border border-amber-300/70 flex items-center justify-center text-amber-200 shrink-0 text-lg">
+            ⚡
+          </div>
+          <div>
+            <div class="font-display text-lg sm:text-xl font-bold text-amber-200 leading-none">
+              Таємнича Кімната Чарівника
+            </div>
+            <div class="text-[11px] text-purple-200/85 mt-0.5">
+              Знайдено магічних рун: <strong id="hud-progress-text">0 / 4</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collected Runes Bar -->
+        <div id="hud-runes" class="flex items-center gap-1.5 order-3 lg:order-2 flex-wrap justify-center"></div>
+
+        <!-- Controls: Spellbook, Score, Timer, Audio -->
+        <div class="flex items-center gap-2 order-2 lg:order-3">
+          <button id="spellbook-btn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/35 border border-amber-200/70 text-xs sm:text-sm font-semibold text-amber-200 transition-all" title="Безкоштовний довідник для 5 класу">
+            <span>📖</span>
+            <span class="hidden sm:inline">Книга Правил</span>
+          </button>
+          <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-400/15 border border-amber-400/40 text-xs sm:text-sm font-semibold text-amber-200" title="Бали факультету">
+            <span>★</span>
+            <span id="hud-score">100</span>
+          </div>
+          <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/15 text-xs sm:text-sm font-mono text-amber-100" title="Час у кімнаті">
+            <span>⏱</span>
+            <span id="hud-timer">00:00</span>
+          </div>
+          <button id="music-toggle" type="button" class="px-2.5 py-1.5 rounded-lg btn-dark-magic text-xs sm:text-sm flex items-center gap-1" title="Магічна мелодія">
+            <span>🎵</span>
+          </button>
+          <button id="sound-toggle" type="button" class="px-2.5 py-1.5 rounded-lg btn-dark-magic text-xs sm:text-sm flex items-center gap-1" title="Звукові ефекти">
+            <span>🔊</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Screen -->
+    <main id="screen-container" class="flex-1 flex items-center justify-center p-3 sm:p-6">
+      <!-- Rendered by JS -->
+    </main>
+
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-[#1e1330] border border-amber-300/75 text-sm text-amber-100 shadow-2xl fade-in text-center max-w-md"></div>
+
+  <!-- Artifact Challenge Modal -->
+  <div id="artifact-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-black/82 backdrop-blur-sm">
+    <div id="artifact-modal-box" class="wizard-panel rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-amber-400/35 bg-[#160e24]/95 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="artifact-modal-icon" class="w-11 h-11 rounded-xl bg-amber-400/15 border border-amber-300/60 flex items-center justify-center text-2xl shrink-0"></div>
+          <div>
+            <p id="artifact-modal-topic" class="text-[11px] uppercase tracking-[0.2em] text-amber-300/90 font-semibold"></p>
+            <h3 id="artifact-modal-title" class="font-display text-2xl sm:text-3xl font-bold text-amber-200 leading-tight"></h3>
+          </div>
+        </div>
+        <button id="artifact-modal-close" type="button" class="w-9 h-9 rounded-lg btn-dark-magic text-lg font-bold flex items-center justify-center shrink-0" aria-label="Закрити вікно">
+          ✕
+        </button>
+      </div>
+      <div id="artifact-modal-body" class="p-4 sm:p-6 overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- Rune Unlocked Modal -->
+  <div id="rune-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/82 backdrop-blur-sm">
+    <div class="wizard-panel rounded-2xl max-w-md w-full p-6 sm:p-8 text-center fade-in">
+      <div id="rune-icon" class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-emerald-500/15 border-2 border-emerald-300 text-4xl mb-4 shadow-lg"></div>
+      <p class="text-xs uppercase tracking-[0.22em] text-emerald-300 font-semibold mb-1">Закляття спрацювало!</p>
+      <h3 id="rune-title" class="font-display text-3xl font-bold text-amber-200 magic-glow mb-2"></h3>
+      <p id="rune-desc" class="text-sm text-amber-100/90 mb-4"></p>
+      <div id="rune-badge" class="inline-block px-5 py-2.5 rounded-xl bg-amber-400/18 border border-amber-200/75 text-lg font-bold text-amber-200 mb-6"></div>
+      <button id="rune-continue" type="button" class="btn-magic w-full py-3 px-6 rounded-xl text-base">
+        Повернутися до кімнати →
+      </button>
+    </div>
+  </div>
+
+  <!-- Free Reference Book: Підручник Юного Чарівника -->
+  <div id="spellbook-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/82 backdrop-blur-sm">
+    <div class="wizard-panel rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-amber-400/35 flex items-center justify-between gap-3 bg-[#160e24]/95">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-200/60 flex items-center justify-center text-xl">📖</div>
+          <div>
+            <h3 class="font-display text-2xl sm:text-3xl font-bold text-amber-200 leading-none">Книга Правил Юного Чарівника (5 клас)</h3>
+            <p class="text-xs text-emerald-300/90 mt-1">✦ Безкоштовна шпаргалка — бали факультету не знімаються</p>
+          </div>
+        </div>
+        <button id="spellbook-close" type="button" class="w-9 h-9 rounded-lg btn-dark-magic text-lg font-bold flex items-center justify-center shrink-0" aria-label="Закрити книгу">✕</button>
+      </div>
+
+      <div class="px-4 py-2.5 bg-[#100a1c] border-b border-amber-400/25 flex flex-wrap gap-2">
+        <button type="button" data-tab="order" class="sb-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">Порядок дій</button>
+        <button type="button" data-tab="muldiv" class="sb-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">Множення і остача</button>
+        <button type="button" data-tab="equations" class="sb-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">Рівняння</button>
+        <button type="button" data-tab="geometry" class="sb-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">Степені та площа</button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto">
+        <div id="spellbook-content" class="parchment rounded-xl p-4 sm:p-6 text-sm sm:text-base space-y-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!--
+    ЯК ПІДКЛЮЧИТИ ВЛАСНИЙ MP3-ФАЙЛ ПРИ ПУБЛІКАЦІЇ НА GITHUB PAGES:
+    1. Покладіть аудіофайл (наприклад, wizard_room.mp3) поруч із цим HTML-файлом.
+    2. Розкоментуйте рядок нижче:
+    <audio id="custom-bg-music" src="wizard_room.mp3" loop preload="auto"></audio>
+    3. У скрипті нижче змініть USE_CUSTOM_MP3 = false на USE_CUSTOM_MP3 = true.
+  -->
+
+  <script>
+    /* =========================================================================
+       1. SOUND EFFECTS & ENCHANTED CELESTA WALTZ (Web Audio API)
+       ========================================================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function getCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+
+      function playTone(freq, duration, type = 'sine', volume = 0.075, delay = 0) {
+        if (!enabled) return;
+        const c = getCtx();
+        if (!c) return;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+        gain.gain.setValueAtTime(0.0001, c.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(volume, c.currentTime + delay + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(c.currentTime + delay);
+        osc.stop(c.currentTime + delay + duration + 0.02);
+      }
+
+      return {
+        toggle: () => {
+          enabled = !enabled;
+          if (enabled) playTone(659, 0.09, 'sine', 0.05);
+          return enabled;
+        },
+        click: () => playTone(523, 0.06, 'sine', 0.05),
+        locked: () => playTone(165, 0.14, 'square', 0.03),
+        error: () => {
+          playTone(210, 0.15, 'sawtooth', 0.04, 0);
+          playTone(160, 0.22, 'sawtooth', 0.04, 0.1);
+        },
+        hint: () => {
+          playTone(587.33, 0.14, 'sine', 0.06, 0);
+          playTone(880.0, 0.2, 'sine', 0.06, 0.08);
+        },
+        unlock: () => {
+          [493.88, 659.25, 783.99, 987.77, 1318.5].forEach((n, i) => playTone(n, 0.36, 'sine', 0.07, i * 0.075));
+        },
+        victory: () => {
+          [493.88, 659.25, 783.99, 739.99, 659.25, 987.77, 1174.66, 1318.5].forEach((n, i) => playTone(n, 0.45, 'triangle', 0.075, i * 0.11));
+        }
+      };
+    })();
+
+    // Enchanted Wizarding Music-Box Celesta Waltz (3/4 feel in E Minor)
+    const WizardMusic = (() => {
+      const USE_CUSTOM_MP3 = false;
+      let ctx = null;
+      let masterGain = null;
+      let timer = null;
+      let step = 0;
+      let isPlaying = false;
+      let enabled = true;
+
+      // Original magical celesta waltz melody (E minor / harmonic minor, 24-step cycle)
+      const MELODY = [
+        493.88, 659.25, 783.99, 739.99, 659.25, null,
+        987.77, null, 880.00, null, 739.99, null,
+        659.25, 783.99, 739.99, 622.25, 698.46, null,
+        493.88, null, null, null, null, null
+      ];
+      // Soft waltz harp accompaniment
+      const HARP = [
+        164.81, 246.94, 329.63, 164.81, 246.94, 329.63,
+        196.00, 293.66, 392.00, 146.83, 220.00, 293.66,
+        130.81, 196.00, 261.63, 123.47, 185.00, 246.94,
+        164.81, 246.94, 329.63, 164.81, null, null
+      ];
+
+      function playCelesta(freq, vol = 0.22, dur = 1.45) {
+        if (!ctx || !masterGain || !freq) return;
+        const now = ctx.currentTime;
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, now);
+        // Subtle bell overtone
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        const g2 = ctx.createGain();
+        g2.gain.setValueAtTime(0.18, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        osc1.connect(gain);
+        osc2.connect(g2);
+        g2.connect(gain);
+        gain.connect(masterGain);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + dur + 0.05);
+        osc2.stop(now + dur + 0.05);
+      }
+
+      function tick() {
+        if (!isPlaying || !enabled) return;
+        const idx = step % MELODY.length;
+        if (MELODY[idx]) playCelesta(MELODY[idx], 0.2, 1.5);
+        if (HARP[idx]) playCelesta(HARP[idx], 0.08, 1.0);
+        step++;
+      }
+
+      function start() {
+        if (!enabled || isPlaying) return;
+        if (USE_CUSTOM_MP3) {
+          const el = document.getElementById('custom-bg-music');
+          if (el) {
+            el.volume = 0.25;
+            el.play().catch(() => {});
+            isPlaying = true;
+          }
+          return;
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!ctx) ctx = new AudioCtx();
+        if (ctx.state === 'suspended') ctx.resume();
+
+        masterGain = ctx.createGain();
+        masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        masterGain.gain.linearRampToValueAtTime(0.15, ctx.currentTime + 1.4);
+        masterGain.connect(ctx.destination);
+
+        isPlaying = true;
+        step = 0;
+        tick();
+        timer = setInterval(tick, 440);
+      }
+
+      function stop() {
+        if (!isPlaying) return;
+        isPlaying = false;
+        if (USE_CUSTOM_MP3) {
+          const el = document.getElementById('custom-bg-music');
+          if (el) el.pause();
+          return;
+        }
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+        if (masterGain && ctx) {
+          const now = ctx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+          masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.35);
+        }
+      }
+
+      function toggle() {
+        enabled = !enabled;
+        if (enabled) start(); else stop();
+        return enabled;
+      }
+
+      return { start, stop, toggle };
+    })();
+
+    /* =========================================================================
+       2. MAGICAL FIREFLIES & SPARKLE BURST CANVAS
+       ========================================================================= */
+    const MagicCanvas = (() => {
+      const canvas = document.getElementById('magic-canvas');
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      let motes = [];
+      let bursts = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+
+      function init() {
+        resize();
+        window.addEventListener('resize', resize);
+        motes = Array.from({ length: 52 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2.1 + 0.7,
+          vy: -(Math.random() * 0.28 + 0.06),
+          vx: (Math.random() - 0.5) * 0.22,
+          phase: Math.random() * Math.PI * 2,
+          tint: Math.random() > 0.3 ? '253, 224, 71' : '192, 132, 252'
+        }));
+        loop();
+      }
+
+      function burst(x = w / 2, y = h / 2, count = 65) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = Math.random() * 4.8 + 1.2;
+          bursts.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.4,
+            r: Math.random() * 3 + 1.2,
+            life: 1,
+            decay: Math.random() * 0.02 + 0.012
+          });
+        }
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, w, h);
+        for (const m of motes) {
+          m.x += m.vx;
+          m.y += m.vy;
+          m.phase += 0.025;
+          if (m.y < -10) { m.y = h + 10; m.x = Math.random() * w; }
+          if (m.x < -10) m.x = w + 10;
+          if (m.x > w + 10) m.x = -10;
+          const a = 0.22 + 0.45 * (0.5 + 0.5 * Math.sin(m.phase));
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${m.tint}, ${a.toFixed(3)})`;
+          ctx.fill();
+        }
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const b = bursts[i];
+          b.x += b.vx;
+          b.y += b.vy;
+          b.vy += 0.06;
+          b.life -= b.decay;
+          if (b.life <= 0) { bursts.splice(i, 1); continue; }
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(254, 240, 138, ${b.life.toFixed(3)})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      return { init, burst };
+    })();
+
+    /* =========================================================================
+       3. QUEST ARTIFACTS DATA (5th Grade Math — 1st Semester)
+       ========================================================================= */
+    const ARTIFACTS = {
+      1: {
+        id: 1,
+        name: 'Книга Заклять',
+        place: 'На дубовому столі',
+        topic: 'Додавання, віднімання та порядок дій',
+        bookTab: 'order',
+        runeName: 'Руна Світла',
+        icon: '📜',
+        runeKey: 'A',
+        runeVal: 5,
+        story: 'Старовинний фоліант на столі випромінює золоте сяйво. Обчисліть три магічні приклади, щоб пробудити Руну Світла.',
+        type: 'inputs',
+        tasks: [
+          { label: 'Додавання натуральних чисел', expr: '458 + 376', answer: 834 },
+          { label: 'Віднімання натуральних чисел', expr: '902 − 465', answer: 437 },
+          { label: 'Порядок дій із дужками', expr: '150 − (28 + 12) · 3', answer: 30 }
+        ],
+        hints: [
+          'Завдання 1: Додавайте порозрядно: 400 + 300 = 700, 50 + 70 = 120, 8 + 6 = 14 → 700 + 120 + 14 = 834.',
+          'Завдання 2: 902 − 400 = 502; 502 − 60 = 442; 442 − 5 = 437.',
+          'Завдання 3: Спочатку дужки (28 + 12 = 40), потім множення (40 · 3 = 120), і наостанок 150 − 120 = 30.'
+        ]
+      },
+      2: {
+        id: 2,
+        name: 'Чарівний Казан',
+        place: 'Біля каміна',
+        topic: 'Множення, ділення та ділення з остачею',
+        bookTab: 'muldiv',
+        runeName: 'Руна Зілля',
+        icon: '🧪',
+        runeKey: 'B',
+        runeVal: 3,
+        story: 'У казані кипить смарагдове зілля. Щоб отримати Руну Зілля, потрібно точно відміряти три числові інгредієнти!',
+        type: 'inputs',
+        tasks: [
+          { label: 'Множення натуральних чисел', expr: '24 · 15', answer: 360 },
+          { label: 'Ділення натуральних чисел', expr: '648 : 8', answer: 81 },
+          { label: 'Знайдіть остачу від ділення', expr: '53 : 7 (лише остача)', answer: 4 }
+        ],
+        hints: [
+          'Завдання 1: Помножте 24 на 10 (240) і додайте 24 · 5 (120) → 240 + 120 = 360.',
+          'Завдання 2: Розкладіть 648 = 640 + 8. Поділіть на 8: 640 : 8 = 80, 8 : 8 = 1 → 81.',
+          'Завдання 3: Найбільше число до 53, що ділиться на 7 — це 49 (7 · 7). Остача: 53 − 49 = 4.'
+        ]
+      },
+      3: {
+        id: 3,
+        name: 'Капелюх Мудрості',
+        place: 'На книжковій шафі',
+        topic: 'Рівняння з натуральними числами',
+        bookTab: 'equations',
+        runeName: 'Руна Мудрості',
+        icon: '🧙‍♂️',
+        runeKey: 'C',
+        runeVal: 4,
+        story: 'Зачарований капелюх прошепотів три загадкові рівняння. Знайдіть невідоме число x у кожному з них.',
+        type: 'inputs',
+        tasks: [
+          { label: 'Невідомий доданок', expr: 'x + 48 = 123', answer: 75 },
+          { label: 'Невідомий множник', expr: '5 · x = 135', answer: 27 },
+          { label: 'Складніше рівняння', expr: '(x − 14) · 3 = 45', answer: 29 }
+        ],
+        hints: [
+          'Завдання 1: Щоб знайти невідомий доданок, від суми відніміть відомий доданок: x = 123 − 48 = 75.',
+          'Завдання 2: Щоб знайти невідомий множник, поділіть добуток на відомий множник: x = 135 : 5 = 27.',
+          'Завдання 3: Спочатку знайдіть дужку: x − 14 = 45 : 3 → x − 14 = 15 → x = 15 + 14 = 29.'
+        ]
+      },
+      4: {
+        id: 4,
+        name: 'Золотий Знич',
+        place: 'У місячному сяйві біля вікна',
+        topic: 'Степінь числа, периметр і площа',
+        bookTab: 'geometry',
+        runeName: 'Руна Польоту',
+        icon: '✨',
+        runeKey: 'D',
+        runeVal: 12,
+        story: 'Крилатий золотий артефакт ширяє біля вікна замку. Оберіть правильні відповіді, щоб зловити його та отримати Руну Польоту!',
+        type: 'choice',
+        tasks: [
+          {
+            label: '1. Обчисліть значення виразу зі степенями:',
+            expr: '5<sup>2</sup> + 2<sup>3</sup>',
+            options: ['16', '31', '33', '35'],
+            correct: 2
+          },
+          {
+            label: '2. Сторони прямокутника дорівнюють 9 см і 6 см. Знайдіть його площу:',
+            expr: 'S = a · b',
+            options: ['30 см²', '54 см²', '15 см²', '45 см²'],
+            correct: 1
+          },
+          {
+            label: '3. Периметр квадрата дорівнює 36 см. Знайдіть довжину однієї його сторони:',
+            expr: 'P = 4 · a = 36 см',
+            options: ['6 см', '8 см', '9 см', '12 см'],
+            correct: 2
+          }
+        ],
+        hints: [
+          'Завдання 1: 5² = 5 · 5 = 25, а 2³ = 2 · 2 · 2 = 8. Разом: 25 + 8 = 33.',
+          'Завдання 2: Площа прямокутника дорівнює добутку його сторін: 9 · 6 = 54 см².',
+          'Завдання 3: У квадрата всі 4 сторони рівні, тому одна сторона дорівнює 36 : 4 = 9 см.'
+        ]
+      },
+      5: {
+        id: 5,
+        name: 'Зачаровані Двері Виходу',
+        place: 'У центрі кімнати',
+        topic: 'Фінальне закляття виходу',
+        bookTab: 'geometry',
+        runeName: 'Ключ Замку',
+        icon: '🚪',
+        runeKey: 'EXIT',
+        runeVal: 25,
+        story: 'Усі 4 магічні руни зайняли свої місця на важких дубових дверях! Підставте їхні значення у фінальне закляття, щоб відчинити вихід із кімнати.',
+        type: 'final',
+        hints: [
+          'Крок 1: Піднесіть A = 5 до квадрата: A² = 5 · 5 = 25.',
+          'Крок 2: Помножте B на C: B · C = 3 · 4 = 12.',
+          'Крок 3: Виконайте додавання і віднімання: 25 + 12 − 12 = 25.'
+        ]
+      }
+    };
+
+    /* =========================================================================
+       4. APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      screen: 'start', // 'start' | 'room' | 'victory'
+      playerName: '',
+      score: 100,
+      hintsUsed: 0,
+      hintIdx: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+      solved: [],
+      elapsedSeconds: 0,
+      timerInterval: null,
+      activeId: null,
+      choiceSelections: {}
+    };
+
+    function isSolved(id) {
+      return state.solved.includes(id);
+    }
+
+    function allFourCollected() {
+      return [1, 2, 3, 4].every(id => state.solved.includes(id));
+    }
+
+    function getStatus(id) {
+      if (isSolved(id)) return 'solved';
+      if (id === 5) return allFourCollected() ? 'available' : 'locked';
+      return 'available';
+    }
+
+    /* =========================================================================
+       5. TIMER, HUD & TOAST
+       ========================================================================= */
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.timerInterval = setInterval(() => {
+        state.elapsedSeconds++;
+        const el = document.getElementById('hud-timer');
+        if (el) el.textContent = formatTime(state.elapsedSeconds);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3300);
+    }
+
+    function updateHUD() {
+      const hud = document.getElementById('hud');
+      if (state.screen !== 'room') {
+        hud.classList.add('hidden');
+        return;
+      }
+      hud.classList.remove('hidden');
+      document.getElementById('hud-score').textContent = state.score;
+      document.getElementById('hud-timer').textContent = formatTime(state.elapsedSeconds);
+      const count4 = [1, 2, 3, 4].filter(id => isSolved(id)).length;
+      document.getElementById('hud-progress-text').textContent = `${count4} / 4`;
+
+      const runesEl = document.getElementById('hud-runes');
+      runesEl.innerHTML = [1, 2, 3, 4].map(id => {
+        const a = ARTIFACTS[id];
+        const unlocked = isSolved(id);
+        return `
+          <div class="px-2.5 py-1 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-all ${
+            unlocked
+              ? 'bg-emerald-500/18 border-emerald-300/75 text-emerald-200'
+              : 'bg-white/5 border-white/15 text-white/40'
+          }" title="${unlocked ? a.runeName + ': ' + a.runeKey + ' = ' + a.runeVal : 'Ще не знайдено'}">
+            <span>${unlocked ? a.icon : '◇'}</span>
+            <span>${unlocked ? `${a.runeKey} = ${a.runeVal}` : `${a.runeKey} = ?`}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       6. SCREENS: START, 3D WIZARD ROOM, VICTORY
+       ========================================================================= */
+    function navigateTo(screen) {
+      state.screen = screen;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (screen === 'start') renderStartScreen();
+      else if (screen === 'room') renderRoomScreen();
+      else if (screen === 'victory') {
+        stopTimer();
+        renderVictoryScreen();
+      }
+      updateHUD();
+    }
+
+    /* ---------- START SCREEN ---------- */
+    function renderStartScreen() {
+      const container = document.getElementById('screen-container');
+      container.innerHTML = `
+        <section class="wizard-panel rounded-2xl max-w-2xl w-full p-6 sm:p-10 text-center fade-in">
+          <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-amber-400/15 border-2 border-amber-300/80 mb-5 shadow-xl">
+            <svg class="w-11 h-11 text-amber-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z" fill="rgba(254,240,138,0.2)"/>
+            </svg>
+          </div>
+          <p class="text-xs sm:text-sm uppercase tracking-[0.25em] text-amber-300 font-semibold mb-2">
+            Магічний Escape Room • Математика, 5 клас
+          </p>
+          <h1 class="font-display text-4xl sm:text-5xl font-bold text-amber-200 magic-glow mb-4 leading-tight">
+            Таємнича Кімната Чарівника
+          </h1>
+          <p class="text-sm sm:text-base text-amber-100/90 leading-relaxed mb-6">
+            Після занять у школі чарів ви випадково опинилися у старовинній замковій кімнаті, а дубові двері зачинилися на магічне закляття!
+            Озирніться довкола: у напівтемряві серед меблів <strong>світяться 4 зачаровані артефакти</strong>.
+            Натискайте на них у будь-якому порядку, розв’язуйте математичні завдання, зберіть усі 4 руни та відчиніть двері виходу!
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left mb-7">
+            <div class="p-3.5 rounded-xl bg-white/5 border border-amber-400/25">
+              <div class="text-amber-200 font-bold text-sm mb-1">🕯 Кімната з меблями</div>
+              <p class="text-xs text-purple-200/80">Шукайте сяючі артефакти на столі, шафі, біля каміна й вікна.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-amber-400/25">
+              <div class="text-amber-200 font-bold text-sm mb-1">✨ Теми І семестру</div>
+              <p class="text-xs text-purple-200/80">Дії з натуральними числами, рівняння, степені та площа.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-amber-400/25">
+              <div class="text-amber-200 font-bold text-sm mb-1">📖 Книга Правил</div>
+              <p class="text-xs text-purple-200/80">Безкоштовна підказка правил завжди поруч.</p>
+            </div>
+          </div>
+
+          <div class="max-w-sm mx-auto mb-6 text-left">
+            <label for="player-name" class="block text-xs uppercase tracking-wider text-amber-300 font-semibold mb-1.5">
+              Ім’я юного чарівника (необов’язково)
+            </label>
+            <input
+              id="player-name"
+              type="text"
+              maxlength="30"
+              placeholder="Наприклад: Максим або 5-А"
+              value="${state.playerName}"
+              class="w-full px-4 py-3 rounded-xl bg-[#130c1f] border border-amber-400/50 text-amber-100 placeholder-purple-300/45 focus:outline-none focus:border-amber-200"
+            />
+          </div>
+
+          <button id="start-btn" type="button" class="btn-magic px-8 py-3.5 rounded-xl text-base sm:text-lg tracking-wide w-full sm:w-auto">
+            Увійти до кімнати →
+          </button>
+        </section>
+      `;
+
+      document.getElementById('start-btn').addEventListener('click', () => {
+        SoundFX.unlock();
+        WizardMusic.start();
+        state.playerName = document.getElementById('player-name').value.trim();
+        startTimer();
+        navigateTo('room');
+      });
+    }
+
+    /* ---------- DEEP 3D PERSPECTIVE WIZARD ROOM SCENE ---------- */
+    function renderRoomScreen() {
+      const container = document.getElementById('screen-container');
+      const s1 = getStatus(1); // Spellbook on Desk
+      const s2 = getStatus(2); // Cauldron by Fireplace
+      const s3 = getStatus(3); // Wizard Hat on Bookshelf
+      const s4 = getStatus(4); // Golden Snitch by Window
+      const s5 = getStatus(5); // Enchanted Exit Door
+
+      const doorReady = allFourCollected();
+
+      container.innerHTML = `
+        <div class="max-w-6xl w-full space-y-4 fade-in">
+          <!-- Room Header Banner -->
+          <div class="wizard-panel rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">🕯️</span>
+              <div>
+                <h2 class="font-display text-2xl font-bold text-amber-200 leading-tight">Кімната Зачарованих Артефактів</h2>
+                <p class="text-xs sm:text-sm text-purple-200/85">
+                  ${doorReady
+                    ? '✦ Усі 4 руни зібрано! Натисніть на <span class="text-amber-200 font-bold">сяючі сині Двері</span> у центрі кімнати, щоб вийти!'
+                    : 'Натискайте на <span class="text-amber-300 font-semibold">артефакти, що світяться в темряві кімнати</span>, щоб зібрати 4 магічні руни.'}
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <span class="flex items-center gap-1.5 text-amber-300"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block shadow-[0_0_8px_#fbbf24]"></span> Світиться</span>
+              <span class="flex items-center gap-1.5 text-emerald-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Розгадано</span>
+            </div>
+          </div>
+
+          <!-- GRAPHIC NOVEL / HAND-INKED 3D WIZARD ROOM (Interactive SVG) -->
+          <div class="wizard-panel rounded-2xl p-2 sm:p-3 overflow-hidden">
+            <svg viewBox="0 0 960 560" class="w-full h-auto select-none rounded-xl" role="img" aria-label="Кімната чарівника у стилі графічного роману з меблями та сяючими артефактами">
+              <defs>
+                <!-- Graphic-Novel Plum/Mauve Walls & Deep Indigo Blue Palette -->
+                <linearGradient id="gn-wall-back" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#341c36"/>
+                  <stop offset="35%" stop-color="#6b4160"/>
+                  <stop offset="72%" stop-color="#4d2b49"/>
+                  <stop offset="100%" stop-color="#27152b"/>
+                </linearGradient>
+                <linearGradient id="gn-wall-left" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#140b18"/>
+                  <stop offset="42%" stop-color="#4e2c48"/>
+                  <stop offset="82%" stop-color="#704563"/>
+                  <stop offset="100%" stop-color="#361d36"/>
+                </linearGradient>
+                <linearGradient id="gn-wall-right" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#341c35"/>
+                  <stop offset="25%" stop-color="#6d4361"/>
+                  <stop offset="65%" stop-color="#442540"/>
+                  <stop offset="100%" stop-color="#110915"/>
+                </linearGradient>
+                <linearGradient id="gn-ceiling" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#08050e"/>
+                  <stop offset="100%" stop-color="#281630"/>
+                </linearGradient>
+                <linearGradient id="gn-floor" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#29203b"/>
+                  <stop offset="48%" stop-color="#1b152b"/>
+                  <stop offset="100%" stop-color="#0b0814"/>
+                </linearGradient>
+
+                <!-- Painterly Rim Light & Shadow Blobs -->
+                <radialGradient id="painterly-plum-glow" cx="50%" cy="42%" r="55%">
+                  <stop offset="0%" stop-color="#8b5b7a" stop-opacity="0.34"/>
+                  <stop offset="60%" stop-color="#5a3450" stop-opacity="0.12"/>
+                  <stop offset="100%" stop-color="#241328" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="painterly-dark-corner" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#09040e" stop-opacity="0.72"/>
+                  <stop offset="65%" stop-color="#14091c" stop-opacity="0.32"/>
+                  <stop offset="100%" stop-color="#14091c" stop-opacity="0"/>
+                </radialGradient>
+
+                <!-- Indigo Wainscoting & Cobalt Blue Enchanted Door -->
+                <linearGradient id="gn-wainscot" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#374f82"/>
+                  <stop offset="55%" stop-color="#24365e"/>
+                  <stop offset="100%" stop-color="#141e38"/>
+                </linearGradient>
+                <linearGradient id="gn-door-frame" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#6a5ca3"/>
+                  <stop offset="50%" stop-color="#453a75"/>
+                  <stop offset="100%" stop-color="#261f47"/>
+                </linearGradient>
+                <linearGradient id="gn-door-blue" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#3b5ea8"/>
+                  <stop offset="52%" stop-color="#2c4887"/>
+                  <stop offset="100%" stop-color="#1c2f5c"/>
+                </linearGradient>
+
+                <!-- Warm Hanging Lamp Cone & Sconce Glow -->
+                <radialGradient id="lamp-pool" cx="50%" cy="22%" r="55%">
+                  <stop offset="0%" stop-color="#fef08a" stop-opacity="0.65"/>
+                  <stop offset="35%" stop-color="#f59e0b" stop-opacity="0.28"/>
+                  <stop offset="75%" stop-color="#d97706" stop-opacity="0.08"/>
+                  <stop offset="100%" stop-color="#d97706" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="floor-lamp-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fde047" stop-opacity="0.72"/>
+                  <stop offset="50%" stop-color="#ea580c" stop-opacity="0.24"/>
+                  <stop offset="100%" stop-color="#ea580c" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="lamp-shade" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#92400e"/>
+                  <stop offset="65%" stop-color="#d97706"/>
+                  <stop offset="100%" stop-color="#fef08a"/>
+                </linearGradient>
+
+                <!-- Night Sky & Moonlight -->
+                <linearGradient id="night-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#09132e"/>
+                  <stop offset="55%" stop-color="#1b3166"/>
+                  <stop offset="100%" stop-color="#2d4278"/>
+                </linearGradient>
+                <linearGradient id="moon-beam" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.24"/>
+                  <stop offset="100%" stop-color="#93c5fd" stop-opacity="0"/>
+                </linearGradient>
+
+                <!-- Fireplace Warm Glow -->
+                <radialGradient id="hearth-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fb923c" stop-opacity="0.62"/>
+                  <stop offset="48%" stop-color="#ea580c" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#ea580c" stop-opacity="0"/>
+                </radialGradient>
+
+                <!-- Magical Artifact Auras -->
+                <radialGradient id="glow-gold" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fef08a" stop-opacity="0.9"/>
+                  <stop offset="42%" stop-color="#eab308" stop-opacity="0.38"/>
+                  <stop offset="100%" stop-color="#eab308" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="glow-emerald" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#6ee7b7" stop-opacity="0.88"/>
+                  <stop offset="45%" stop-color="#10b981" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="glow-violet" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#f3e8ff" stop-opacity="0.88"/>
+                  <stop offset="45%" stop-color="#a855f7" stop-opacity="0.38"/>
+                  <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="glow-solved" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#a7f3d0" stop-opacity="0.52"/>
+                  <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+                </radialGradient>
+
+                <!-- Inked Oak Wood for Furniture -->
+                <linearGradient id="oak-top" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#693e2e"/>
+                  <stop offset="100%" stop-color="#3c201b"/>
+                </linearGradient>
+                <linearGradient id="oak-front" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#482824"/>
+                  <stop offset="100%" stop-color="#221114"/>
+                </linearGradient>
+
+                <!-- Organic Hand-Inked Pen & Brush Wobble Filters -->
+                <filter id="comic-pen" x="-5%" y="-5%" width="110%" height="110%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.024" numOctaves="3" seed="17" result="inkNoise"/>
+                  <feDisplacementMap in="SourceGraphic" in2="inkNoise" scale="3.4" xChannelSelector="R" yChannelSelector="G"/>
+                </filter>
+                <filter id="brush-wash" x="-12%" y="-12%" width="124%" height="124%">
+                  <feTurbulence type="turbulence" baseFrequency="0.014" numOctaves="3" seed="9" result="washNoise"/>
+                  <feDisplacementMap in="SourceGraphic" in2="washNoise" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+                  <feGaussianBlur stdDeviation="2.5"/>
+                </filter>
+
+                <!-- Diagonal Engraving Hatching for Deep Shadow Areas -->
+                <pattern id="ink-hatch-shadow" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+                  <line x1="0" y1="0" x2="0" y2="9" stroke="#08040d" stroke-width="1.4" opacity="0.55"/>
+                </pattern>
+
+                <!-- Dramatic Comic/Noir Vignette -->
+                <radialGradient id="noir-vignette" cx="50%" cy="48%" r="65%">
+                  <stop offset="52%" stop-color="#050308" stop-opacity="0"/>
+                  <stop offset="86%" stop-color="#050308" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#050308" stop-opacity="0.82"/>
+                </radialGradient>
+              </defs>
+
+              <!-- ============================================================
+                   1. 1-POINT PERSPECTIVE GRAPHIC-NOVEL ARCHITECTURE
+                   ============================================================ -->
+              <!-- Back Plum Wall with Painterly Shade Patches -->
+              <rect x="172" y="74" width="616" height="334" fill="url(#gn-wall-back)"/>
+              <ellipse cx="480" cy="215" rx="260" ry="155" fill="url(#painterly-plum-glow)" filter="url(#brush-wash)"/>
+              <ellipse cx="215" cy="135" rx="115" ry="120" fill="url(#painterly-dark-corner)" filter="url(#brush-wash)"/>
+              <ellipse cx="755" cy="145" rx="125" ry="135" fill="url(#painterly-dark-corner)" filter="url(#brush-wash)"/>
+              <path d="M 172 74 C 245 125, 220 235, 172 308 Z" fill="#180c1c" opacity="0.58" filter="url(#brush-wash)"/>
+              <path d="M 788 74 C 705 120, 740 245, 788 318 Z" fill="#180c1c" opacity="0.62" filter="url(#brush-wash)"/>
+
+              <!-- Left Perspective Wall -->
+              <polygon points="0,0 172,74 172,408 0,560" fill="url(#gn-wall-left)"/>
+              <polygon points="0,0 86,38 86,472 0,560" fill="#0b0610" opacity="0.58" filter="url(#brush-wash)"/>
+              <ellipse cx="128" cy="220" rx="75" ry="110" fill="#8b5c7a" opacity="0.16" filter="url(#brush-wash)"/>
+
+              <!-- Right Perspective Wall -->
+              <polygon points="960,0 788,74 788,408 960,560" fill="url(#gn-wall-right)"/>
+              <polygon points="960,0 872,38 872,470 960,560" fill="#09050d" opacity="0.62" filter="url(#brush-wash)"/>
+              <ellipse cx="832" cy="235" rx="70" ry="105" fill="#8b5c7a" opacity="0.15" filter="url(#brush-wash)"/>
+
+              <!-- Ceiling with Beams & Shadow Hatching -->
+              <polygon points="0,0 960,0 788,74 172,74" fill="url(#gn-ceiling)"/>
+              <g stroke="#07040c" stroke-width="2.5" opacity="0.65" filter="url(#comic-pen)">
+                <line x1="240" y1="0" x2="290" y2="74"/>
+                <line x1="480" y1="0" x2="480" y2="74"/>
+                <line x1="720" y1="0" x2="670" y2="74"/>
+              </g>
+
+              <!-- Perspective Floor -->
+              <polygon points="0,560 172,408 788,408 960,560" fill="url(#gn-floor)"/>
+              <polygon points="0,560 172,408 265,408 135,560" fill="url(#ink-hatch-shadow)" opacity="0.55"/>
+              <polygon points="960,560 788,408 695,408 825,560" fill="url(#ink-hatch-shadow)" opacity="0.55"/>
+
+              <!-- Blue Paneled Wainscoting with Hand-Inked Brush Texture -->
+              <g stroke="#0a060f" stroke-width="2.5" filter="url(#comic-pen)">
+                <path d="M 172 314 Q 326 317 480 314 Q 634 311 788 314 L 788 408 L 172 408 Z" fill="url(#gn-wainscot)"/>
+                <path d="M 172 314 L 788 314 L 788 408 L 172 408 Z" fill="url(#ink-hatch-shadow)" opacity="0.24"/>
+                <rect x="172" y="308" width="616" height="9" fill="#544982"/>
+                <polygon points="0,425 172,314 172,408 0,560" fill="url(#gn-wainscot)"/>
+                <polygon points="0,417 172,308 172,316 0,427" fill="#544982"/>
+                <polygon points="960,425 788,314 788,408 960,560" fill="url(#gn-wainscot)"/>
+                <polygon points="960,417 788,308 788,316 960,427" fill="#544982"/>
+              </g>
+
+              <!-- Vertical Wainscoting Panel Lines (Graphic-Novel Ink Detail) -->
+              <g stroke="#0c1124" stroke-width="2" opacity="0.88" filter="url(#comic-pen)">
+                <line x1="210" y1="317" x2="210" y2="408"/>
+                <line x1="255" y1="317" x2="255" y2="408"/>
+                <line x1="300" y1="317" x2="300" y2="408"/>
+                <line x1="345" y1="317" x2="345" y2="408"/>
+                <line x1="615" y1="317" x2="615" y2="408"/>
+                <line x1="660" y1="317" x2="660" y2="408"/>
+                <line x1="705" y1="317" x2="705" y2="408"/>
+                <line x1="750" y1="317" x2="750" y2="408"/>
+                <line x1="840" y1="348" x2="840" y2="454"/>
+                <line x1="895" y1="384" x2="895" y2="504"/>
+              </g>
+
+              <!-- Architectural Beams, Corner Pillars & Moldings (Organic Ink) -->
+              <g stroke="#09050e" stroke-width="3.5" fill="none" filter="url(#comic-pen)">
+                <rect x="172" y="74" width="616" height="334"/>
+                <line x1="0" y1="0" x2="172" y2="74"/>
+                <line x1="960" y1="0" x2="788" y2="74"/>
+                <line x1="0" y1="560" x2="172" y2="408"/>
+                <line x1="960" y1="560" x2="788" y2="408"/>
+              </g>
+              <g filter="url(#comic-pen)">
+                <rect x="158" y="64" width="20" height="350" fill="#2e213d" stroke="#09050e" stroke-width="3"/>
+                <rect x="782" y="64" width="20" height="350" fill="#2e213d" stroke="#09050e" stroke-width="3"/>
+                <rect x="154" y="62" width="652" height="16" fill="#291b36" stroke="#09050e" stroke-width="3"/>
+              </g>
+
+              <!-- Hand-Inked Wall Plaster Cracks & Sketch Marks -->
+              <g fill="none" stroke="#120914" stroke-linecap="round" stroke-linejoin="round" filter="url(#comic-pen)">
+                <path d="M 180 186 C 198 175, 206 160, 224 166 C 242 172, 268 158, 290 144 C 316 136, 330 138, 348 134 C 378 122, 392 115, 408 112 L 456 96" stroke-width="2.8"/>
+                <path d="M 290 144 C 298 156, 304 165, 312 167 L 328 164" stroke-width="1.8"/>
+                <path d="M 526 112 C 550 106, 566 100, 584 102 C 608 110, 622 116, 642 122 C 674 116, 694 108, 718 110 L 778 132" stroke-width="2.5"/>
+                <path d="M 642 122 C 652 134, 658 143, 668 148 L 692 152" stroke-width="1.6"/>
+                <path d="M 812 192 C 830 184, 842 174, 858 178 C 874 188, 882 198, 896 204 L 936 196" stroke-width="2.2"/>
+                <path d="M 808 282 C 824 278, 834 272, 846 276 L 876 296" stroke-width="1.8"/>
+              </g>
+
+              <!-- Perspective Floorboards & Hand-Woven Rug -->
+              <g stroke="#08050d" stroke-width="2" opacity="0.85" filter="url(#comic-pen)">
+                <line x1="265" y1="408" x2="140" y2="560"/>
+                <line x1="360" y1="408" x2="295" y2="560"/>
+                <line x1="480" y1="408" x2="480" y2="560"/>
+                <line x1="600" y1="408" x2="665" y2="560"/>
+                <line x1="695" y1="408" x2="820" y2="560"/>
+                <line x1="115" y1="458" x2="845" y2="458" opacity="0.5"/>
+                <line x1="56" y1="510" x2="904" y2="510" opacity="0.5"/>
+              </g>
+              <g filter="url(#comic-pen)">
+                <path d="M 355 426 L 605 426 L 675 540 L 285 540 Z" fill="#54172b" stroke="#09050e" stroke-width="3"/>
+                <path d="M 355 426 L 415 426 L 355 540 L 285 540 Z" fill="url(#ink-hatch-shadow)" opacity="0.32"/>
+                <path d="M 374 436 L 586 436 L 644 526 L 316 526 Z" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="8 4" opacity="0.78"/>
+              </g>
+
+              <!-- ============================================================
+                   2. AMBIENT LIGHT CONE FROM HANGING LAMP OVER CENTER DOOR
+                   ============================================================ -->
+              <ellipse cx="480" cy="215" rx="235" ry="185" fill="url(#lamp-pool)" pointer-events="none"/>
+
+              <!-- ============================================================
+                   3. GOTHIC ARCHED WINDOW (Back-Left Wall — Moonlight & Owl)
+                   ============================================================ -->
+              <g transform="translate(216, 114)" filter="url(#comic-pen)">
+                <path d="M 0 176 V 60 C 0 14, 24 0, 56 0 C 88 0, 112 14, 112 60 V 176 Z" fill="#181226" stroke="#09050e" stroke-width="4"/>
+                <path d="M 8 168 V 60 C 8 20, 28 10, 56 10 C 84 10, 104 20, 104 60 V 168 Z" fill="url(#night-sky)" stroke="#09050e" stroke-width="2.5"/>
+                <!-- Crescent Moon, Stars & Distant Turrets -->
+                <circle cx="80" cy="46" r="13" fill="#fef08a"/>
+                <circle cx="74" cy="42" r="11" fill="#13224a"/>
+                <circle cx="30" cy="36" r="1.8" fill="#fff"/>
+                <circle cx="48" cy="26" r="1.4" fill="#fde047"/>
+                <circle cx="88" cy="80" r="1.5" fill="#fff"/>
+                <path d="M 10 168 L 10 138 L 18 134 L 24 116 L 30 134 L 38 138 L 38 168 M 68 168 L 68 132 L 76 128 L 84 106 L 92 128 L 100 132 L 100 168 Z" fill="#090f24"/>
+                <!-- Organic Gothic Mullions -->
+                <path d="M 56 9 C 55 62, 57 116, 56 170" fill="none" stroke="#0b0714" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M 8 88 Q 56 90 104 88" fill="none" stroke="#0b0714" stroke-width="4" stroke-linecap="round"/>
+                <path d="M 8 132 Q 56 134 104 132" fill="none" stroke="#0b0714" stroke-width="3.5" stroke-linecap="round"/>
+                <!-- Stone Sill -->
+                <polygon points="-10,174 122,174 128,186 -16,186" fill="#463761" stroke="#09050e" stroke-width="3"/>
+                <!-- Hand-Inked Snowy Owl with Feathered Tufts -->
+                <g transform="translate(26, 150)">
+                  <path d="M -9 4 C -13 14, -10 24, 0 25 C 10 24, 13 14, 9 4 C 5 1, -5 1, -9 4 Z" fill="#f1f5f9" stroke="#09050e" stroke-width="2"/>
+                  <path d="M -5 12 L 2 13 M -6 17 L 3 18 M -4 21 L 1 22" stroke="#94a3b8" stroke-width="1.3" stroke-linecap="round"/>
+                  <path d="M -8 -3 L -10 -9 L -4 -6 C -1 -8, 1 -8, 4 -6 L 10 -9 L 8 -3 C 9 3, 5 6, 0 6 C -5 6, -9 3, -8 -3 Z" fill="#f8fafc" stroke="#09050e" stroke-width="2"/>
+                  <circle cx="-3" cy="-2" r="2" fill="#f59e0b"/>
+                  <circle cx="3" cy="-2" r="2" fill="#f59e0b"/>
+                  <path d="M -2 0 L 2 0 L 0 4 Z" fill="#d97706"/>
+                </g>
+              </g>
+              <polygon points="222,300 324,300 364,458 176,458" fill="url(#moon-beam)" pointer-events="none"/>
+
+              <!-- ============================================================
+                   4. STONE FIREPLACE & WALL ART (Left Perspective Wall)
+                   ============================================================ -->
+              <!-- Framed Magical Poster on Far-Left Upper Wall -->
+              <g transform="translate(18, 92)" filter="url(#comic-pen)">
+                <polygon points="0,0 74,40 74,158 0,136" fill="#2c1d33" stroke="#09050e" stroke-width="3"/>
+                <polygon points="8,10 66,42 66,144 8,126" fill="#7c5670" stroke="#09050e" stroke-width="2"/>
+                <path d="M 22 44 C 34 48, 42 54, 53 60 M 18 66 C 32 72, 42 78, 55 84 M 24 92 C 34 96, 40 99, 49 103" stroke="#180d1d" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M 38 103 C 44 103, 48 107, 47 113 C 46 119, 41 122, 36 121 C 30 120, 27 115, 29 109" fill="none" stroke="#180d1d" stroke-width="2.2" stroke-linecap="round"/>
+              </g>
+
+              <!-- Hand-Inked Stone Fireplace with Logs & Flowing Flames -->
+              <g filter="url(#comic-pen)">
+                <ellipse cx="118" cy="422" rx="135" ry="92" fill="url(#hearth-glow)" pointer-events="none"/>
+                <polygon points="10,248 124,274 124,454 10,546" fill="#3a2842" stroke="#09050e" stroke-width="3.2"/>
+                <polygon points="10,248 56,259 56,508 10,546" fill="url(#ink-hatch-shadow)" opacity="0.35"/>
+                <polygon points="124,274 148,266 148,430 124,454" fill="#23172b" stroke="#09050e" stroke-width="2.8"/>
+                <!-- Stone courses on chimney -->
+                <path d="M 14 298 L 120 318 M 14 334 L 120 348 M 14 378 L 120 384" stroke="#160c1c" stroke-width="1.6" opacity="0.7"/>
+                <polygon points="4,282 136,300 152,290 20,274" fill="#523029" stroke="#09050e" stroke-width="2.8"/>
+                <!-- Hearth Opening -->
+                <polygon points="28,348 108,358 108,464 28,518" fill="#10070c" stroke="#09050e" stroke-width="3"/>
+                <!-- Painterly Glowing Embers & Firewood -->
+                <ellipse cx="68" cy="488" rx="34" ry="12" fill="#ea580c" opacity="0.32" filter="url(#brush-wash)"/>
+                <path d="M 42 486 L 94 468 L 98 476 L 46 494 Z" fill="#4a2518" stroke="#09050e" stroke-width="1.8"/>
+                <path d="M 48 468 L 92 488 L 88 495 L 44 475 Z" fill="#361910" stroke="#09050e" stroke-width="1.8"/>
+                <!-- Painterly Flickering Flames -->
+                <g class="fire-flicker">
+                  <path d="M 40 486 C 36 462, 46 442, 54 422 C 53 406, 61 392, 70 382 C 74 398, 86 410, 92 428 C 99 448, 97 466, 90 478 C 76 492, 54 494, 40 486 Z" fill="#c2410c" stroke="#09050e" stroke-width="2.4" stroke-linejoin="round"/>
+                  <path d="M 48 484 C 47 460, 56 442, 65 424 C 66 412, 72 404, 76 398 C 80 414, 86 426, 88 444 C 90 460, 86 472, 79 480 C 68 488, 55 488, 48 484 Z" fill="#f59e0b" filter="url(#brush-wash)"/>
+                  <path d="M 55 482 C 56 462, 62 448, 70 432 C 74 444, 79 456, 78 472 C 74 482, 62 484, 55 482 Z" fill="#fef08a"/>
+                </g>
+              </g>
+
+              <!-- ============================================================
+                   5. ORNATE CARVED FLOOR LAMP (Left of Blue Door)
+                   ============================================================ -->
+              <g transform="translate(362, 314)" pointer-events="none" filter="url(#comic-pen)">
+                <circle cx="0" cy="-16" r="46" fill="url(#floor-lamp-glow)"/>
+                <!-- Twisted Ornate Wooden Stand -->
+                <path d="M 0 10 C -13 28, -4 40, 3 52 C 11 65, -8 76, 0 88" fill="none" stroke="#472d38" stroke-width="7.5" stroke-linecap="round"/>
+                <path d="M 0 10 C -13 28, -4 40, 3 52 C 11 65, -8 76, 0 88" fill="none" stroke="#09050e" stroke-width="2.2" stroke-linecap="round"/>
+                <ellipse cx="0" cy="90" rx="16" ry="5" fill="#2d1c2e" stroke="#09050e" stroke-width="2.5"/>
+                <!-- Warm Amber Lampshade with Hand-Sketched Pleats -->
+                <path d="M -14 -36 Q 0 -39 14 -36 L 21 8 Q 0 15 -21 8 Z" fill="url(#lamp-shade)" stroke="#09050e" stroke-width="2.8"/>
+                <path d="M -5 -35 C -7 -20, -9 -8, -9 8" fill="none" stroke="#78350f" stroke-width="1.5" opacity="0.65"/>
+                <path d="M 6 -35 C 8 -20, 10 -8, 10 8" fill="none" stroke="#78350f" stroke-width="1.5" opacity="0.65"/>
+              </g>
+
+              <!-- ============================================================
+                   6. TALL HAND-INKED BOOKSHELF WITH ORGANIC BOOKS & BOTTLES
+                   ============================================================ -->
+              <g transform="translate(596, 122)" filter="url(#comic-pen)">
+                <polygon points="0,0 166,0 176,8 176,284 166,284 0,284" fill="#1b1019" stroke="#09050e" stroke-width="3"/>
+                <rect x="0" y="0" width="166" height="284" fill="#3b222c" stroke="#09050e" stroke-width="3.2"/>
+                <polygon points="-8,0 174,0 168,-14 -2,-14" fill="#54313d" stroke="#09050e" stroke-width="2.8"/>
+                ${[16, 80, 146, 212].map(sy => `
+                  <rect x="10" y="${sy}" width="146" height="52" fill="#160c17" stroke="#09050e" stroke-width="2"/>
+                  <rect x="8" y="${sy + 52}" width="150" height="8" fill="#57323c" stroke="#09050e" stroke-width="2"/>
+                `).join('')}
+                <!-- Organic Hand-Drawn Books with Spine Ribs & Tilted Tomes -->
+                <g stroke="#09050e" stroke-width="1.8" stroke-linejoin="round">
+                  <!-- Shelf 1 -->
+                  <path d="M 16 28 L 28 27 L 29 68 L 16 68 Z" fill="#881337"/>
+                  <path d="M 17 28 L 20 28 L 20 68 L 17 68 Z" fill="#fda4af" opacity="0.32"/>
+                  <line x1="17" y1="36" x2="28" y2="35" stroke="#fde68a" stroke-width="1.1"/>
+                  <line x1="17" y1="58" x2="28" y2="57" stroke="#fde68a" stroke-width="1.1"/>
+                  <path d="M 30 33 L 40 32 L 40 68 L 30 68 Z" fill="#1e3a8a"/>
+                  <path d="M 31 33 L 33 33 L 33 68 L 31 68 Z" fill="#93c5fd" opacity="0.28"/>
+                  <path d="M 41 26 L 54 27 L 53 68 L 41 68 Z" fill="#14532d"/>
+                  <line x1="42" y1="38" x2="53" y2="38" stroke="#bbf7d0" stroke-width="1.1"/>
+                  <path d="M 55 35 L 65 34 L 66 68 L 55 68 Z" fill="#92400e"/>
+                  <!-- Shelf 2 -->
+                  <path d="M 16 92 L 28 91 L 28 132 L 16 132 Z" fill="#581c87"/>
+                  <path d="M 17 92 L 20 92 L 20 132 L 17 132 Z" fill="#d8b4fe" opacity="0.28"/>
+                  <path d="M 29 88 L 43 89 L 44 132 L 29 132 Z" fill="#991b1b"/>
+                  <line x1="30" y1="102" x2="43" y2="103" stroke="#fca5a5" stroke-width="1.1"/>
+                  <path d="M 45 96 L 56 95 L 55 132 L 45 132 Z" fill="#b45309"/>
+                  <path d="M 114 90 L 127 91 L 127 132 L 114 132 Z" fill="#1e3a8a"/>
+                  <path d="M 128 94 L 139 93 L 140 132 L 128 132 Z" fill="#14532d"/>
+                  <path d="M 141 88 L 155 89 L 154 132 L 141 132 Z" fill="#7f1d1d"/>
+                  <!-- Shelf 3 -->
+                  <path d="M 16 158 L 30 157 L 30 198 L 16 198 Z" fill="#0f766e"/>
+                  <path d="M 31 164 L 43 163 L 44 198 L 31 198 Z" fill="#854d0e"/>
+                  <path d="M 45 160 L 56 161 L 55 198 L 45 198 Z" fill="#7f1d1d"/>
+                  <path d="M 120 158 L 134 159 L 134 198 L 120 198 Z" fill="#991b1b"/>
+                  <path d="M 135 154 L 150 155 L 149 198 L 135 198 Z" fill="#1e3a8a"/>
+                  <!-- Shelf 4 (Rounded Glass Potion Flasks & Spines) -->
+                  <path d="M 35 232 L 41 232 L 41 239 C 47 241, 49 248, 46 254 C 43 260, 33 260, 30 254 C 27 248, 29 241, 35 239 Z" fill="#38bdf8"/>
+                  <path d="M 32 246 C 35 244, 41 244, 44 247" fill="none" stroke="#e0f2fe" stroke-width="1.3"/>
+                  <rect x="35" y="229" width="6" height="4" rx="1" fill="#cbd5e1"/>
+                  <path d="M 61 242 L 67 242 L 67 245 C 71 247, 72 253, 69 257 C 66 260, 62 260, 59 257 C 56 253, 57 247, 61 245 Z" fill="#f472b6"/>
+                  <path d="M 108 226 L 122 227 L 122 264 L 108 264 Z" fill="#713f12"/>
+                  <path d="M 123 230 L 135 229 L 136 264 L 123 264 Z" fill="#14532d"/>
+                  <path d="M 136 224 L 150 225 L 150 264 L 136 264 Z" fill="#7f1d1d"/>
+                </g>
+              </g>
+
+              <!-- ============================================================
+                   7. RIGHT PERSPECTIVE WALL VENT & 3D OAK DESK WITH PAPERS
+                   ============================================================ -->
+              <g transform="translate(838, 120)" filter="url(#comic-pen)">
+                <polygon points="0,12 42,0 42,66 0,76" fill="#2d2638" stroke="#09050e" stroke-width="3"/>
+                <polygon points="6,16 34,8 34,60 6,68" fill="#16111e" stroke="#09050e" stroke-width="1.8"/>
+                <line x1="10" y1="24" x2="30" y2="19" stroke="#64748b" stroke-width="2"/>
+                <line x1="10" y1="34" x2="30" y2="29" stroke="#64748b" stroke-width="2"/>
+                <line x1="10" y1="44" x2="30" y2="39" stroke="#64748b" stroke-width="2"/>
+                <line x1="10" y1="54" x2="30" y2="49" stroke="#64748b" stroke-width="2"/>
+              </g>
+
+              <!-- 3D Inked Wizard's Oak Desk with Rolled Scrolls & Crumpled Notes -->
+              <g transform="translate(652, 404)" filter="url(#comic-pen)">
+                <polygon points="-14,108 214,108 232,134 -30,134" fill="#06040a" opacity="0.72"/>
+                <!-- Desk Pedestals -->
+                <rect x="8" y="22" width="56" height="88" fill="url(#oak-front)" stroke="#09050e" stroke-width="3"/>
+                <rect x="144" y="22" width="56" height="88" fill="url(#oak-front)" stroke="#09050e" stroke-width="3"/>
+                <rect x="15" y="32" width="42" height="22" fill="#3a2020" stroke="#09050e" stroke-width="1.8"/>
+                <circle cx="36" cy="43" r="3" fill="#eab308" stroke="#09050e" stroke-width="1"/>
+                <rect x="15" y="62" width="42" height="22" fill="#3a2020" stroke="#09050e" stroke-width="1.8"/>
+                <circle cx="36" cy="73" r="3" fill="#eab308" stroke="#09050e" stroke-width="1"/>
+                <rect x="151" y="32" width="42" height="22" fill="#3a2020" stroke="#09050e" stroke-width="1.8"/>
+                <circle cx="172" cy="43" r="3" fill="#eab308" stroke="#09050e" stroke-width="1"/>
+                <rect x="151" y="62" width="42" height="22" fill="#3a2020" stroke="#09050e" stroke-width="1.8"/>
+                <circle cx="172" cy="73" r="3" fill="#eab308" stroke="#09050e" stroke-width="1"/>
+                <rect x="64" y="22" width="80" height="22" fill="#2e191a" stroke="#09050e" stroke-width="2.5"/>
+                <!-- Perspective Tabletop -->
+                <polygon points="10,0 198,0 218,22 -10,22" fill="url(#oak-top)" stroke="#09050e" stroke-width="3"/>
+                <polygon points="10,0 198,0 184,12 22,12" fill="#85513c" opacity="0.26" filter="url(#brush-wash)"/>
+                <rect x="-10" y="22" width="228" height="8" fill="#331c1a" stroke="#09050e" stroke-width="2.5"/>
+                <!-- Crumpled Parchment Scrap & Rolled Scroll on Desk -->
+                <path d="M 34 11 C 32 5, 42 3, 47 6 C 52 9, 49 15, 42 15 C 36 15, 35 13, 34 11 Z" fill="#efe0be" stroke="#09050e" stroke-width="1.6"/>
+                <path d="M 38 8 L 45 11" stroke="#5c3d24" stroke-width="1.1"/>
+                <path d="M 78 13 C 88 9, 108 9, 118 13 C 112 18, 86 18, 78 13 Z" fill="#e6d2a8" stroke="#09050e" stroke-width="1.5"/>
+                <ellipse cx="117" cy="13" rx="2" ry="3.5" fill="#bfa36e" stroke="#09050e" stroke-width="1.2"/>
+                <!-- Inkwell & Feathered Quill -->
+                <path d="M 166 5 L 178 5 L 179 15 C 175 17, 169 17, 165 15 Z" fill="#1e1b4b" stroke="#09050e" stroke-width="2"/>
+                <path d="M 172 5 C 178 -8, 187 -16, 196 -20 C 191 -11, 184 -2, 174 6 Z" fill="#f8fafc" stroke="#09050e" stroke-width="1.8"/>
+                <line x1="176" y1="2" x2="192" y2="-16" stroke="#94a3b8" stroke-width="1.1"/>
+              </g>
+
+              <!-- ============================================================
+                   8. HANGING WARM AMBER LAMP (Directly Above Central Blue Door)
+                   ============================================================ -->
+              <g transform="translate(480, 102)" pointer-events="none" filter="url(#comic-pen)">
+                <path d="M 0 -102 Q 1 -62 0 -22" fill="none" stroke="#09050e" stroke-width="4.5"/>
+                <circle cx="0" cy="-22" r="6" fill="#473322" stroke="#09050e" stroke-width="2.5"/>
+                <path d="M -12 -18 Q 0 -24 12 -18 L 28 14 Q 0 22 -28 14 Z" fill="url(#lamp-shade)" stroke="#09050e" stroke-width="3"/>
+                <ellipse cx="0" cy="14" rx="24" ry="5.5" fill="#fef08a" stroke="#09050e" stroke-width="2"/>
+                <circle cx="0" cy="13" r="6" fill="#ffffff" opacity="0.9"/>
+              </g>
+
+              <!-- ============================================================
+                   INTERACTIVE EXIT (5): CENTRAL COBALT-BLUE ENCHANTED DOOR
+                   ============================================================ -->
+              <g class="room-artifact state-${s5}" data-art="5">
+                <g filter="url(#comic-pen)">
+                  ${doorReady ? `<ellipse cx="480" cy="286" rx="108" ry="145" fill="url(#glow-gold)" class="aura-pulse"/>` : ''}
+                  <!-- Heavy Molded Door Frame -->
+                  <rect x="404" y="152" width="152" height="256" rx="4" fill="url(#gn-door-frame)" stroke="#09050e" stroke-width="4"/>
+                  <rect x="416" y="164" width="128" height="244" fill="url(#gn-door-blue)" stroke="#09050e" stroke-width="3.5"/>
+                  <rect x="416" y="164" width="26" height="244" fill="url(#ink-hatch-shadow)" opacity="0.28"/>
+                  <!-- Recessed Door Panels -->
+                  <rect x="434" y="182" width="92" height="206" fill="none" stroke="#142042" stroke-width="4"/>
+                  <rect x="442" y="190" width="76" height="190" fill="rgba(75, 118, 204, 0.2)" stroke="#09050e" stroke-width="2.5"/>
+                  <!-- Central Shield Medallion & Keyhole Emblem -->
+                  <path d="M 480 206 L 498 216 L 498 242 L 480 256 L 462 242 L 462 216 Z" fill="#2c4580" stroke="#09050e" stroke-width="2.5"/>
+                  <circle cx="480" cy="230" r="8" fill="${doorReady ? '#fef08a' : '#b4842c'}" stroke="#09050e" stroke-width="2.2"/>
+                  <circle cx="480" cy="230" r="3" fill="#09050e"/>
+                  <!-- Brass Handle & Lock Plate on Left Side of Door -->
+                  <rect x="421" y="280" width="16" height="46" rx="8" fill="#8c6d1f" stroke="#09050e" stroke-width="2.2"/>
+                  <circle cx="429" cy="292" r="4" fill="#d4af37" stroke="#09050e" stroke-width="1.5"/>
+                  <path d="M 429 292 L 452 308" stroke="#eab308" stroke-width="5.5" stroke-linecap="round"/>
+                  <path d="M 429 292 L 452 308" stroke="#09050e" stroke-width="1.8" stroke-linecap="round"/>
+
+                  <!-- 4 Glowing Rune Sockets on Door -->
+                  ${[
+                    { id: 1, x: 462, y: 280 },
+                    { id: 2, x: 498, y: 280 },
+                    { id: 3, x: 462, y: 316 },
+                    { id: 4, x: 498, y: 316 }
+                  ].map(sock => `
+                    <circle cx="${sock.x}" cy="${sock.y}" r="8.5" fill="${isSolved(sock.id) ? '#fde047' : '#162040'}" stroke="#09050e" stroke-width="2.2"/>
+                    ${isSolved(sock.id) ? `<circle cx="${sock.x}" cy="${sock.y}" r="3.5" fill="#ffffff"/>` : ''}
+                  `).join('')}
+                </g>
+
+                <!-- Door Label Pill -->
+                <rect x="404" y="416" width="152" height="34" rx="10" fill="rgba(12,8,20,0.92)" stroke="${doorReady ? '#facc15' : '#64748b'}" stroke-width="1.8"/>
+                <text x="480" y="431" text-anchor="middle" fill="${doorReady ? '#fef08a' : '#e2e8f0'}" font-size="10.5" font-weight="700">🚪 ЗАЧАРОВАНІ ДВЕРІ</text>
+                <text x="480" y="444" text-anchor="middle" fill="${doorReady ? '#86efac' : '#94a3b8'}" font-size="9" font-weight="600">${doorReady ? '✦ НАТИСНІТЬ ДЛЯ ВИХОДУ' : `Зібрано рун: ${[1,2,3,4].filter(id => isSolved(id)).length} / 4`}</text>
+              </g>
+
+              <!-- ============================================================
+                   INTERACTIVE ARTIFACT 1: КНИГА ЗАКЛЯТЬ (Glowing on Right Desk)
+                   ============================================================ -->
+              <g class="room-artifact state-${s1}" data-art="1" transform="translate(744, 412)">
+                <g filter="url(#comic-pen)">
+                  <ellipse cx="0" cy="-2" rx="58" ry="38" fill="${s1 === 'solved' ? 'url(#glow-solved)' : 'url(#glow-gold)'}" class="${s1 === 'available' ? 'aura-pulse' : ''}"/>
+                  <!-- Leather Hardcover Tome with Curved Pages -->
+                  <path d="M -36 6 Q -18 11 0 14 Q 18 11 36 6 L 31 -14 Q 15 -10 0 -8 Q -15 -10 -31 -14 Z" fill="#6b1d28" stroke="#09050e" stroke-width="2.5"/>
+                  <path d="M -31 3 Q -15 7 0 10 L 0 -9 Q -15 -11 -26 -13 Z" fill="#fef3c7" stroke="#09050e" stroke-width="1.8"/>
+                  <path d="M 31 3 Q 15 7 0 10 L 0 -9 Q 15 -11 26 -13 Z" fill="#fde68a" stroke="#09050e" stroke-width="1.8"/>
+                  <!-- Hand-Written Spell Lines -->
+                  <path d="M -22 -5 C -16 -3, -11 -2, -6 -2 M -20 0 C -14 2, -10 3, -6 3" fill="none" stroke="#92400e" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M 6 -2 C 11 -2, 16 -3, 22 -5 M 6 3 C 10 3, 14 2, 19 0" fill="none" stroke="#92400e" stroke-width="1.6" stroke-linecap="round"/>
+                </g>
+                <rect x="-58" y="20" width="116" height="22" rx="11" fill="rgba(12,8,20,0.92)" stroke="${s1 === 'solved' ? '#34d399' : '#facc15'}" stroke-width="1.5"/>
+                <text x="0" y="35" text-anchor="middle" fill="${s1 === 'solved' ? '#a7f3d0' : '#fef08a'}" font-size="10.5" font-weight="700">${s1 === 'solved' ? '✓ Книга (A = 5)' : '✨ Книга Заклять'}</text>
+              </g>
+
+              <!-- ============================================================
+                   INTERACTIVE ARTIFACT 2: ЧАРІВНИЙ КАЗАН (Glowing near Left Hearth)
+                   ============================================================ -->
+              <g class="room-artifact state-${s2}" data-art="2" transform="translate(178, 456)">
+                <g filter="url(#comic-pen)">
+                  <ellipse cx="0" cy="-10" rx="56" ry="46" fill="${s2 === 'solved' ? 'url(#glow-solved)' : 'url(#glow-emerald)'}" class="${s2 === 'available' ? 'aura-pulse' : ''}"/>
+                  <ellipse cx="0" cy="27" rx="30" ry="8" fill="#06040a" opacity="0.78"/>
+                  <!-- Iron Cauldron Legs & Handle Rim -->
+                  <path d="M -20 22 L -24 31 M 20 22 L 24 31" stroke="#09050e" stroke-width="3.2" stroke-linecap="round"/>
+                  <path d="M -29 -6 C -35 18, -18 29, 0 29 C 18 29, 35 18, 29 -6 Z" fill="#1e293b" stroke="#09050e" stroke-width="3"/>
+                  <path d="M -24 -2 C -26 14, -18 23, -8 25" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" opacity="0.6"/>
+                  <ellipse cx="0" cy="-6" rx="29" ry="8.5" fill="#0f172a" stroke="#09050e" stroke-width="2.8"/>
+                  <ellipse cx="0" cy="-6" rx="22" ry="5.5" fill="${s2 === 'solved' ? '#34d399' : '#4ade80'}"/>
+                  <circle cx="-8" cy="-15" r="4" fill="#a7f3d0" stroke="#09050e" stroke-width="1.2" class="bubble-1"/>
+                  <circle cx="8" cy="-17" r="3.2" fill="#6ee7b7" stroke="#09050e" stroke-width="1.2" class="bubble-2"/>
+                  <circle cx="0" cy="-12" r="2.6" fill="#fef08a" class="bubble-3"/>
+                </g>
+                <rect x="-60" y="34" width="120" height="22" rx="11" fill="rgba(12,8,20,0.92)" stroke="${s2 === 'solved' ? '#34d399' : '#4ade80'}" stroke-width="1.5"/>
+                <text x="0" y="49" text-anchor="middle" fill="${s2 === 'solved' ? '#a7f3d0' : '#bbf7d0'}" font-size="10.5" font-weight="700">${s2 === 'solved' ? '✓ Казан (B = 3)' : '🧪 Чарівний Казан'}</text>
+              </g>
+
+              <!-- ============================================================
+                   INTERACTIVE ARTIFACT 3: КАПЕЛЮХ МУДРОСТІ (Glowing on Bookshelf)
+                   ============================================================ -->
+              <g class="room-artifact state-${s3}" data-art="3" transform="translate(706, 160)">
+                <g filter="url(#comic-pen)">
+                  <ellipse cx="0" cy="-4" rx="54" ry="44" fill="${s3 === 'solved' ? 'url(#glow-solved)' : 'url(#glow-violet)'}" class="${s3 === 'available' ? 'aura-pulse' : ''}"/>
+                  <path d="M -34 18 C -22 13, 22 13, 34 18 C 24 25, -24 25, -34 18 Z" fill="#47281e" stroke="#09050e" stroke-width="2.6"/>
+                  <!-- Slouching Curved Wizard Hat Crown -->
+                  <path d="M -21 16 C -16 -4, -10 -18, 2 -32 C 8 -38, 15 -34, 12 -25 C 9 -18, 6 -15, 11 -8 C 16 0, 19 8, 21 16 Z" fill="#593326" stroke="#09050e" stroke-width="2.6" stroke-linejoin="round"/>
+                  <path d="M -18 11 Q 0 16 18 11" fill="none" stroke="#facc15" stroke-width="3.2"/>
+                  <rect x="-4" y="9" width="8" height="7" rx="1" fill="#fef08a" stroke="#09050e" stroke-width="1.4"/>
+                </g>
+                <rect x="-62" y="30" width="124" height="22" rx="11" fill="rgba(12,8,20,0.92)" stroke="${s3 === 'solved' ? '#34d399' : '#c084fc'}" stroke-width="1.5"/>
+                <text x="0" y="45" text-anchor="middle" fill="${s3 === 'solved' ? '#a7f3d0' : '#f3e8ff'}" font-size="10.5" font-weight="700">${s3 === 'solved' ? '✓ Капелюх (C = 4)' : '🧙 Капелюх Мудрості'}</text>
+              </g>
+
+              <!-- ============================================================
+                   INTERACTIVE ARTIFACT 4: ЗОЛОТИЙ ЗНИЧ (Hovering in Moonlight)
+                   ============================================================ -->
+              <g class="room-artifact state-${s4}" data-art="4" transform="translate(274, 212)">
+                <g class="${s4 === 'available' ? 'snitch-hover' : ''}" filter="url(#comic-pen)">
+                  <circle cx="0" cy="0" r="46" fill="${s4 === 'solved' ? 'url(#glow-solved)' : 'url(#glow-gold)'}" class="${s4 === 'available' ? 'aura-pulse' : ''}"/>
+                  <g class="wing-flap">
+                    <path d="M -10 -2 C -26 -14, -40 -16, -46 -4 C -36 2, -22 3, -10 2 Z" fill="#f8fafc" stroke="#09050e" stroke-width="2"/>
+                    <path d="M 10 -2 C 26 -14, 40 -16, 46 -4 C 36 2, 22 3, 10 2 Z" fill="#f8fafc" stroke="#09050e" stroke-width="2"/>
+                  </g>
+                  <circle cx="0" cy="0" r="12" fill="#facc15" stroke="#09050e" stroke-width="2.5"/>
+                  <path d="M -11 0 Q 0 -5 11 0" fill="none" stroke="#92400e" stroke-width="1.3"/>
+                  <circle cx="-4" cy="-4" r="3.5" fill="#fef9c3"/>
+                </g>
+                <rect x="-56" y="28" width="112" height="22" rx="11" fill="rgba(12,8,20,0.92)" stroke="${s4 === 'solved' ? '#34d399' : '#facc15'}" stroke-width="1.5"/>
+                <text x="0" y="43" text-anchor="middle" fill="${s4 === 'solved' ? '#a7f3d0' : '#fef08a'}" font-size="10.5" font-weight="700">${s4 === 'solved' ? '✓ Знич (D = 12)' : '✨ Золотий Знич'}</text>
+              </g>
+
+              <!-- ============================================================
+                   9. DRAMATIC COMIC / NOIR VIGNETTE OVERLAY
+                   ============================================================ -->
+              <rect x="0" y="0" width="960" height="560" fill="url(#noir-vignette)" pointer-events="none"/>
+            </svg>
+          </div>
+
+          <!-- Quick Accessible Artifact Cards Below Room (Great for Mobile & Overview) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            ${[1, 2, 3, 4, 5].map(id => {
+              const a = ARTIFACTS[id];
+              const status = getStatus(id);
+              const cardCls = status === 'solved'
+                ? 'border-emerald-400/60 bg-emerald-500/12'
+                : status === 'available'
+                  ? 'border-amber-400/80 bg-amber-500/14 hover:bg-amber-500/24 cursor-pointer shadow-md'
+                  : 'border-white/10 bg-white/5 opacity-60 cursor-not-allowed';
+              const badge = status === 'solved'
+                ? `✓ ${a.runeKey} = ${a.runeVal}`
+                : status === 'available'
+                  ? '✨ Світиться'
+                  : '🔒 Потрібні 4 руни';
+              const badgeCls = status === 'solved'
+                ? 'text-emerald-300'
+                : status === 'available'
+                  ? 'text-amber-300'
+                  : 'text-slate-400';
+
+              return `
+                <button type="button" data-art-card="${id}" class="art-card text-left p-3.5 rounded-xl border transition-all ${cardCls}">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xl">${status === 'locked' ? '🔒' : a.icon}</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider ${badgeCls}">${badge}</span>
+                  </div>
+                  <div class="font-display text-lg font-bold text-amber-200 leading-snug">${a.name}</div>
+                  <div class="text-[11px] text-purple-200/80 mt-0.5 line-clamp-1">${a.topic}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      function handleArtClick(id) {
+        const status = getStatus(id);
+        if (status === 'locked') {
+          SoundFX.locked();
+          const left = 4 - [1, 2, 3, 4].filter(x => isSolved(x)).length;
+          showToast(`🔒 Двері запечатано магією! Знайдіть ще ${left} ${left === 1 ? 'руну' : 'руни'} серед артефактів у кімнаті.`);
+          return;
+        }
+        SoundFX.click();
+        openArtifactModal(id);
+      }
+
+      document.querySelectorAll('.room-artifact').forEach(el => {
+        el.addEventListener('click', () => handleArtClick(parseInt(el.dataset.art, 10)));
+      });
+      document.querySelectorAll('.art-card').forEach(el => {
+        el.addEventListener('click', () => handleArtClick(parseInt(el.dataset.artCard, 10)));
+      });
+    }
+
+    /* =========================================================================
+       7. ARTIFACT CHALLENGE MODAL
+       ========================================================================= */
+    function openArtifactModal(artId) {
+      state.activeId = artId;
+      state.choiceSelections = {};
+      const a = ARTIFACTS[artId];
+      const alreadySolved = isSolved(artId);
+
+      document.getElementById('artifact-modal-icon').textContent = a.icon;
+      document.getElementById('artifact-modal-topic').textContent = a.topic;
+      document.getElementById('artifact-modal-title').textContent = a.name;
+
+      const body = document.getElementById('artifact-modal-body');
+
+      if (alreadySolved && artId !== 5) {
+        body.innerHTML = `
+          <div class="p-5 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-center space-y-2">
+            <div class="text-3xl">${a.icon}</div>
+            <h4 class="font-display text-2xl font-bold text-emerald-200">Цей артефакт уже розгадано!</h4>
+            <p class="text-sm text-amber-100">Ви здобули магічну руну <strong>«${a.runeName}»</strong>.</p>
+            <div class="inline-block mt-2 px-4 py-2 rounded-lg bg-amber-400/20 border border-amber-200/60 text-amber-200 font-bold">
+              Значення руни: ${a.runeKey} = ${a.runeVal}
+            </div>
+          </div>
+          <button type="button" id="close-solved-btn" class="btn-magic w-full py-3 rounded-xl text-base">Повернутися до кімнати</button>
+        `;
+        document.getElementById('close-solved-btn').addEventListener('click', closeArtifactModal);
+        document.getElementById('artifact-modal').classList.remove('hidden');
+        return;
+      }
+
+      let challengeHTML = '';
+
+      if (a.type === 'inputs') {
+        challengeHTML = `
+          <div class="parchment rounded-xl p-4 sm:p-5 space-y-3.5">
+            ${a.tasks.map((t, i) => `
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-white/60 border border-[#b4842c]/45">
+                <div class="flex items-center gap-3">
+                  <span class="w-7 h-7 rounded-full bg-[#3b1530] text-amber-200 font-bold flex items-center justify-center shrink-0 text-sm">${i + 1}</span>
+                  <div>
+                    <div class="text-xs uppercase tracking-wider text-[#854d0e] font-bold mb-1">${t.label}</div>
+                    <div class="math-expr text-lg sm:text-xl font-bold text-[#1f140c]">${t.expr}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 self-end sm:self-center">
+                  <span class="text-sm font-bold text-[#3d2511]">=</span>
+                  <input
+                    id="art-input-${i}"
+                    type="number"
+                    placeholder="?"
+                    class="spell-input w-28 h-11 rounded-lg text-center text-lg font-bold font-mono"
+                  />
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (a.type === 'choice') {
+        challengeHTML = `
+          <div class="parchment rounded-xl p-4 sm:p-5 space-y-4">
+            ${a.tasks.map((t, i) => `
+              <div class="p-3.5 rounded-xl bg-white/60 border border-[#b4842c]/45 space-y-2.5">
+                <div class="text-sm font-bold text-[#2b1a0c]">${t.label}</div>
+                <div class="math-expr text-lg font-bold text-[#1c1026] bg-[#fbf5e6] inline-block px-3.5 py-1.5 rounded-lg border border-[#b4842c]/40">
+                  ${t.expr}
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                  ${t.options.map((opt, oi) => `
+                    <button
+                      type="button"
+                      data-task="${i}"
+                      data-opt="${oi}"
+                      class="choice-opt py-2.5 px-2 rounded-lg border-2 border-[#b4842c]/45 bg-[#fcf8ec] text-[#24170c] text-sm sm:text-base font-semibold hover:border-[#3b1530] transition-all"
+                    >
+                      ${opt}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (a.type === 'final') {
+        challengeHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            ${[1, 2, 3, 4].map(id => {
+              const r = ARTIFACTS[id];
+              return `
+                <div class="p-3 rounded-xl bg-white/5 border border-amber-400/45 text-center">
+                  <div class="text-xl mb-1">${r.icon}</div>
+                  <div class="text-[11px] text-amber-300 font-semibold">${r.runeName}</div>
+                  <div class="text-base font-bold text-amber-100 mt-0.5">${r.runeKey} = ${r.runeVal}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="parchment rounded-xl p-5 sm:p-6 space-y-4 text-center">
+            <div class="text-xs uppercase tracking-wider text-[#854d0e] font-bold">
+              Обчисліть фінальне закляття виходу:
+            </div>
+            <div class="math-expr text-2xl sm:text-3xl font-bold text-[#1f140c] p-3.5 rounded-xl bg-white/65 border border-[#b4842c]/45">
+              A<sup>2</sup> + B · C − D = ?
+            </div>
+            <div class="flex justify-center pt-1">
+              <input
+                id="final-door-input"
+                type="number"
+                placeholder="Введіть код..."
+                class="spell-input w-52 py-2.5 px-4 rounded-xl text-center text-2xl font-bold font-mono"
+              />
+            </div>
+          </div>
+        `;
+      }
+
+      body.innerHTML = `
+        <p class="text-sm text-amber-100/90 leading-relaxed">${a.story}</p>
+        ${challengeHTML}
+        <div class="space-y-2.5">
+          <button id="art-check-btn" type="button" class="btn-magic w-full py-3.5 rounded-xl text-base tracking-wide">
+            ${artId === 5 ? 'Промовити закляття й відчинити двері!' : 'Перевірити та отримати руну'}
+          </button>
+          <div id="art-feedback" class="text-sm font-semibold text-center min-h-[1.25rem]"></div>
+        </div>
+        <div class="pt-2 border-t border-amber-400/25 space-y-2.5">
+          <div class="flex flex-wrap gap-2">
+            <button id="art-hint-btn" type="button" class="btn-dark-magic flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold"></button>
+            <button id="art-book-btn" type="button" class="btn-dark-magic py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold">📖 Книга Правил</button>
+          </div>
+          <div id="art-hints-list" class="space-y-2"></div>
+        </div>
+      `;
+
+      if (a.type === 'choice') {
+        body.querySelectorAll('.choice-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            SoundFX.click();
+            const ti = parseInt(btn.dataset.task, 10);
+            const oi = parseInt(btn.dataset.opt, 10);
+            state.choiceSelections[ti] = oi;
+
+            body.querySelectorAll(`.choice-opt[data-task="${ti}"]`).forEach(b => {
+              const selected = parseInt(b.dataset.opt, 10) === oi;
+              b.className = `choice-opt py-2.5 px-2 rounded-lg border-2 text-sm sm:text-base font-semibold transition-all ${
+                selected
+                  ? 'border-[#3b1530] bg-[#3b1530] text-amber-200 shadow-md scale-[1.02]'
+                  : 'border-[#b4842c]/45 bg-[#fcf8ec] text-[#24170c] hover:border-[#3b1530]'
+              }`;
+            });
+          });
+        });
+      }
+
+      document.getElementById('art-check-btn').addEventListener('click', () => verifyAnswer(artId));
+      document.getElementById('art-hint-btn').addEventListener('click', () => useHint(artId));
+      document.getElementById('art-book-btn').addEventListener('click', () => openSpellbook(a.bookTab));
+      renderHints(artId);
+
+      document.getElementById('artifact-modal').classList.remove('hidden');
+    }
+
+    function closeArtifactModal() {
+      SoundFX.click();
+      document.getElementById('artifact-modal').classList.add('hidden');
+      state.activeId = null;
+    }
+
+    function verifyAnswer(artId) {
+      const a = ARTIFACTS[artId];
+      let isCorrect = false;
+
+      if (a.type === 'inputs') {
+        isCorrect = a.tasks.every((t, i) => {
+          const val = parseFloat(document.getElementById(`art-input-${i}`).value);
+          return val === t.answer;
+        });
+      } else if (a.type === 'choice') {
+        if (Object.keys(state.choiceSelections).length < a.tasks.length) {
+          showArtError('Оберіть варіант відповіді для кожного завдання!');
+          return;
+        }
+        isCorrect = a.tasks.every((t, i) => state.choiceSelections[i] === t.correct);
+      } else if (a.type === 'final') {
+        const val = parseFloat(document.getElementById('final-door-input').value);
+        isCorrect = val === a.runeVal;
+      }
+
+      if (isCorrect) {
+        if (!state.solved.includes(artId)) {
+          state.solved.push(artId);
+        }
+        document.getElementById('artifact-modal').classList.add('hidden');
+
+        if (artId === 5) {
+          SoundFX.victory();
+          MagicCanvas.burst(window.innerWidth / 2, window.innerHeight / 3, 130);
+          navigateTo('victory');
+        } else {
+          SoundFX.unlock();
+          MagicCanvas.burst();
+          openRuneModal(artId);
+        }
+      } else {
+        showArtError('Закляття не спрацювало! Перевірте обчислення або зазирніть у «Книгу Правил».');
+      }
+    }
+
+    function showArtError(msg) {
+      SoundFX.error();
+      const fb = document.getElementById('art-feedback');
+      const box = document.getElementById('artifact-modal-box');
+      if (fb) {
+        fb.textContent = msg;
+        fb.className = 'text-sm font-semibold text-center text-rose-300 min-h-[1.25rem]';
+      }
+      if (box) {
+        box.classList.remove('animate-shake');
+        void box.offsetWidth;
+        box.classList.add('animate-shake');
+      }
+    }
+
+    function useHint(artId) {
+      const hints = ARTIFACTS[artId].hints;
+      if (state.hintIdx[artId] >= hints.length) return;
+      SoundFX.hint();
+      state.hintIdx[artId]++;
+      state.hintsUsed++;
+      state.score = Math.max(0, state.score - 5);
+      updateHUD();
+      renderHints(artId);
+    }
+
+    function renderHints(artId) {
+      const hints = ARTIFACTS[artId].hints;
+      const shown = state.hintIdx[artId];
+      const list = document.getElementById('art-hints-list');
+      const btn = document.getElementById('art-hint-btn');
+      if (!list || !btn) return;
+
+      list.innerHTML = hints.slice(0, shown).map(h => `
+        <div class="p-3 rounded-xl bg-amber-400/12 border border-amber-400/40 text-xs sm:text-sm text-amber-100 fade-in">
+          ✨ ${h}
+        </div>
+      `).join('');
+
+      if (shown >= hints.length) {
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+        btn.textContent = 'Усі підказки відкрито';
+      } else {
+        btn.textContent = `💡 Підказка (-5 балів) [${shown}/${hints.length}]`;
+      }
+    }
+
+    function openRuneModal(artId) {
+      const a = ARTIFACTS[artId];
+      const ready = allFourCollected();
+      document.getElementById('rune-icon').textContent = a.icon;
+      document.getElementById('rune-title').textContent = a.runeName;
+      document.getElementById('rune-desc').textContent = ready
+        ? 'Усі 4 магічні руни зібрано! Зачаровані сині Двері у центрі кімнати засяяли — тепер ви можете відкрити вихід!'
+        : `Руна перенеслася на Зачаровані Двері! Шукайте інші артефакти, що світяться в кімнаті.`;
+      document.getElementById('rune-badge').textContent = `Магічна руна: ${a.runeKey} = ${a.runeVal}`;
+      document.getElementById('rune-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('rune-continue').addEventListener('click', () => {
+      SoundFX.click();
+      document.getElementById('rune-modal').classList.add('hidden');
+      renderRoomScreen();
+      updateHUD();
+    });
+
+    /* ---------- VICTORY SCREEN ---------- */
+    function renderVictoryScreen() {
+      const container = document.getElementById('screen-container');
+      const nameDisplay = state.playerName ? state.playerName : 'Юний Чарівник';
+
+      container.innerHTML = `
+        <section class="wizard-panel rounded-2xl max-w-2xl w-full p-6 sm:p-10 text-center fade-in">
+          <!-- Open Enchanted Castle Archway & Glowing Wand Star -->
+          <div class="inline-flex items-center justify-center w-28 h-28 rounded-full bg-amber-400/15 border-2 border-amber-200 mb-5 shadow-2xl">
+            <svg class="w-20 h-20 text-amber-200" viewBox="0 0 80 80" fill="none">
+              <path d="M18 68V34C18 21.85 27.85 12 40 12C52.15 12 62 21.85 62 34V68" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="12" y1="68" x2="68" y2="68" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              <polygon points="40,22 44,36 58,40 44,44 40,58 36,44 22,40 36,36" fill="#fef08a"/>
+            </svg>
+          </div>
+          <p class="text-xs sm:text-sm uppercase tracking-[0.26em] text-amber-300 font-semibold mb-2">
+            Двері замку відчинено!
+          </p>
+          <h1 class="font-display text-4xl sm:text-5xl font-bold text-amber-200 magic-glow mb-3">
+            Ви успішно втекли з кімнати!
+          </h1>
+
+          <div class="parchment rounded-2xl p-6 my-6 border-4 border-double border-[#854d0e]">
+            <p class="text-xs uppercase tracking-[0.22em] text-[#854d0e] font-bold mb-1">Грамота Школи Математичної Магії</p>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-[#24170c] mb-2">
+              Магістр П’ятого Класу
+            </h2>
+            <p class="text-sm text-[#4a3520] mb-2">Нагороджується</p>
+            <div class="font-display text-3xl font-bold text-[#5c121e] italic border-b border-[#b4842c]/60 inline-block px-6 pb-1 mb-3">
+              ${nameDisplay}
+            </div>
+            <p class="text-xs sm:text-sm text-[#3d2511]">
+              за блискуче розв’язання всіх загадок Таємничої Кімнати, вміння обчислювати вирази, розв’язувати рівняння, знаходити степені й площі!
+            </p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 mb-7">
+            <div class="p-3.5 rounded-xl bg-white/5 border border-amber-400/30">
+              <div class="text-xs text-amber-300 uppercase font-semibold">Бали</div>
+              <div class="text-2xl font-bold text-amber-100 mt-1">★ ${state.score}</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-amber-400/30">
+              <div class="text-xs text-amber-300 uppercase font-semibold">Час</div>
+              <div class="text-2xl font-bold text-amber-100 font-mono mt-1">${formatTime(state.elapsedSeconds)}</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-amber-400/30">
+              <div class="text-xs text-amber-300 uppercase font-semibold">Підказки</div>
+              <div class="text-2xl font-bold text-amber-100 mt-1">${state.hintsUsed}</div>
+            </div>
+          </div>
+
+          <button id="restart-btn" type="button" class="btn-magic px-8 py-3.5 rounded-xl text-base sm:text-lg">
+            Пройти квест ще раз
+          </button>
+        </section>
+      `;
+
+      document.getElementById('restart-btn').addEventListener('click', () => {
+        SoundFX.click();
+        state.score = 100;
+        state.hintsUsed = 0;
+        state.hintIdx = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+        state.solved = [];
+        state.elapsedSeconds = 0;
+        navigateTo('start');
+      });
+    }
+
+    /* =========================================================================
+       8. FREE REFERENCE BOOK (5th Grade Math — 1st Semester)
+       ========================================================================= */
+    const SPELLBOOK_DATA = {
+      order: `
+        <h4 class="font-display text-2xl font-bold text-[#3d2511] border-b border-[#b4842c]/50 pb-1.5">Порядок виконання дій</h4>
+        <ol class="space-y-2 list-decimal pl-5">
+          <li>Спочатку виконуємо дії в <strong>дужках</strong>.</li>
+          <li>Далі виконуємо <strong>піднесення до степеня</strong> (квадрат, куб).</li>
+          <li>Потім — <strong>множення і ділення</strong> по черзі зліва направо.</li>
+          <li>Наостанок — <strong>додавання і віднімання</strong> зліва направо.</li>
+        </ol>
+      `,
+      muldiv: `
+        <h4 class="font-display text-2xl font-bold text-[#3d2511] border-b border-[#b4842c]/50 pb-1.5">Множення та ділення з остачею</h4>
+        <ul class="space-y-2 list-disc pl-5">
+          <li>Щоб виконати <strong>ділення з остачею</strong> (наприклад, <em>23 : 5</em>), знайдіть найбільше число до 23, що ділиться на 5 (це 20 = 5 · 4). Остача: <strong>23 − 20 = 3</strong>.</li>
+          <li><strong>Важливо:</strong> остача завжди <strong>менша за дільник</strong>!</li>
+        </ul>
+      `,
+      equations: `
+        <h4 class="font-display text-2xl font-bold text-[#3d2511] border-b border-[#b4842c]/50 pb-1.5">Як знайти невідоме в рівнянні</h4>
+        <ul class="space-y-2 list-disc pl-5">
+          <li><strong>Невідомий доданок:</strong> від суми відніміть відомий доданок (<em>x + 5 = 12 → x = 12 − 5</em>).</li>
+          <li><strong>Невідоме зменшуване:</strong> до різниці додайте від’ємник (<em>x − 4 = 9 → x = 9 + 4</em>).</li>
+          <li><strong>Невідомий множник:</strong> добуток поділіть на відомий множник (<em>3 · x = 18 → x = 18 : 3</em>).</li>
+        </ul>
+      `,
+      geometry: `
+        <h4 class="font-display text-2xl font-bold text-[#3d2511] border-b border-[#b4842c]/50 pb-1.5">Степені, периметр і площа</h4>
+        <ul class="space-y-2 list-disc pl-5 math-expr">
+          <li><strong>Квадрат числа:</strong> a<sup>2</sup> = a · a (наприклад, 4<sup>2</sup> = 4 · 4 = 16).</li>
+          <li><strong>Куб числа:</strong> a<sup>3</sup> = a · a · a (наприклад, 3<sup>3</sup> = 3 · 3 · 3 = 27).</li>
+          <li><strong>Площа прямокутника:</strong> S = a · b.</li>
+          <li><strong>Периметр квадрата:</strong> P = 4 · a (щоб знайти сторону, поділіть периметр на 4).</li>
+        </ul>
+      `
+    };
+
+    function openSpellbook(tabKey = 'order') {
+      SoundFX.click();
+      selectSpellbookTab(tabKey);
+      document.getElementById('spellbook-modal').classList.remove('hidden');
+    }
+
+    function selectSpellbookTab(tabKey) {
+      document.getElementById('spellbook-content').innerHTML = SPELLBOOK_DATA[tabKey] || SPELLBOOK_DATA.order;
+      document.querySelectorAll('.sb-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabKey;
+        btn.className = `sb-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
+          active
+            ? 'bg-amber-400 text-[#1c1205] shadow-sm'
+            : 'bg-white/5 text-amber-100 hover:bg-amber-400/20 border border-amber-400/30'
+        }`;
+      });
+    }
+
+    /* =========================================================================
+       9. GLOBAL LISTENERS & INIT
+       ========================================================================= */
+    document.getElementById('music-toggle').addEventListener('click', e => {
+      const on = WizardMusic.toggle();
+      e.currentTarget.querySelector('span').textContent = on ? '🎵' : '🔇';
+      e.currentTarget.classList.toggle('opacity-55', !on);
+    });
+
+    document.getElementById('sound-toggle').addEventListener('click', e => {
+      const on = SoundFX.toggle();
+      e.currentTarget.querySelector('span').textContent = on ? '🔊' : '🔇';
+      e.currentTarget.classList.toggle('opacity-55', !on);
+    });
+
+    document.getElementById('artifact-modal-close').addEventListener('click', closeArtifactModal);
+    document.getElementById('artifact-modal').addEventListener('click', e => {
+      if (e.target.id === 'artifact-modal') closeArtifactModal();
+    });
+
+    document.getElementById('spellbook-btn').addEventListener('click', () => openSpellbook('order'));
+    document.getElementById('spellbook-close').addEventListener('click', () => {
+      SoundFX.click();
+      document.getElementById('spellbook-modal').classList.add('hidden');
+    });
+    document.getElementById('spellbook-modal').addEventListener('click', e => {
+      if (e.target.id === 'spellbook-modal') {
+        SoundFX.click();
+        document.getElementById('spellbook-modal').classList.add('hidden');
+      }
+    });
+    document.querySelectorAll('.sb-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SoundFX.click();
+        selectSpellbookTab(btn.dataset.tab);
+      });
+    });
+
+    window.addEventListener('load', () => {
+      MagicCanvas.init();
+      navigateTo('start');
+    });
+  </script>
+</body>
+</html>
