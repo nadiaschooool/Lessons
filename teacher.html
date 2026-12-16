@@ -67,12 +67,12 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
-    /* Розкривні блоки класів */
+    /* Розкривні класи */
     .class-accordion {
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       overflow: hidden;
     }
     .class-accordion:last-child { margin-bottom: 0; }
@@ -103,11 +103,11 @@
       padding: 4px 16px 16px;
     }
 
-    /* Поділ на Алгебру та Геометрію */
-    .split-grid {
+    /* Кнопки вибору Підручник / Воркбук */
+    .choice-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+      gap: 12px;
     }
     .branch-box {
       background: rgba(0, 0, 0, 0.22);
@@ -116,7 +116,7 @@
       padding: 12px;
     }
     .branch-title {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--accent);
       margin-bottom: 10px;
@@ -133,7 +133,7 @@
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 12px 15px;
+      padding: 13px 16px;
       text-decoration: none;
       color: var(--text-main);
       display: flex;
@@ -147,27 +147,15 @@
       border-color: var(--accent);
       transform: translateX(3px);
     }
-    .item-tag {
-      display: inline-block;
-      font-size: 10.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--bg-main);
-      background: var(--accent);
-      padding: 2px 8px;
-      border-radius: 10px;
-      margin-bottom: 5px;
-    }
     .item-title {
       font-size: 15px;
       font-weight: 600;
       color: #fff;
-      margin-bottom: 2px;
     }
     .item-desc {
       font-size: 12.5px;
       color: var(--text-sub);
+      margin-top: 2px;
     }
     .card-arrow {
       color: var(--accent);
@@ -177,7 +165,7 @@
     }
 
     @media (max-width: 680px) {
-      .split-grid { grid-template-columns: 1fr; }
+      .choice-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -187,17 +175,222 @@
     <h1 class="page-title">👩‍🏫 Матеріали для вчителя</h1>
     <p class="page-desc">Онлайн-воркбуки та підручники за предметами для роботи на уроці:</p>
 
-    <!-- МАТЕМАТИКА -->
+    <!-- 1. МАТЕМАТИКА -->
     <section class="subject-block">
       <h2 class="subject-title">📐 Математика</h2>
 
-      <!-- 5 КЛАС -->
+      <!-- 5 клас -->
       <details class="class-accordion">
         <summary class="class-summary">5 клас</summary>
         <div class="class-content">
-          <div class="items-list">
+          <div class="choice-grid">
+            <a href="ПОСИЛАННЯ_5_ПІДРУЧНИК" target="_blank" rel="noopener" class="item-card">
+              <div class="item-title">📘 Підручник</div>
+              <span class="card-arrow">&rarr;</span>
+            </a>
             <a href="ПОСИЛАННЯ_5_ВОРКБУК" class="item-card">
-              <div>
-                <span class="item-tag">Онлайн-воркбук</span>
-                <div class="item-title">Воркбук з математики (5 клас)</div>
-                <div class
+              <div class="item-title">📓 Воркбук</div>
+              <span class="card-arrow">&rarr;</span>
+            </a>
+          </div>
+        </div>
+      </details>
+
+      <!-- 6 клас -->
+      <details class="class-accordion">
+        <summary class="class-summary">6 клас</summary>
+        <div class="class-content">
+          <div class="choice-grid">
+            <a href="ПОСИЛАННЯ_6_ПІДРУЧНИК" target="_blank" rel="noopener" class="item-card">
+              <div class="item-title">📘 Підручник</div>
+              <span class="card-arrow">&rarr;</span>
+            </a>
+            <a href="mat 6_2.html" class="item-card">
+              <div class="item-title">📓 Воркбук</div>
+              <span class="card-arrow">&rarr;</span>
+            </a>
+          </div>
+        </div>
+      </details>
+
+      <!-- 7 клас -->
+      <details class="class-accordion">
+        <summary class="class-summary">7 клас</summary>
+        <div class="class-content">
+          <div class="choice-grid">
+            <div class="branch-box">
+              <div class="branch-title">Алгебра</div>
+              <div class="items-list">
+                <a href="ПОСИЛАННЯ_7_АЛГ_ПІДРУЧНИК" target="_blank" rel="noopener" class="item-card">
+                  <div class="item-title">📘 Підручник</div>
+                  <span class="card-arrow">&rarr;</span>
+                </a>
+                <a href="ПОСИЛАННЯ_7_АЛГ_ВОРКБУК" class="item-card">
+                  <div class="item-title">📓 Воркбук</div>
+                  <span class="card-arrow">&rarr;</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="branch-box">
+              <div class="branch-title">Геометрія</div>
+              <div class="items-list">
+                <a href="ПОСИЛАННЯ_7_ГЕОМ_ПІДРУЧНИК" target="_blank" rel="noopener" class="item-card">
+                  <div class="item-title">📘 Підручник</div>
+                  <span class="card-arrow">&rarr;</span>
+                </a>
+                <a href="ПОСИЛАННЯ_7_ГЕОМ_ВОРКБУК" class="item-card">
+                  <div class="item-title">📓 Воркбук</div>
+                  <span class="card-arrow">&rarr;</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- 8 клас -->
+      <details class="class-accordion">
+        <summary class="class-summary">8 клас</summary>
+        <div class="class-content">
+          <div class="choice-grid">
+            <div class="branch-box">
+              <div class="branch-title">Алгебра</div>
+              <div class="items-list">
+                <a href="ПОСИЛАННЯ_8_АЛГ_ПІДРУЧНИК" target="_blank" rel="noopener" class="item-card">
+                  <div class="item-title">📘 Підручник</div>
+                  <span class="card-arrow">&rarr;</span>
+                </a>
+                <a href="ПОСИЛАННЯ_8_АЛГ_ВОРКБУК" class="item-card">
+                  <div class="item-title">📓 Воркбук</div>
+                  <span class="card-arrow">&rarr;</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="branch-box">
+              <div class="branch-title">Геометрія</div>
+              <div class="items-list">
+                <a href="ПОСИЛАННЯ_8_ГЕОМ_ПІДРУЧНИК" target="_blank" rel="noopener" class="item-card">
+                  <div class="item-title">📘 Підручник</div>
+                  <span class="card-arrow">&rarr;</span>
+                </a>
+                <a href="ПОСИЛАННЯ_8_ГЕОМ_ВОРКБУК" class="item-card">
+                  <div class="item-title">📓 Воркбук</div>
+                  <span class="card-arrow">&rarr;</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- 9 клас -->
+      <details class="class-accordion">
+        <summary class="class-summary">9 клас</summary>
+        <div class="class-content">
+          <div class="choice-grid">
+            <div class="branch-box">
+              <div class="branch-title">Алгебра</div>
+              <div class="items-list">
+                <a href="ПОСИЛАННЯ_9_АЛГ_ПІДРУЧНИК" target="_blank" rel="noopener" class="item-card">
+                  <div class="item-title">📘 Підручник</div>
+                  <span class="card-arrow">&rarr;</span>
+                </a>
+                <a href="ПОСИЛАННЯ_9_АЛГ_ВОРКБУК" class="item-card">
+                  <div class="item-title">📓 Воркбук</div>
+                  <span class="card-arrow">&rarr;</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="branch-box">
+              <div class="branch-title">Геометрія</div>
+              <div class="items-list">
+                <a href="ПОСИЛАННЯ_9_ГЕОМ_ПІДРУЧНИК" target="_blank" rel="noopener" class="item-card">
+                  <div class="item-title">📘 Підручник</div>
+                  <span class="card-arrow">&rarr;</span>
+                </a>
+                <a href="ПОСИЛАННЯ_9_ГЕОМ_ВОРКБУК" class="item-card">
+                  <div class="item-title">📓 Воркбук</div>
+                  <span class="card-arrow">&rarr;</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- 2. УКРАЇНСЬКА МОВА -->
+    <section class="subject-block">
+      <h2 class="subject-title">🇺🇦 Українська мова</h2>
+      <div class="items-list">
+        <a href="ПОСИЛАННЯ_УКР_МОВА" target="_blank" rel="noopener" class="item-card">
+          <div>
+            <div class="item-title">Підручники та воркбуки</div>
+            <div class="item-desc">Матеріали для роботи на уроці</div>
+          </div>
+          <span class="card-arrow">&rarr;</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 3. ІСТОРІЯ -->
+    <section class="subject-block">
+      <h2 class="subject-title">🏛️ Історія</h2>
+      <div class="items-list">
+        <a href="ПОСИЛАННЯ_ІСТОРІЯ" target="_blank" rel="noopener" class="item-card">
+          <div>
+            <div class="item-title">Підручники та воркбуки</div>
+            <div class="item-desc">Матеріали для роботи на уроці</div>
+          </div>
+          <span class="card-arrow">&rarr;</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 4. ФІЗИКА -->
+    <section class="subject-block">
+      <h2 class="subject-title">⚡ Фізика</h2>
+      <div class="items-list">
+        <a href="ПОСИЛАННЯ_ФІЗИКА" target="_blank" rel="noopener" class="item-card">
+          <div>
+            <div class="item-title">Підручники та воркбуки</div>
+            <div class="item-desc">Матеріали для роботи на уроці</div>
+          </div>
+          <span class="card-arrow">&rarr;</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 5. ХІМІЯ -->
+    <section class="subject-block">
+      <h2 class="subject-title">🧪 Хімія</h2>
+      <div class="items-list">
+        <a href="ПОСИЛАННЯ_ХІМІЯ" target="_blank" rel="noopener" class="item-card">
+          <div>
+            <div class="item-title">Підручники та воркбуки</div>
+            <div class="item-desc">Матеріали для роботи на уроці</div>
+          </div>
+          <span class="card-arrow">&rarr;</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 6. БІОЛОГІЯ -->
+    <section class="subject-block">
+      <h2 class="subject-title">🌿 Біологія</h2>
+      <div class="items-list">
+        <a href="ПОСИЛАННЯ_БІОЛОГІЯ" target="_blank" rel="noopener" class="item-card">
+          <div>
+            <div class="item-title">Підручники та воркбуки</div>
+            <div class="item-desc">Матеріали для роботи на уроці</div>
+          </div>
+          <span class="card-arrow">&rarr;</span>
+        </a>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
