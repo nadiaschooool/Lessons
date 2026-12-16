@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nadia School — Головна</title>
+  <title>Nadia School</title>
   <style>
     :root {
       --bg-main: #141713;
@@ -25,25 +25,51 @@
       padding: 40px 20px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text-main);
-      background-color: #1a1e18;
-      background: linear-gradient(rgba(18, 20, 16, 0.85), rgba(18, 20, 16, 0.9)),
+      background-color: var(--bg-main);
+      background: linear-gradient(rgba(18, 20, 16, 0.86), rgba(18, 20, 16, 0.92)),
                   url('./bg_videos.jpg') no-repeat center center / cover;
       background-attachment: fixed;
     }
-    .container { width: 100%; max-width: 600px; }
-    .page-title { font-size: 32px; font-weight: 800; margin-bottom: 6px; color: #fff; }
-    .page-desc { color: var(--text-sub); font-size: 15px; margin-bottom: 28px; }
-    .menu-grid { display: flex; flex-direction: column; gap: 14px; }
+
+    .container {
+      width: 100%;
+      max-width: 820px;
+    }
+
+    .header-block {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .page-title {
+      font-size: 36px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 6px;
+      letter-spacing: -0.4px;
+    }
+    .page-desc {
+      color: var(--text-sub);
+      font-size: 16px;
+    }
+
+    /* Сітка 2 колонки для предметів */
+    .subjects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 16px;
-      padding: 18px 22px;
+      padding: 16px 18px;
       text-decoration: none;
       color: var(--text-main);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       backdrop-filter: blur(12px);
       transition: all 0.25s ease;
     }
@@ -51,115 +77,54 @@
       background: var(--bg-card-hover);
       border-color: var(--accent);
       transform: translateY(-3px);
-      box-shadow: 0 8px 25px rgba(183, 228, 199, 0.2);
+      box-shadow: 0 8px 24px rgba(183, 228, 199, 0.16);
     }
-    .card-left { display: flex; align-items: center; gap: 16px; }
+
+    .card-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
     .card-icon {
-      font-size: 24px;
+      font-size: 22px;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.15);
-      width: 48px;
-      height: 48px;
+      width: 44px;
+      height: 44px;
       display: flex;
       align-items: center;
       justify-content: center;
       border-radius: 12px;
       flex-shrink: 0;
     }
-    .card-title { font-size: 17px; font-weight: 600; color: #fff; margin-bottom: 3px; }
-    .card-desc { font-size: 13px; color: var(--text-sub); }
-    .card-arrow { color: var(--accent); font-size: 20px; font-weight: bold; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <h1 class="page-title">Nadia School</h1>
-    <p class="page-desc">Оберіть предмет для навчання:</p>
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 3px;
+    }
+    .card-desc {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      line-height: 1.4;
+    }
+    .card-arrow {
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
 
-    <div class="menu-grid">
-      <!-- 1. Математика -->
-      <a href="math.html" class="card">
-        <div class="card-left">
-          <div class="card-icon">📐</div>
-          <div>
-            <div class="card-title">Математика</div>
-            <div class="card-desc">Симуляції, історії, відео та тренувальні вправи</div>
-          </div>
-        </div>
-        <div class="card-arrow">&rarr;</div>
-      </a>
-
-      <!-- 2. Українська мова -->
-      <a href="ukr_mova.html" class="card">
-        <div class="card-left">
-          <div class="card-icon">🇺🇦</div>
-          <div>
-            <div class="card-title">Українська мова</div>
-            <div class="card-desc">Правила, правопис та інтерактивні завдання</div>
-          </div>
-        </div>
-        <div class="card-arrow">&rarr;</div>
-      </a>
-
-      <!-- 3. Історія -->
-      <a href="history.html" class="card">
-        <div class="card-left">
-          <div class="card-icon">🏛️</div>
-          <div>
-            <div class="card-title">Історія</div>
-            <div class="card-desc">Історичні події, дати та цікаві факти</div>
-          </div>
-        </div>
-        <div class="card-arrow">&rarr;</div>
-      </a>
-
-      <!-- 4. Фізика -->
-      <a href="physics.html" class="card">
-        <div class="card-left">
-          <div class="card-icon">⚛️</div>
-          <div>
-            <div class="card-title">Фізика</div>
-            <div class="card-desc">Фізичні симуляції, досліди та відеоексперименти</div>
-          </div>
-        </div>
-        <div class="card-arrow">&rarr;</div>
-      </a>
-
-      <!-- 5. Хімія -->
-      <a href="chemistry.html" class="card">
-        <div class="card-left">
-          <div class="card-icon">🧪</div>
-          <div>
-            <div class="card-title">Хімія</div>
-            <div class="card-desc">Реакції, елементи та практичні завдання</div>
-          </div>
-        </div>
-        <div class="card-arrow">&rarr;</div>
-      </a>
-
-      <!-- 6. Біологія -->
-      <a href="biology.html" class="card">
-        <div class="card-left">
-          <div class="card-icon">🌿</div>
-          <div>
-            <div class="card-title">Біологія</div>
-            <div class="card-desc">Жива природа, будова організмів та екосистеми</div>
-          </div>
-        </div>
-        <div class="card-arrow">&rarr;</div>
-      </a>
-      <!-- Матеріали для вчителя -->
-      <a href="teacher.html" class="card">
-        <div class="card-left">
-          <div class="card-icon">👩‍🏫</div>
-          <div>
-            <div class="card-title">Матеріали для вчителя</div>
-            <div class="card-desc">Онлайн-воркбуки та підручники за предметами для роботи на уроці</div>
-          </div>
-        </div>
-        <div class="card-arrow">&rarr;</div>
-      </a>
-    </div>
-  </div>
-</body>
-</html>
+    /* Окремий акцентний блок для вчителя */
+    .teacher-divider {
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .teacher-card {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(44, 56, 42, 0.92), rgba(26, 33, 25, 0.95));
+      border: 1px solid rgba(183, 228, 199, 0.35);
+    }
+    .teacher-card:hover {
