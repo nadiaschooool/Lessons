@@ -128,3 +128,108 @@
       border: 1px solid rgba(183, 228, 199, 0.35);
     }
     .teacher-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 10px 28px rgba(183, 228, 199, 0.22);
+    }
+
+    @media (max-width: 680px) {
+      .subjects-grid {
+        grid-template-columns: 1fr;
+      }
+      .page-title {
+        font-size: 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-block">
+      <h1 class="page-title">Nadia School</h1>
+      <p class="page-desc">Оберіть предмет для навчання:</p>
+    </div>
+
+    <div class="subjects-grid">
+      <a href="math.html" class="card">
+        <div class="card-left">
+          <div class="card-icon">📐</div>
+          <div>
+            <div class="card-title">Математика</div>
+            <div class="card-desc">Симуляції, історії, відео та тренувальні вправи</div>
+          </div>
+        </div>
+        <div class="card-arrow">&rarr;</div>
+      </a>
+
+      <a href="ukrainian.html" class="card">
+        <div class="card-left">
+          <div class="card-icon">🇺🇦</div>
+          <div>
+            <div class="card-title">Українська мова</div>
+            <div class="card-desc">Правила, правопис та інтерактивні завдання</div>
+          </div>
+        </div>
+        <div class="card-arrow">&rarr;</div>
+      </a>
+
+      <a href="history.html" class="card">
+        <div class="card-left">
+          <div class="card-icon">🏛️</div>
+          <div>
+            <div class="card-title">Історія</div>
+            <div class="card-desc">Історичні події, дати та цікаві факти</div>
+          </div>
+        </div>
+        <div class="card-arrow">&rarr;</div>
+      </a>
+
+      <a href="physics.html" class="card">
+        <div class="card-left">
+          <div class="card-icon">⚡</div>
+          <div>
+            <div class="card-title">Фізика</div>
+            <div class="card-desc">Фізичні симуляції, досліди та відеоексперименти</div>
+          </div>
+        </div>
+        <div class="card-arrow">&rarr;</div>
+      </a>
+
+      <a href="chemistry.html" class="card">
+        <div class="card-left">
+          <div class="card-icon">🧪</div>
+          <div>
+            <div class="card-title">Хімія</div>
+            <div class="card-desc">Реакції, елементи та практичні завдання</div>
+          </div>
+        </div>
+        <div class="card-arrow">&rarr;</div>
+      </a>
+
+      <a href="biology.html" class="card">
+        <div class="card-left">
+          <div class="card-icon">🌿</div>
+          <div>
+            <div class="card-title">Біологія</div>
+            <div class="card-desc">Жива природа, будова організмів та екосистеми</div>
+          </div>
+        </div>
+        <div class="card-arrow">&rarr;</div>
+      </a>
+    </div>
+
+    <!-- Окремий блок для вчителя -->
+    <div class="teacher-divider">
+      <a href="teacher.html" class="card teacher-card">
+        <div class="card-left">
+          <div class="card-icon">👩‍🏫</div>
+          <div>
+            <div class="card-title">Матеріали для вчителя</div>
+            <div class="card-desc">Онлайн-воркбуки та підручники за предметами для роботи на уроці</div>
+          </div>
+        </div>
+        <div class="card-arrow">&rarr;</div>
+      </a>
+    </div>
+  </div>
+</body>
+</html>
